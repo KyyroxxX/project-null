@@ -192,7 +192,8 @@ export function openFolio(G, onClose, startAt = 0) {
     <div class="ft"><div class="np-hints"></div><div class="acts"><button class="np-btn save">${icon('lantern')}Guardar</button><button class="np-btn ghost quit">${icon('returnarrow')}Título</button></div></div></div>`;
   G.ui.add(ov);
   const body = ov.querySelector('.body'), hints = ov.querySelector('.np-hints');
-  let sec = startAt, ctl = null, closed = false;
+  let sec = typeof startAt === 'string' ? Math.max(0, SECTIONS.findIndex(s => s.id === startAt)) : startAt, ctl = null, closed = false;
+  const SHORT = { inventory: 'inv', character: 'char', skills: 'cons', map: 'map', journal: 'journal' };
   ov.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => go(+t.dataset.i)));
   ov.querySelector('.save').addEventListener('click', () => { G.game.autosave(); G.ui.toast('Folio', 'Partida guardada', { icon: 'lantern' }); });
   ov.querySelector('.quit').addEventListener('click', async () => { G.game.autosave(); close(); const { TitleScene } = await import('../scenes/title.js'); G.scenes.change(new TitleScene()); });
@@ -214,7 +215,8 @@ export function openFolio(G, onClose, startAt = 0) {
   }
   const off = G.input.onKey((e) => {
     if (closed || ctl?.busy) return;
-    if (e.code === 'Escape' || e.code === 'Tab' || e.code === 'KeyM') { e.preventDefault?.(); close(); return; }
+    if (G.input.is('pause', e.code) || e.code === 'Escape') { e.preventDefault?.(); close(); return; }
+    for (const [act, id] of Object.entries(SHORT)) if (G.input.is(act, e.code) && !e.mouse) { const i = SECTIONS.findIndex(s => s.id === id); if (i === sec) close(); else go(i); return; }
     if (e.code === 'KeyQ') return go(sec - 1);
     if (e.code === 'KeyE') return go(sec + 1);
     if (ctl && ctl.key) ctl.key(e);

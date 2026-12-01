@@ -4,6 +4,8 @@ import { lantern, chest, note, barrier, drawGate, enemy } from '../common.js';
 import { solve } from '../../narrative/puzzles.js';
 import { OATHS } from '../../combat/oaths.js';
 import { glow } from '../../engine/renderer.js';
+import { keyLabel } from '../../engine/bindings.js';
+const K = (G, a) => G.input.codes(a).slice(0, 2).map(keyLabel).join(' o ');
 
 const BRIDGE_A = 690, BRIDGE_B = 774, PLANKS = 6;
 
@@ -47,7 +49,7 @@ export const ARCHIVE = {
       'Ordo: Los Escribas marcaban en el margen lo que aún no tenía valor: tres letras, *V. E. Y.* «Variable En Espera». Eres exactamente eso.',
       { who: 'Vey', text: '…Vey.', onShow: () => { S.player.name = 'Vey'; S.flags.vey_nombrado = true; scene.refreshHud(); } },
       'Ordo: Provisional. Hasta que tengas uno de verdad. Un nombre que nadie te ha dado no se puede borrar… pero tampoco se puede guardar.',
-      'Ordo: Camina. _(Flechas o A/D para moverte, E para interactuar, J para atacar, Tab para el menú.)_ La salida está al este. Detrás de tres cosas que no se van a abrir solas.',
+      `Ordo: Camina. _(${K(G, 'left')} / ${K(G, 'right')} para moverte, ${K(G, 'interact')} para interactuar, ${K(G, 'attack')} para golpear, ${K(G, 'pause')} para el Folio; ${K(G, 'inventory')} inventario, ${K(G, 'map')} mapa.)_ La salida está al este. Detrás de tres cosas que no se van a abrir solas.`,
     ]);
     G.game.autosave();
   },
@@ -200,7 +202,7 @@ export const ARCHIVE = {
         S.flags.ghost_warned = true;
         await scene.runScript(() => scene.say([
           'Ordo: Quieto. ¿Lo ves? Un Espectro del Índice. Antes era un lector. Leyó tanto tiempo que el libro empezó a leerlo a él.',
-          'Ordo: No puedes razonar con él. Puedes golpearlo primero, eso sí: si le das con la espada antes de que te toque (J), empiezas con ventaja.',
+          `Ordo: No puedes razonar con él. Puedes golpearlo primero, eso sí: si le das con la espada antes de que te toque (${K(scene.G, 'attack')}), empiezas con ventaja.`,
           'Ordo: Y si te alcanza por la espalda, la ventaja es suya. Elige.',
         ]));
       },

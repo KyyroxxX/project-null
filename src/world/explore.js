@@ -169,9 +169,12 @@ export class ExploreScene {
       p.vx = ax * SPEED;
       if (ax) p.face = ax;
       p.anim.set(ax ? 'hero.run' : 'hero.idle');
-      if (inp.pressed('attack')) this.fieldAttack();
-      else if (inp.pressed('menu')) this.openMenu();
+      const sec = inp.pressed('inventory') ? 'inv' : inp.pressed('character') ? 'char' : inp.pressed('skills') ? 'cons' : inp.pressed('map') ? 'map' : inp.pressed('journal') ? 'journal' : null;
+      if (sec) this.openMenu(sec);
+      else if (inp.pressed('pause')) this.openMenu();
       else if (inp.pressed('interact')) { const n = this.nearest(); if (n) this.interact(n); }
+      // con el ratón, un clic junto a algo con lo que hablar interactúa; si no, golpea
+      else if (inp.pressed('attack')) { const n = inp.key('Mouse0') ? this.nearest() : null; if (n) this.interact(n); else this.fieldAttack(); }
     } else if (p.state === 'free' && !this.scripted) { p.vx = 0; if (p.anim.key === 'hero.run' && !this.walking) p.anim.set('hero.idle'); }
     const prevX = p.x;
     p.x = clamp(p.x + p.vx * dt, 14, this.area.width - 14);
@@ -229,7 +232,8 @@ export class ExploreScene {
     this.hud.setVisible(!this.dialogue.active && !this.overlay);
     if (free && !p.vx) { this.idleT += dt; if (this.idleT > 2.5 && !this.objShown) { this.objShown = true; this.hud.showObjective(true); } }
     else { this.idleT = 0; if (this.objShown) { this.objShown = false; this.hud.showObjective(false); } }
-    if (free && inp.key('KeyR')) this.quickPotion();
+    if (free && inp.pressed('potion')) this.quickPotion();
+    else if (free && inp.pressed('ether')) this.quickEther();
     if (Math.floor(this.t * 4) !== this.hudTick) { this.hudTick = Math.floor(this.t * 4); this.hud.update(); }
   }
 
@@ -280,10 +284,20 @@ export class ExploreScene {
     this.hud.usedQuick(); this.hud.update();
   }
 
-  async openMenu() {
+  quickEther() {
+    const G = this.G, S = G.state, p = S.player;
+    if (!S.inventory.eter) { G.audio.play('ui_deny', { vol: 0.5 }); G.ui.toast('Sin tinta viva', 'Se encuentra en cofres y la venden los mercaderes'); return; }
+    if (p.foco >= p.focoMax) { G.audio.play('ui_deny', { vol: 0.4 }); return; }
+    S.inventory.eter--; p.foco = Math.min(p.focoMax, p.foco + ITEMS.eter.foco);
+    G.audio.play('item', { vol: 0.6 }); G.audio.play('magic', { vol: 0.4, delay: 0.1 });
+    G.particles.emit('code', this.player.x, this.area.ground - 24, 14, { spread: 10 });
+    this.hud.usedQuick('eter'); this.hud.update();
+  }
+
+  async openMenu(section) {
     if (this.overlay) return;
     const { openFolio } = await import('../ui/folio.js');
-    this.overlay = openFolio(this.G, () => { this.overlay = null; this.player.anim = new Anim('hero.idle'); this.refreshHud(); });
+    this.overlay = openFolio(this.G, () => { this.overlay = null; this.player.anim = new Anim('hero.idle'); this.refreshHud(); }, section || 0);
   }
 
   // ── Dibujo ──

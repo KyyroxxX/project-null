@@ -7,6 +7,7 @@ import { svgURL } from './theme.js';
 import { OATHS } from '../combat/oaths.js';
 import { XP_CURVE } from '../world/state.js';
 import { ITEMS } from '../combat/items.js';
+import { keyLabel } from '../engine/bindings.js';
 
 const RING = svgURL(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <defs><radialGradient id="r" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#f0d898"/><stop offset=".6" stop-color="#c9a45c"/><stop offset="1" stop-color="#6e5530"/></radialGradient></defs>
@@ -89,7 +90,8 @@ export class PlayerHud {
     G.ui.add(root);
     if (this.mode === 'explore') {
       this.ecos = G.ui.add(el('div', 'hud-ecos', `${icon('ecos')}<span class="n"></span>`));
-      this.quick = G.ui.add(el('div', 'hud-quick', `<div class="slot potion"><span class="k np-key">R</span>${icon('potion')}<span class="c"></span></div>`));
+      const kl = (a) => keyLabel(G.input.codes(a)[0]);
+      this.quick = G.ui.add(el('div', 'hud-quick', `<div class="slot potion" data-it="tonico"><span class="k np-key">${kl('potion')}</span>${icon('potion')}<span class="c"></span></div><div class="slot ether" data-it="eter"><span class="k np-key">${kl('ether')}</span>${icon('vial')}<span class="c"></span></div>`));
       this.obj = G.ui.add(el('div', 'hud-obj', `<div class="k">${icon('compass')} Objetivo</div><div class="v"></div><div class="line"></div>`));
     }
     this.last = {};
@@ -128,14 +130,16 @@ export class PlayerHud {
         if (v > prev && !force) { const g = el('span', 'g', '+' + (v - prev)); this.ecos.appendChild(g); setTimeout(() => g.remove(), 2000); }
       });
       const n = S.inventory.tonico || 0;
-      set('tonico', n, v => { this.quick.querySelector('.c').textContent = v; this.quick.querySelector('.slot').classList.toggle('empty', !v); });
+      set('tonico', n, v => { const s = this.quick.querySelector('[data-it=tonico]'); s.querySelector('.c').textContent = v; s.classList.toggle('empty', !v); });
+      const ne = this.G.state.inventory.eter || 0;
+      set('eter', ne, v => { const s = this.quick.querySelector('[data-it=eter]'); s.querySelector('.c').textContent = v; s.classList.toggle('empty', !v); });
     } else {
       const cps = r.querySelector('.cps');
       if (cps && extra.compas !== undefined) set('cps', extra.compas, v => { [...cps.children].forEach((i, j) => i.classList.toggle('on', j < v)); cps.classList.toggle('full', v >= 5); });
       if (extra.status !== undefined) set('status', JSON.stringify(extra.status), () => { r.querySelector('.status').innerHTML = extra.status.map(s => `<span class="${s.cls || ''}">${icon(s.icon)} ${esc(s.text)}</span>`).join(''); });
     }
   }
-  usedQuick() { const s = this.quick?.querySelector('.slot'); if (!s) return; s.classList.remove('used'); void s.offsetWidth; s.classList.add('used'); }
+  usedQuick(it = 'tonico') { const s = this.quick?.querySelector(`[data-it=${it}]`); if (!s) return; s.classList.remove('used'); void s.offsetWidth; s.classList.add('used'); }
   objective(text, fresh) {
     if (!this.obj) return;
     if (text !== this.objText) { this.objText = text; this.obj.querySelector('.v').textContent = text || ''; if (fresh !== false && text) this.flashObjective(true); }

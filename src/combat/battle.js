@@ -24,6 +24,7 @@ import { openGrimoire } from '../editor/grimoire.js';
 import { makeChallenge, GENERATORS } from '../learning/challenges.js';
 import { record, pickConcept } from '../learning/mastery.js';
 import { diff } from '../world/difficulty.js';
+import { keysHtml } from '../engine/bindings.js';
 
 const GROUND = 204, PX = 128;
 const KIND_LABEL = {
@@ -208,8 +209,8 @@ export class BattleScene {
   async tutorial() {
     const box = this.G.ui.add(el('div', 'analysis np-iron', `<div style="font-family:var(--sc);letter-spacing:.2em;color:var(--gold)">LA LITURGIA</div>
       <div class="lore" style="font-style:normal">
-      · <b>Atacar</b> abre una <b>cadena</b>: cuando el rombo se cierre pulsa <span class="np-key">J</span> (ligero) o <span class="np-key">K</span> (pesado). El orden importa: algunas secuencias son <b>remates</b>.<br>
-      · Cuando te ataquen: <span class="np-key">Espacio</span> esquiva, <span class="np-key">F</span> para. Los ataques <span style="color:#e0675a">letales</span> solo se esquivan; los <span style="color:#6fa8d6">barridos</span> solo se paran.<br>
+      · <b>Atacar</b> abre una <b>cadena</b>: cuando el rombo se cierre pulsa ${this.kh('light')} (ligero) o ${this.kh('heavy')} (pesado). El orden importa: algunas secuencias son <b>remates</b>.<br>
+      · Cuando te ataquen: ${this.kh('dodge')} esquiva, ${this.kh('parry')} para. Los ataques <span style="color:#e0675a">letales</span> solo se esquivan; los <span style="color:#6fa8d6">barridos</span> solo se paran.<br>
       · Vaciar la <b>postura</b> de un enemigo lo deja <b>quebrado</b>: pierde el turno y recibe remates.<br>
       · Los elementos dejan estados y se combinan en <b>reacciones</b> (fuego sobre escarcha = Vapor…).</div>
       <div class="hint" style="margin-top:calc(var(--u)*3)">Enter para continuar</div>`));
@@ -382,7 +383,7 @@ export class BattleScene {
     for (let i = 0; i < fam.maxChain; i++) {
       if (target.hp <= 0) { target = this.alive()[0]; if (!target) break; }
       this.renderChain(seq, fam);
-      const r = await this.cue(target.x, this.head(target), dur, { KeyJ: 'L', KeyK: 'P', Enter: 'L', KeyZ: 'L' }, 'atk', `<span><span class="np-key">J</span> ligero</span><span><span class="np-key">K</span> pesado</span>`, i === 0 ? 0.12 : 0.05);
+      const r = await this.cue(target.x, this.head(target), dur, this.cueKeys({ light: 'L', heavy: 'P' }), 'atk', `<span>${this.kh('light')} ligero</span><span>${this.kh('heavy')} pesado</span>`, i === 0 ? 0.12 : 0.05);
       if (!r) { if (i === 0) seq.push({ v: 'L', q: 'torpe' }); else break; }
       else seq.push({ v: r.v, q: r.k >= 0.62 ? 'perfect' : r.k >= 0.3 ? 'good' : 'torpe' });
       const h = seq[seq.length - 1];
@@ -906,10 +907,11 @@ export class BattleScene {
     this.windup(e);
     const kind = m.kind === 'corrupt' ? 'normal' : m.kind;
     const dur = 0.62 * this.timeMult() * (kind === 'letal' ? 0.9 : 1);
-    const lbl = kind === 'letal' ? `<span class="warn"><span class="np-key">Espacio</span> esquivar</span><span class="no">F parar</span>`
-      : kind === 'barrido' ? `<span class="no">Espacio esquivar</span><span class="warn b"><span class="np-key">F</span> parar</span>`
-      : `<span><span class="np-key">Espacio</span> esquivar</span><span><span class="np-key">F</span> parar</span>`;
-    const r = await this.cue(this.player.x, this.player.y - 26, dur, { Space: 'dodge', ShiftLeft: 'dodge', KeyF: 'parry', KeyL: 'parry' }, kind === 'letal' ? 'letal' : kind === 'barrido' ? 'barrido' : '', lbl, 0.35 + Math.random() * 0.55, 0.3);
+    const D = this.kh('dodge'), P = this.kh('parry');
+    const lbl = kind === 'letal' ? `<span class="warn">${D} esquivar</span><span class="no">parar no sirve</span>`
+      : kind === 'barrido' ? `<span class="no">esquivar no sirve</span><span class="warn b">${P} parar</span>`
+      : `<span>${D} esquivar</span><span>${P} parar</span>`;
+    const r = await this.cue(this.player.x, this.player.y - 26, dur, this.cueKeys({ dodge: 'dodge', parry: 'parry' }), kind === 'letal' ? 'letal' : kind === 'barrido' ? 'barrido' : '', lbl, 0.35 + Math.random() * 0.55, 0.3);
     if (!r) return 'hit';
     if (r.v === 'dodge') {
       if (kind === 'barrido') return 'wrongdodge';
@@ -1000,6 +1002,10 @@ export class BattleScene {
     }
     if (full && m.kind === 'corrupt') { addStatus(this.player, 'corrupcion', 1, 2); this.popup(this.player.x + 18, this.player.y - 70, 'Corrupción', 'miss'); G.particles.emit('null', this.player.x, this.player.y - 30, 30, { spread: 14, world: false }); }
   }
+
+  // teclas reales de una acción (las que haya en Ajustes → Controles)
+  kh(action) { return keysHtml(this.G.input.binds, action); }
+  cueKeys(map) { const out = {}; for (const [action, v] of Object.entries(map)) for (const c of this.G.input.codes(action)) out[c] = v; return out; }
 
   knownConcepts() { return this.G.state.codex.filter(c => GENERATORS[c]); }
   timeMult() { return this.d.time * (1 + (this.oath.time || 0) + (this.relic.time || 0) + (this.seal.time || 0) + (this.G.state.run?.time || 0)); }
@@ -1147,9 +1153,9 @@ export class BattleScene {
   }
   defeatTips() {
     if (this.log.reactions && this.log.reactionsOk < this.log.reactions) return 'Las ventanas de código te superaron. Practicar los conceptos del Códice hace que se resuelvan más rápido; en Ajustes puedes cambiar de Senda para tener más tiempo.';
-    if (!this.log.parries && !this.log.dodges) return 'Defiéndete: <span class="np-key">Espacio</span> esquiva y <span class="np-key">F</span> para justo cuando el rombo se cierra. Rojo: solo esquivar. Azul: solo parar.';
+    if (!this.log.parries && !this.log.dodges) return `Defiéndete: ${this.kh('dodge')} esquiva y ${this.kh('parry')} para justo cuando el rombo se cierra. Rojo: solo esquivar. Azul: solo parar.`;
     if (!this.log.weak) return 'Usa Analizar: cada criatura tiene una debilidad. Golpearla abre una Brecha y te da otro turno.';
-    return 'Rompe su postura con golpes pesados (<span class="np-key">K</span>) y paradas perfectas: un enemigo quebrado pierde el turno.';
+    return `Rompe su postura con golpes pesados (${this.kh('heavy')}) y paradas perfectas: un enemigo quebrado pierde el turno.`;
   }
 
   // ───────────── frame ─────────────

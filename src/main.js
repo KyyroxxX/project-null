@@ -1,6 +1,7 @@
 // PROJECT: NULL — arranque y bucle principal.
 import { Renderer, W, H } from './engine/renderer.js';
 import { Input } from './engine/input.js';
+import { resolveBindings } from './engine/bindings.js';
 import { Audio } from './engine/audio.js';
 import { loadAll } from './engine/assets.js';
 import { Tweens } from './engine/tween.js';
@@ -22,6 +23,8 @@ async function boot() {
   G.input = new Input();
   G.settings = loadSettings();
   G.saveSettings = () => saveSettings(G.settings);
+  G.applyBindings = () => G.input.setBindings(resolveBindings(G.settings.keys || {}));
+  G.applyBindings();
   G.audio = new Audio(G.settings);
   G.tweens = new Tweens();
   G.particles = new Particles();
