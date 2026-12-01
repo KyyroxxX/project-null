@@ -43,6 +43,10 @@ export const QUESTS = [
 ];
 
 export const CHARACTERS = [
+  { id: 'miguel', name: 'Miguel', role: 'El último Examinador del Hemiciclo', portrait: 'hero@cazador.idle', met: (S) => S.flags.miguel_intro,
+    text: 'Encapuchado, seco, exacto. Custodia el Hemiciclo de las Formas desde que no quedan Escribas a los que examinar. Su mejor alumno, Sareth, memorizó cada respuesta sin entender ninguna; desde entonces Miguel no pregunta qué recuerdas, sino qué sabes construir. Nunca llama a nadie por su nombre hasta que se lo gana.' },
+  { id: 'ida', name: 'Ida', role: 'La alumna que no entregó', portrait: 'en.halo', met: (S) => S.flags.ida_met,
+    text: 'Se quedó en la Parte III del examen de Miguel y allí sigue, translúcida, esperando a atreverse. Perdió sus apuntes: tres páginas con todos sus errores. Dice que rendirse es la única forma segura de suspender, y lo odia porque es verdad.' },
   { id: 'ordo', name: 'Ordo', role: 'El último índice del Archivo', portrait: 'ordo', met: (S) => S.flags.ordo_met,
     text: 'Una llama azul que flota y piensa demasiado. Fue el índice de todo el Archivo Hundido; ahora es el índice de casi nada, y lo lleva con un sarcasmo profesional. Sabe más de lo que dice.' },
   { id: 'maren', name: 'Maren', role: 'Posadera de Vigilia', portrait: 'npc.woman.idle', met: (S) => S.flags.met_maren,
