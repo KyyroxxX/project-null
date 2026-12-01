@@ -11,7 +11,7 @@ import { ITEMS, EQUIPMENT } from '../combat/items.js';
 import { ENEMIES } from '../combat/enemies.js';
 import { OATHS } from '../combat/oaths.js';
 import { XP_CURVE } from '../world/state.js';
-import { QUESTS, CHARACTERS, REGIONS } from '../narrative/quests.js';
+import { QUESTS, CHARACTERS, REGIONS as STORY_REGIONS, HEMI_REGIONS } from '../narrative/quests.js';
 import { AREAS } from '../world/areas.js';
 import { openGrimoire } from '../editor/grimoire.js';
 import { highlight } from '../editor/highlight.js';
@@ -399,20 +399,28 @@ const BUILDERS = {
 
   map(G, host, h) {
     const S = G.state;
-    const POS = { archive: [.16, .58], town: [.40, .40], forest: [.62, .64], keep: [.84, .38] };
-    const FUT = [{ name: 'Las Salinas Mudas', at: [.66, .16] }, { name: 'La Espiral', at: [.90, .80] }];
-    host.innerHTML = `<div class="mapw"><div class="sheet np-parch"><canvas></canvas><div class="ttl">El Reino Caído<small>tal como Ordo lo recuerda</small></div><div class="compass">${icon('compass')}</div></div><div class="page np-parch"></div></div>`;
+    const TRIAL = S.mode === 'trial1';
+    const REGIONS = TRIAL ? HEMI_REGIONS : STORY_REGIONS;
+    const POS = TRIAL ? Object.fromEntries(HEMI_REGIONS.map(r => [r.id, r.pos])) : { archive: [.16, .58], town: [.40, .40], forest: [.62, .64], keep: [.84, .38] };
+    const FUT = TRIAL ? [] : [{ name: 'Las Salinas Mudas', at: [.66, .16] }, { name: 'La Espiral', at: [.90, .80] }];
+    host.innerHTML = `<div class="mapw"><div class="sheet np-parch"><canvas></canvas><div class="ttl">${TRIAL ? 'El Hemiciclo de las Formas<small>plano de Miguel</small>' : 'El Reino Caído<small>tal como Ordo lo recuerda</small>'}</div><div class="compass">${icon('compass')}</div></div><div class="page np-parch"></div></div>`;
     const sheet = host.querySelector('.sheet'), cv = sheet.querySelector('canvas'), page = host.querySelector('.page');
     const pins = REGIONS.map(r => { const seen = r.seen(S); const d = el('div', 'pin' + (seen ? '' : ' unk'), `${icon(seen ? r.icon : 'cobweb')}<span class="nm">${esc(seen ? r.name : 'Sin explorar')}</span>`); d.style.left = POS[r.id][0] * 100 + '%'; d.style.top = POS[r.id][1] * 100 + '%'; sheet.appendChild(d); return d; });
     FUT.forEach(f => { const d = el('div', 'pin unk', `${icon('cobweb')}<span class="nm">${esc(f.name)}</span>`); d.style.left = f.at[0] * 100 + '%'; d.style.top = f.at[1] * 100 + '%'; d.style.opacity = '.55'; sheet.appendChild(d); });
-    const you = el('div', 'you', icon('wax')); const yp = POS[S.area] || POS.archive; you.style.left = yp[0] * 100 + '%'; you.style.top = yp[1] * 100 + '%'; sheet.appendChild(you);
+    const you = el('div', 'you', icon('wax')); const yp = POS[S.area] || Object.values(POS)[0]; you.style.left = yp[0] * 100 + '%'; you.style.top = yp[1] * 100 + '%'; sheet.appendChild(you);
     requestAnimationFrame(() => {
       const r = sheet.getBoundingClientRect(); cv.width = r.width; cv.height = r.height;
       const c = cv.getContext('2d'), w = r.width, hh = r.height;
       c.strokeStyle = 'rgba(70,45,25,.55)'; c.lineWidth = Math.max(1.5, w / 400); c.setLineDash([w / 120, w / 90]);
-      const order = ['archive', 'town', 'forest', 'keep'];
       c.beginPath();
-      order.forEach((id, i) => { const [x, y] = POS[id]; const X = x * w, Y = y * hh; if (!i) c.moveTo(X, Y); else { const [px, py] = POS[order[i - 1]]; c.quadraticCurveTo((px * w + X) / 2, Math.min(py * hh, Y) - hh * 0.12, X, Y); } });
+      if (TRIAL) {
+        // radios desde el Atrio
+        const [ax, ay] = POS.hemi_atrio;
+        for (const r of HEMI_REGIONS.slice(1)) { const [x, y] = r.pos; c.moveTo(ax * w, ay * hh); c.lineTo(x * w, y * hh); }
+      } else {
+        const order = ['archive', 'town', 'forest', 'keep'];
+        order.forEach((id, i) => { const [x, y] = POS[id]; const X = x * w, Y = y * hh; if (!i) c.moveTo(X, Y); else { const [px, py] = POS[order[i - 1]]; c.quadraticCurveTo((px * w + X) / 2, Math.min(py * hh, Y) - hh * 0.12, X, Y); } });
+      }
       c.stroke(); c.setLineDash([]);
       c.strokeStyle = 'rgba(70,45,25,.28)'; c.lineWidth = 1;
       for (let i = 0; i < 9; i++) { const x = (0.08 + i * 0.1) * w, y = hh * (0.86 + Math.sin(i * 2.1) * 0.03); c.beginPath(); c.moveTo(x - w * 0.03, y); c.lineTo(x, y - hh * 0.05); c.lineTo(x + w * 0.03, y); c.stroke(); }
@@ -425,6 +433,7 @@ const BUILDERS = {
       const k = counts(r.id);
       page.innerHTML = `<h3>${esc(r.name)}</h3><div class="mood">${esc(r.mood)}</div><div class="np-div"></div><p class="drop">${esc(r.text)}</p>
         <div class="tally">${icon('lantern')}<span>Faroles del Índice</span><b>${k.la}</b>${icon('backpack')}<span>Cofres abiertos</span><b>${k.ch[0]}/${k.ch[1]}</b>${icon('tiedscroll')}<span>Fragmentos leídos</span><b>${k.lo[0]}/${k.lo[1]}</b></div>
+        ${r.done ? `<p style="margin-top:calc(var(--u)*3)">${r.done(S) ? '<em>Sello obtenido.</em>' : 'Sello pendiente.'}</p>` : ''}
         ${S.area === r.id ? '<p style="margin-top:calc(var(--u)*4)"><em>Estás aquí.</em></p>' : ''}`;
     }, { start: Math.max(0, REGIONS.findIndex(r => r.id === S.area)) });
     h.setHints([['← →', 'Región'], ['Esc', 'Cerrar']]);
@@ -487,7 +496,7 @@ const BUILDERS = {
           <p style="margin-top:calc(var(--u)*3)">${E.moves.filter(m => m.w).map(m => `<code>${esc(m.id)}()</code>`).join(' ')}</p>`;
         portraitInto(page.querySelector('canvas'), E.anim, 'full');
       } }));
-      if (id === 'regiones') list = REGIONS.filter(r => r.seen(S)).map(r => ({ label: r.name, ic: r.icon, show: () => { page.innerHTML = `<h3>${esc(r.name)}</h3><div class="mood">${esc(r.mood)}</div><div class="np-div"></div><p class="drop">${esc(r.text)}</p>`; } }));
+      if (id === 'regiones') list = (G.state.mode === 'trial1' ? HEMI_REGIONS : STORY_REGIONS).filter(r => r.seen(S)).map(r => ({ label: r.name, ic: r.icon, show: () => { page.innerHTML = `<h3>${esc(r.name)}</h3><div class="mood">${esc(r.mood)}</div><div class="np-div"></div><p class="drop">${esc(r.text)}</p>`; } }));
       ul.innerHTML = list.map(x => `<li>${icon(x.ic)}${esc(x.label)}</li>`).join('');
       if (!list.length) { page.innerHTML = '<p>Aún no hay nada en esta sección.</p>'; navc = null; return; }
       navc = nav(G, [...ul.children], (i) => list[i].show());

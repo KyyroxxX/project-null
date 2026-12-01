@@ -57,6 +57,18 @@ export const CHARACTERS = [
     text: '«Nada es el único estado sin errores.» Una voz que habló en la Fortaleza. Cree que el mundo es una fuga de memoria y que liberarlo todo es misericordia.' },
 ];
 
+// El plano del Hemiciclo (Desafío I): el Atrio en el centro y cada sala en un radio
+const sello = (S, id) => (S.trial?.sellos || []).includes(id);
+export const HEMI_REGIONS = [
+  { id: 'hemi_atrio', name: 'El Atrio', icon: 'scales', pos: [.5, .74], mood: 'Miguel · la pizarra', text: 'El centro del Hemiciclo. Miguel corrige en su pizarra; la Gran Puerta espera seis sellos.', seen: () => true },
+  { id: 'hemi_galeria', name: 'Galería de los Ecos', icon: 'quill', pos: [.17, .58], mood: 'echo · const · comillas · tipos', text: 'Lo que se escribe es lo que sale. Exactamente.', seen: (S) => S.flags.galeria_in, done: (S) => sello(S, 'galeria') },
+  { id: 'hemi_matrices', name: 'Las Matrices', icon: 'runestone', pos: [.27, .26], mood: 'arrays · foreach · tres niveles', text: 'Nichos numerados desde el cero. Un gato infernal custodia el desorden.', seen: (S) => S.flags.matrices_in, done: (S) => sello(S, 'matrices') },
+  { id: 'hemi_claustro', name: 'El Claustro del Control', icon: 'scales', pos: [.5, .14], mood: 'if · switch · while', text: 'Cada arco es una pregunta. El Centinela atraviesa todos los casos a la vez.', seen: (S) => S.flags.claustro_in, done: (S) => sello(S, 'claustro') },
+  { id: 'hemi_forja', name: 'La Forja de Formas', icon: 'gauntlet', pos: [.73, .26], mood: 'clases · constructor · setter · composición', text: 'Yunques en fila: un solo programa que crece pieza a pieza.', seen: (S) => S.flags.forja_in, done: (S) => sello(S, 'forja') },
+  { id: 'hemi_registro', name: 'El Registro', icon: 'book', pos: [.83, .58], mood: 'arrays de objetos · === · tipado', text: 'Todos los alumnos del Hemiciclo. La S de Sareth; la I de Ida.', seen: (S) => S.flags.registro_in, done: (S) => sello(S, 'registro') },
+  { id: 'hemi_tribunal', name: 'El Tribunal', icon: 'crown', pos: [.5, .44], mood: 'el examen entero', text: 'La ampliación y la bestia que juzga si tus formas se sostienen.', seen: (S) => S.flags.tribunal_in, done: (S) => sello(S, 'tribunal') },
+];
+
 export const REGIONS = [
   { id: 'archive', name: 'El Archivo Hundido', icon: 'tower', mood: 'Silencio · asombro', text: 'La última biblioteca donde los libros todavía se leen solos. Verde, oro y polvo suspendido en la luz.', seen: (S) => true },
   { id: 'town', name: 'Vigilia', icon: 'village', mood: 'Calidez · algo va mal', text: 'Cuarenta años con el sol a punto de ponerse. Nadie envejece, nadie se va. Sus relojes se pararon a las siete menos diez.', seen: (S) => S.flags.town_arrived },

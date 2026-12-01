@@ -40,7 +40,7 @@ for (let seed = 1; seed <= 25; seed++) {
 
 // ── Pasos de clases: solución de referencia por tema ──
 
-for (const th of ['automata', 'jinete', 'barco']) {
+for (const th of ['automata', 'jinete', 'barco', 'coche', 'cocinero']) {
   const steps = buildSteps(th), refs = refSteps(th);
   let prev = '';
   steps.forEach((st, i) => {
@@ -65,6 +65,15 @@ for (const th of ['automata', 'jinete', 'barco']) {
   t(`${th} compara con ==`, !s5.check(runPHP(bad5), bad5).ok);
 }
 
+{
+  const st = buildSteps('coche'), refs = refSteps('coche');
+  const t0 = stepTask(st[0], '');
+  const bad = refs[0].replace('$this->nombre = $nombre;', '$this->$nombre = $nombre;');
+  t('diagnóstico $this->$', /sobra el segundo \$/.test(t0.check({}, bad).msg), t0.check({}, bad).msg);
+  const t4 = stepTask(st[4], refs[3]);
+  const bad4 = refs[4].replace(/foreach \(\$this->carreras as \$carrera\)/, 'foreach ($carrera in $this->carreras)');
+  t('diagnóstico foreach in', /no "in"/.test(t4.check({}, bad4).msg), t4.check({}, bad4).msg);
+}
 for (const [id, gen] of Object.entries(EXTRA)) {
   const task = gen(seeded(1));
   const sol = id === 'puntos' ? task.starter.replace('█', 'if ($propios > $ajenos) { $this->puntos += 3; } elseif ($propios == $ajenos) { $this->puntos += 1; }')

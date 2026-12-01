@@ -135,7 +135,7 @@ async function practica(scene) {
     const task = (BASICS[which])(rng);
     await solve(scene, { ...task, kicker: `Práctica · ${TOPIC_INFO[task.topic]}` });
   } else {
-    const theme = ['jinete', 'barco'][Math.floor(rng() * 2)];
+    const theme = ['jinete', 'barco', 'coche', 'cocinero'][Math.floor(rng() * 4)];
     const steps = buildSteps(theme), refs = referenceSteps(theme);
     const st = steps[which];
     await solve(scene, stepTask(st, which > 0 ? refs[which - 1] : '', { kicker: `Práctica · ${TOPIC_INFO[st.topic]}`, extra: `<br><br><i>Enunciado con ${THEMES[theme].As}: el mismo examen con otro disfraz. El código de las partes anteriores ya está escrito.</i>` }));
@@ -155,7 +155,8 @@ const POINTS = [
 ];
 async function simulacro(scene) {
   const G = scene.G, S = G.state, tr = T(S);
-  const theme = ['jinete', 'barco'][(tr.simulacros || []).length % 2];
+  const ROT = ['coche', 'jinete', 'barco', 'cocinero'];
+  const theme = ROT[(tr.simulacros || []).length % ROT.length];
   const Th = THEMES[theme];
   const [go] = await scene.say([{ who: 'Miguel', text: `Simulacro. Esta vez no hay autómatas: ${Th.As}, ${Th.Bs} y un ${Th.c}. La misma estructura que mi examen. Cada parte se apoya en la anterior. Las pistas te costarán décimas. ¿Empezamos?`, choices: [{ label: 'Empezar', value: 'y', note: 'Unos 25–40 minutos. Puedes abandonar en cualquier parte.' }, { label: 'Todavía no', value: 'n' }] }]);
   if (go !== 'y') return;

@@ -31,6 +31,10 @@ export const THEMES = {
     names: ['Aldric', 'Maren', 'Ilse', 'Tomás', 'Brena', 'Osric'], places: ['Pista del Alba', 'Lodazal', 'Camino Real'] },
   barco: { A: 'Barco', a: 'barco', As: 'barcos', B: 'Regata', b: 'regata', Bs: 'regatas', C: 'Liga', c: 'liga', D: 'Corriente', d: 'corriente', prop: 'nudos', propD: 'oleaje', unit: 'nudos', un: 'Una', primer: 'Primera', segundo: 'Segunda',
     names: ['Gaviota', 'Ancla Negra', 'Marea', 'Sirena', 'Albatros', 'Bruma'], places: ['Estrecho', 'Bahía Muerta', 'Cabo Norte'] },
+  coche: { A: 'Coche', a: 'coche', As: 'coches', B: 'Carrera', b: 'carrera', Bs: 'carreras', C: 'Campeonato', c: 'campeonato', D: 'Circuito', d: 'circuito', prop: 'velocidad', propD: 'curvas', unit: 'km/h', un: 'Una', primer: 'Primera', segundo: 'Segunda',
+    names: ['Rayo', 'Trueno', 'Centella', 'Cometa', 'Relámpago', 'Bólido'], places: ['Monza', 'Montmeló', 'Mónaco'] },
+  cocinero: { A: 'Cocinero', a: 'cocinero', As: 'cocineros', B: 'Duelo', b: 'duelo', Bs: 'duelos', C: 'Certamen', c: 'certamen', D: 'Cocina', d: 'cocina', prop: 'puntuacion', propD: 'dificultad', unit: 'puntos', un: 'Un', primer: 'Primer', segundo: 'Segundo',
+    names: ['Ana', 'Bruno', 'Carla', 'Dario', 'Elena', 'Fermín'], places: ['Cocina Vieja', 'Fogón Real', 'Horno Negro'] },
 };
 export const themeOf = (id) => THEMES[id] || THEMES.automata;
 
