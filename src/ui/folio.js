@@ -16,6 +16,7 @@ import { ENEMIES } from '../combat/enemies.js';
 import { OATHS } from '../combat/oaths.js';
 import { XP_CURVE } from '../world/state.js';
 import { QUESTS, CHARACTERS, REGIONS as STORY_REGIONS, HEMI_REGIONS } from '../narrative/quests.js';
+import { SECRETS } from '../world/areas/secrets.js';
 import { AREAS } from '../world/areas.js';
 import { openGrimoire } from '../editor/grimoire.js';
 import { highlight } from '../editor/highlight.js';
@@ -460,11 +461,18 @@ const BUILDERS = {
   map(G, host, h) {
     const S = G.state;
     const TRIAL = S.mode === 'trial1';
-    const REGIONS = TRIAL ? HEMI_REGIONS : STORY_REGIONS;
-    const POS = TRIAL ? Object.fromEntries(HEMI_REGIONS.map(r => [r.id, r.pos])) : { archive: [.16, .58], town: [.40, .40], forest: [.62, .64], keep: [.84, .38], torre: [.42, .16], bucle: [.24, .24], salinas: [.64, .18], capilla: [.82, .12], moldes: [.92, .30], fundicion: [.94, .52], camino: [.84, .70], silencio: [.70, .84] };
+    // las zonas secretas no aparecen hasta encontrarlas (no hay que destripar los secretos en el mapa)
+    const REGIONS = TRIAL ? HEMI_REGIONS : STORY_REGIONS.filter(r => !r.secret || r.seen(S));
+    const POS = TRIAL ? Object.fromEntries(HEMI_REGIONS.map(r => [r.id, r.pos])) : { archive: [.16, .58], town: [.40, .40], forest: [.62, .64], keep: [.84, .38], torre: [.42, .16], bucle: [.24, .24], salinas: [.64, .18], capilla: [.82, .12], moldes: [.92, .30], fundicion: [.94, .52], camino: [.84, .70], silencio: [.70, .84], cripta: [.10, .72], tejados: [.33, .33], claro: [.56, .80], armeria: [.92, .44] };
     const FUT = TRIAL ? [] : [{ name: 'La Espiral', at: [.10, .86] }];
     host.innerHTML = `<div class="mapw"><div class="sheet np-parch"><canvas></canvas><div class="ttl">${TRIAL ? 'El Hemiciclo de las Formas<small>plano de Miguel</small>' : 'El Reino Caído<small>tal como Ordo lo recuerda</small>'}</div><div class="compass">${icon('compass')}</div></div><div class="page np-parch"></div></div>`;
     const sheet = host.querySelector('.sheet'), cv = sheet.querySelector('canvas'), page = host.querySelector('.page');
+    // Descubrimientos de la región: los encontrados con nombre; los demás, solo la pista de Ordo
+    const secretsHtml = (rid) => {
+      const list = SECRETS.filter(x => x.region === rid); if (!list.length) return '';
+      const got = list.filter(x => S.flags['secret_' + x.id]);
+      return `<div class="np-div"></div><p style="font-size:calc(var(--u)*4.8)"><b>Secretos ${got.length}/${list.length}</b><br>${list.map(x => S.flags['secret_' + x.id] ? `◆ ${esc(x.name)}` : `<i style="color:#8b826f">◇ ${esc(x.hint)}</i>`).join('<br>')}</p>`;
+    };
     const pins = REGIONS.map(r => { const seen = r.seen(S); const d = el('div', 'pin' + (seen ? '' : ' unk'), `${icon(seen ? r.icon : 'cobweb')}<span class="nm">${esc(seen ? r.name : 'Sin explorar')}</span>`); d.style.left = POS[r.id][0] * 100 + '%'; d.style.top = POS[r.id][1] * 100 + '%'; sheet.appendChild(d); return d; });
     FUT.forEach(f => { const d = el('div', 'pin unk', `${icon('cobweb')}<span class="nm">${esc(f.name)}</span>`); d.style.left = f.at[0] * 100 + '%'; d.style.top = f.at[1] * 100 + '%'; d.style.opacity = '.55'; sheet.appendChild(d); });
     const you = el('div', 'you', icon('wax')); const yp = POS[S.area] || Object.values(POS)[0]; you.style.left = yp[0] * 100 + '%'; you.style.top = yp[1] * 100 + '%'; sheet.appendChild(you);
@@ -497,7 +505,7 @@ const BUILDERS = {
       page.innerHTML = `<h3>${esc(r.name)}</h3><div class="mood">${esc(r.mood)}</div><div class="np-div"></div><p class="drop">${esc(r.text)}</p>
         <div class="tally">${icon('lantern')}<span>Faroles del Índice</span><b>${k.la}</b>${icon('backpack')}<span>Cofres abiertos</span><b>${k.ch[0]}/${k.ch[1]}</b>${icon('tiedscroll')}<span>Fragmentos leídos</span><b>${k.lo[0]}/${k.lo[1]}</b></div>
         ${r.done ? `<p style="margin-top:calc(var(--u)*3)">${r.done(S) ? '<em>Sello obtenido.</em>' : 'Sello pendiente.'}</p>` : ''}
-        ${S.area === r.id ? '<p style="margin-top:calc(var(--u)*4)"><em>Estás aquí.</em></p>' : ''}`;
+        ${S.area === r.id ? '<p style="margin-top:calc(var(--u)*4)"><em>Estás aquí.</em></p>' : ''}${TRIAL ? '' : secretsHtml(r.id)}`;
     }, { start: Math.max(0, REGIONS.findIndex(r => r.id === S.area)) });
     h.setHints([['← →', 'Región'], ['Esc', 'Cerrar']]);
     return { key: (e) => { const m = { ArrowLeft: 'ArrowUp', KeyA: 'ArrowUp', ArrowRight: 'ArrowDown', KeyD: 'ArrowDown' }; navc.key(m[e.code] ? { code: m[e.code] } : e); } };

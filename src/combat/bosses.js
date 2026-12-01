@@ -2,13 +2,53 @@
 import { el, esc } from '../ui/dom.js';
 import { sleep } from '../engine/scenes.js';
 import { glow, W, H } from '../engine/renderer.js';
-import { makeChallenge } from '../learning/challenges.js';
+import { makeChallenge, GENERATORS } from '../learning/challenges.js';
+import { has } from './elements.js';
 import { runPHP } from '../lang/php/interpreter.js';
 import { Dialogue } from '../ui/dialogue.js';
 
 async function say(b, lines) { const d = new Dialogue(b.G, { top: true }); b.dlg = d; await d.play(lines); b.dlg = null; }
 
 export const BOSSES = {
+  // ── EL ÚLTIMO ARCHIVERO · jefe opcional de la Cripta: catalogar ──
+  archivero: {
+    async intro(b) {
+      await say(b, [
+        'Un monje con la capucha llena de polvo coloca un libro en una estantería que ya no existe. Se gira despacio.',
+        'Archivero: Fuera de sitio. Estás fuera de sitio. Todo lo que está fuera de sitio se cataloga… o se retira.',
+        'Ordo: Era el archivero de la Cripta. Cuando cataloga, te pregunta por listas: índices, recuentos, recorridos. Contesta bien y no te archivará.',
+      ]);
+      await b.banner('El Último Archivero', 'Cada catalogación es un array: ordénalo a tiempo', 'red');
+    },
+    challenge(b, e, m, flavor) {
+      if (m.id !== 'catalogar') return null;
+      const pool = ['arrays', 'multidim', 'bucles', 'for', 'concat', 'variables'].filter(c => b.G.state.codex.includes(c) && GENERATORS[c]);
+      return makeChallenge(pool.length ? pool[Math.floor(Math.random() * Math.min(3, pool.length))] : 'variables', Math.random, { flavor });
+    },
+    async outro(b) { await say(b, ['El monje se sienta en el suelo, entre libros caídos. Empieza a ordenarlos por tamaño.', 'Archivero: …Ya está. Ya está todo en su sitio. Hasta tú.']); },
+  },
+  // ── LA MADRE DEL MUSGO · jefe opcional del Claro Hundido: si no arde, se cura ──
+  madre_musgo: {
+    async intro(b) {
+      await say(b, [
+        'El claro entero respira. Lo que parecía un montículo de musgo se levanta: tiene brazos donde no tocan, y bocas donde deberían ir los ojos.',
+        'Ordo: La madre de todos los engendros. Mientras no arda, se cerrará cada herida. Fuego, Vey. Y paciencia.',
+      ]);
+      await b.banner('La Madre del Musgo', 'Se regenera cada ronda salvo que esté ardiendo', 'red');
+    },
+    challenge(b, e, m, flavor) {
+      if (m.id !== 'savia') return null;
+      const pool = ['condicionales', 'booleanos', 'switch'].filter(c => b.G.state.codex.includes(c) && GENERATORS[c]);
+      return makeChallenge(pool.length ? pool[Math.floor(Math.random() * pool.length)] : 'variables', Math.random, { flavor });
+    },
+    async onRound(b) {
+      const e = b.enemies.find(x => x.id === 'madre_musgo' && x.hp > 0); if (!e) return;
+      if (has(e, 'quemadura')) { b.popup(e.x, b.head(e) - 20, 'Arde: no se cura', 'status'); return; }
+      const h = Math.min(e.max - e.hp, Math.round(e.max * 0.07)); if (h <= 0) return;
+      e.hp += h; b.popup(e.x, b.head(e) - 20, '+' + h, 'heal'); b.refresh(); await sleep(400);
+    },
+    async outro(b) { await say(b, ['El musgo se seca de golpe, como una página que se quema por los bordes.', 'Ordo: Durante un tiempo, el bosque no intentará escribir nada. Le vendrá bien descansar.']); },
+  },
   // ── EL COPISTA CIEGO · miniboss: depuración bajo presión ──
   copista: {
     async intro(b) {

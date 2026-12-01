@@ -275,6 +275,46 @@ export const ENEMIES = {
       { id: 'retirar', name: 'Retirar del programa', dmg: 30, kind: 'reaction', w: 0 },
     ],
   },
+  // ── Zonas opcionales (Cripta, Claro Hundido, Armería Sellada) ──
+  archivero: {
+    name: 'El Último Archivero', anim: 'hero@monje.idle', attackAnim: 'hero@monje.attack', hp: 230, atk: 13, def: 4, posture: 120, ecos: 170, xp: 150,
+    weak: ['fuego', 'luz'], resist: ['sombra'], fieldH: 54, battleScale: 1.45, unique: true, miniboss: true, role: 'Guardián del catálogo',
+    tint: 'rgba(120,200,190,1)', tintA: 0.22, aura: 'rgba(127,214,232,ALPHA)',
+    lore: 'Se quedó en la Cripta cuando los Escribas se fueron, para que el catálogo no se desordenara. Lleva cuatrocientos años poniendo cada libro en su sitio. Cada intruso es un libro mal colocado.',
+    moves: [
+      { id: 'tomo', name: 'Golpe de tomo', dmg: 12, kind: 'normal', w: 3 },
+      { id: 'catalogar', name: 'Catalogar', dmg: 18, kind: 'reaction', w: 2 },
+      { id: 'estanteria', name: 'Derrumbe de estantería', dmg: 14, kind: 'barrido', w: 1 },
+      { id: 'silencio', name: '¡Silencio en la sala!', kind: 'charge', w: 1, next: 'grito' },
+      { id: 'grito', name: 'Grito de sala', dmg: 22, kind: 'letal', w: 0 },
+      { id: 'lectores', name: 'Llama a los lectores', kind: 'summon', w: 1, summon: 'espectroMenor' },
+    ],
+  },
+  madre_musgo: {
+    name: 'La Madre del Musgo', anim: 'en.thing', hp: 270, atk: 13, def: 3, posture: 130, ecos: 180, xp: 160,
+    weak: ['fuego', 'rayo'], resist: ['veneno'], fieldH: 70, fieldScale: 1.6, battleScale: 2.2, wet: true, unique: true, miniboss: true, role: 'Lo que el bosque no terminó',
+    aura: 'rgba(120,200,90,ALPHA)',
+    lore: 'Todos los engendros del Bosque salen de ella. El bosque intentó escribir un animal mil veces y la dejó a ella para seguir intentándolo. Mientras no arda, se cura.',
+    moves: [
+      { id: 'latigazo', name: 'Latigazo de raíz', dmg: 12, kind: 'barrido', w: 2 },
+      { id: 'savia', name: 'Pregunta de savia', dmg: 16, kind: 'reaction', w: 2 },
+      { id: 'esporas_m', name: 'Esporas madre', dmg: 8, kind: 'corrupt', w: 1 },
+      { id: 'abrazo_m', name: 'Abrazo del musgo', dmg: 20, kind: 'letal', w: 1, el: 'veneno' },
+      { id: 'brote', name: 'Brota', kind: 'summon', w: 1, summon: 'arana' },
+    ],
+  },
+  armadura_vacia: {
+    name: 'Armadura Vacía', anim: 'en.skeleton', hp: 95, atk: 14, def: 8, posture: 70, ecos: 60, xp: 60,
+    weak: ['rayo', 'hielo'], resist: ['fisico'], fieldH: 52, defensive: true, role: 'Élite',
+    tint: 'rgba(160,170,195,1)', tintA: 0.5,
+    lore: 'Armaduras que los Registradores dejaron montando guardia. Dentro no hay nadie: el acero apenas siente las espadas. El rayo y la escarcha, sí.',
+    moves: [
+      { id: 'tajo_v', name: 'Tajo hueco', dmg: 14, kind: 'normal', w: 3 },
+      { id: 'guardia_v', name: 'Guardia de acero', kind: 'guard', w: 2 },
+      { id: 'carga_v', name: 'Alza el mandoble', kind: 'charge', w: 1, next: 'golpe_v' },
+      { id: 'golpe_v', name: 'Mandoble vacío', dmg: 24, kind: 'letal', w: 0 },
+    ],
+  },
   muneco: {
     name: 'Muñeco de la Forja', anim: 'en.skeleton', hp: 9999, atk: 0, def: 0, posture: 60, ecos: 0, xp: 0, weak: [], resist: [], fieldH: 52, role: 'Banco de pruebas', dummy: true,
     lore: 'Un centinela vacío que los Escribas usaban para probar leyes nuevas.',

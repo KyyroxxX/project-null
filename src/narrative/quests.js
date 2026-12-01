@@ -155,5 +155,10 @@ export const REGIONS = [
   { id: 'fundicion', name: 'La Fundición', icon: 'gauntlet', mood: 'Calor · trabajo', text: 'Hornos, canales de bronce y yunques donde se vertían las clases de la ciudad.', seen: (S) => S.flags.fun_in },
   { id: 'camino', name: 'El Camino del Silencio', icon: 'tower', mood: 'Atardecer · memoria', text: 'Una escalera de piedra que sube a la montaña. Desde arriba se ve todo el viaje.', seen: (S) => S.flags.cam_in },
   { id: 'silencio', name: 'El Templo del Silencio', icon: 'candle', mood: 'Silencio · juicio', text: 'Donde el Compilador corregía el Códice. Aquí no suena nada hasta que alguien escribe.', seen: (S) => S.flags.sil_in },
+  // zonas opcionales: solo aparecen en el mapa cuando las encuentras
+  { id: 'cripta', secret: true, name: 'La Cripta del Índice', icon: 'tombstone', mood: 'Prohibido · polvo', text: 'Bajo el Archivo, la sala que los Escribas preferían que nadie leyera: el registro de borrados.', seen: (S) => S.flags.cripta_in },
+  { id: 'tejados', secret: true, name: 'Los Tejados de Vigilia', icon: 'moon', mood: 'Altura · nostalgia', text: 'Un mar de tejas sobre la ciudad parada. Alguien vive aquí arriba para no ver esperar a quien quiere.', seen: (S) => S.flags.tejados_in },
+  { id: 'claro', secret: true, name: 'El Claro Hundido', icon: 'spiderweb', mood: 'Humedad · amenaza', text: 'El lugar del Bosque donde el Códice sigue intentando escribir un animal. El musgo respira.', seen: (S) => S.flags.claro_in },
+  { id: 'armeria', secret: true, name: 'La Armería Sellada', icon: 'shield', mood: 'Acero · memoria', text: 'Las armas de los Registradores y el registro de cada borrado que hicieron con ellas.', seen: (S) => S.flags.armeria_in },
   { id: 'keep', name: 'La Fortaleza del Umbral', icon: 'castle', mood: 'Peligro · grandeza', text: 'Donde se decidía quién existía. Guarda la primera página del Registro, y algo la guarda a ella.', seen: (S) => S.flags.keep_arrived },
 ];
