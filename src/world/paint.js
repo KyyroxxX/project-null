@@ -86,6 +86,13 @@ export function paintTown(c, camX, t, area) {
   c.fillStyle = '#3d2a35'; c.fillRect(0, area.ground, W, 2);
   for (let x = -((camX) % 12); x < W; x += 12) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(Math.round(x), area.ground + 6 + ((Math.round(x + camX) / 12) % 2) * 6, 8, 1); }
   for (const l of area.lights || []) glow(c, l.x - camX, l.y, l.r || 46, 'rgba(255,190,110,ALPHA)', (l.a || 0.35) * flicker(t, l.x));
+  // Capítulo II: el sol por fin se pone. Noche azul y estrellas; los faroles brillan más.
+  if (area.night) {
+    c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#3a4a8c'; c.fillRect(0, 0, W, H); c.restore();
+    c.fillStyle = 'rgba(6,10,30,.18)'; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) { const sx = ((i * 89 + 13) % W + W - (camX * 0.02) % W) % W, sy = (i * 37 + (i % 3) * 11) % 120; const a = 0.45 + 0.4 * Math.sin(t * 1.3 + i * 1.7); c.fillStyle = `rgba(232,236,255,${a})`; c.fillRect(Math.round(sx), sy, i % 9 ? 1 : 2, i % 9 ? 1 : 2); }
+    for (const l of area.lights || []) glow(c, l.x - camX, l.y, (l.r || 46) * 1.3, 'rgba(255,190,110,ALPHA)', 0.35 * flicker(t, l.x));
+  }
 }
 
 // Bosque de las Raíces: cielo verde podrido, capas de árboles, raíces y calaveras en el suelo
@@ -186,7 +193,82 @@ export function paintHemicicloFront(c, camX, t, area) {
   }
 }
 
-export const PAINTERS = { archive: paintArchive, town: paintTown, forest: paintForest, keep: paintKeep, hemiciclo: paintHemiciclo };
+// ── Capítulo II ──
+// Un engranaje dibujado a mano (siluetas de la maquinaria del reloj)
+function gear(c, x, y, r, teeth, ang, fill, rim) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.fillStyle = fill; c.beginPath();
+  for (let i = 0; i < teeth * 2; i++) {
+    const a0 = (i / (teeth * 2)) * Math.PI * 2, rr = i % 2 ? r : r + Math.max(3, r * 0.16);
+    const a1 = ((i + 1) / (teeth * 2)) * Math.PI * 2;
+    c.lineTo(Math.cos(a0) * rr, Math.sin(a0) * rr); c.lineTo(Math.cos(a1) * rr, Math.sin(a1) * rr);
+  }
+  c.closePath(); c.fill();
+  c.globalCompositeOperation = 'destination-out';
+  c.beginPath(); c.arc(0, 0, r * 0.28, 0, Math.PI * 2); c.fill();
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; c.beginPath(); c.arc(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, r * 0.17, 0, Math.PI * 2); c.fill(); }
+  c.restore();
+  if (rim) { c.save(); c.strokeStyle = rim; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r * 0.28, 0, Math.PI * 2); c.stroke(); c.restore(); }
+}
+// La Torre del Reloj: el castillo por dentro, con la maquinaria parada que tiembla sin poder girar
+export function paintTorre(c, camX, t, area) {
+  c.fillStyle = '#0a0806'; c.fillRect(0, 0, W, H);
+  const running = area.running && area.running();
+  for (const gdef of area.gears || []) {
+    const x = gdef.x - camX * (gdef.f ?? 0.35);
+    if (x < -gdef.r * 2 || x > W + gdef.r * 2) continue;
+    // parado: tiembla a un lado y a otro sin completar el giro; en marcha: gira
+    const ang = running ? t * 0.4 * gdef.dir * (40 / gdef.r) : Math.sin(t * 7 + gdef.x) * 0.025;
+    gear(c, x, gdef.y, gdef.r, gdef.teeth || 10, ang, gdef.c || 'rgba(70,52,34,.85)', 'rgba(216,166,87,.25)');
+  }
+  for (const m of area.modules || []) {
+    const box = CUT.castle[m.k];
+    const sc = m.s || 1.6;
+    const x = m.x - camX * (m.f ?? 0.6);
+    if (x > W + 40 || x + box[2] * sc < -40) continue;
+    blit(c, 'env.castle.bg', box, x, area.ground - box[3] * sc + (m.dy || 0), { scale: sc, flip: m.flip });
+  }
+  c.fillStyle = 'rgba(30,16,4,.32)'; c.fillRect(0, 0, W, H);
+  // polvo dorado en los haces que entran por la esfera del reloj
+  for (const lx of area.shafts || []) {
+    const sx = lx - camX * 0.5;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const gr = c.createLinearGradient(sx, 0, sx + 60, area.ground);
+    gr.addColorStop(0, 'rgba(255,200,120,.08)'); gr.addColorStop(1, 'rgba(255,200,120,0)');
+    c.fillStyle = gr; c.beginPath(); c.moveTo(sx - 8, 0); c.lineTo(sx + 30, 0); c.lineTo(sx + 100, area.ground); c.lineTo(sx + 40, area.ground); c.fill();
+    c.restore();
+  }
+  tileRow(c, 'env.keep.tiles', CUT.keepFloor, area.ground - 2, camX, 1, 50);
+  c.fillStyle = '#050302'; c.fillRect(0, area.ground + 40, W, H);
+  for (const l of area.lights || []) glow(c, l.x - camX, l.y, l.r || 60, l.c || 'rgba(255,170,90,ALPHA)', (l.a || 0.3) * flicker(t, l.x));
+}
+// Vigilia a las 18:50: la misma calle, iteración tras iteración. Cada vuelta, un poco más gastada.
+export function paintBucle(c, camX, t, area) {
+  const it = area.iter ? area.iter() : 0, broken = area.broken && area.broken();
+  const sc = H / 176;
+  drawParallax(c, img('env.horror.clouds'), camX + t * (broken ? 8 : 2), 0.05, 0, { scale: sc });
+  // el reloj enorme de la ciudad, siempre a las siete menos diez
+  const cx = 300 - camX * 0.06, cy = 62;
+  glow(c, cx, cy, 70, broken ? 'rgba(191,241,251,ALPHA)' : 'rgba(255,170,90,ALPHA)', 0.22);
+  c.fillStyle = 'rgba(232,224,204,.16)'; c.beginPath(); c.arc(cx, cy, 30, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(232,224,204,.35)'; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, 30, 0, Math.PI * 2); c.stroke();
+  for (let h = 0; h < 12; h++) { const a = h / 12 * Math.PI * 2; c.fillStyle = 'rgba(232,224,204,.4)'; c.fillRect(Math.round(cx + Math.sin(a) * 26) - 1, Math.round(cy - Math.cos(a) * 26) - 1, 2, 2); }
+  const mins = broken ? 0 : 50 + Math.sin(t * 6) * 0.15, hrs = broken ? 7 : 6 + 50 / 60;
+  const hand = (len, a, w) => { c.strokeStyle = 'rgba(232,224,204,.7)'; c.lineWidth = w; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.sin(a) * len, cy - Math.cos(a) * len); c.stroke(); };
+  hand(24, mins / 60 * Math.PI * 2, 1); hand(16, hrs / 12 * Math.PI * 2, 2);
+  drawParallax(c, img('env.horror.town'), camX, 0.18, 0, { scale: sc });
+  c.fillStyle = `rgba(${broken ? '20,30,60' : '50,24,70'},${Math.min(0.5, 0.22 + it * 0.035)})`; c.fillRect(0, 0, W, H);
+  for (const p of area.props || []) prop(c, p.k, p.x, area.ground + (p.dy || 0), camX, 1, { flip: p.flip });
+  // la calle: la de Vigilia, pero más fría
+  c.fillStyle = '#1d1726'; c.fillRect(0, area.ground, W, H - area.ground);
+  c.fillStyle = '#342a40'; c.fillRect(0, area.ground, W, 2);
+  for (let x = -((camX) % 12); x < W; x += 12) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(Math.round(x), area.ground + 6 + ((Math.round(x + camX) / 12) % 2) * 6, 8, 1); }
+  // desgaste: cada iteración deja más «grano» en la imagen
+  if (!broken && it > 1) { c.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < it * 10; i++) c.fillRect((i * 97 + Math.floor(t * 12) * 31) % W, (i * 53) % H, 1, 1); }
+  for (const l of area.lights || []) glow(c, l.x - camX, l.y, l.r || 46, broken ? 'rgba(191,241,251,ALPHA)' : 'rgba(255,190,110,ALPHA)', (l.a || 0.3) * flicker(t, l.x));
+}
+
+export const PAINTERS = { archive: paintArchive, town: paintTown, forest: paintForest, keep: paintKeep, hemiciclo: paintHemiciclo, torre: paintTorre, bucle: paintBucle };
 
 // Capa delantera opcional (niebla, viñeta, primer plano)
 export function paintFront(c, camX, t, area) {

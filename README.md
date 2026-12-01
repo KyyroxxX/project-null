@@ -9,7 +9,7 @@ node server.js
 ```
 Abre http://localhost:5173. No hay dependencias que instalar.
 
-**Modos**: *Nueva partida / Continuar* (Historia, Capítulo I) · *Las Pruebas de Miguel* → **Desafío I: El Hemiciclo de las Formas** (todo el temario del primer examen de PHP, con su propio guardado).
+**Modos**: *Nueva partida / Continuar* (Historia: Capítulo I «Hola, mundo» y Capítulo II «El Bucle de Vigilia», que enseña if y %, while, for, arrays con foreach y funciones) · *Las Pruebas de Miguel* → **Desafío I: El Hemiciclo de las Formas** (todo el temario del primer examen de PHP, con su propio guardado).
 
 **Controles**: ←/→ o A/D moverse · E interactuar · J atacar en el mapa · Tab menú (Folio) · Enter confirmar · Esc volver.
 **En combate**: Atacar abre una cadena: J ligero / K pesado cuando el rombo se cierra (algunas secuencias son remates) · Espacio esquivar · F parar (rojo: solo esquivar; azul: solo parar).
@@ -22,10 +22,11 @@ Abre http://localhost:5173. No hay dependencias que instalar.
 npm test                  # todo lo siguiente
 node tests/syntax.js      # todos los módulos se analizan
 node tests/run.js         # intérprete PHP (68 casos)
-node tests/challenges.js  # retos de reacción contra sus soluciones (155)
+node tests/challenges.js  # retos de reacción contra sus soluciones (185)
 node tests/depurar.js     # retos de depuración
 node tests/forge.js       # Forja de Leyes
 node tests/bank.js        # banco del Desafío I: soluciones y errores típicos (446)
+node tests/chapter2.js    # puzles del Capítulo II: soluciones y errores típicos
 ```
 
 ## Estructura

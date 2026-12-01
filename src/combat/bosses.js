@@ -162,6 +162,109 @@ export const BOSSES = {
     },
   },
 
+  // ═════════ CAPÍTULO II · EL BUCLE DE VIGILIA ═════════
+  // El Péndulo Roto · miniboss: oscila entre par e impar
+  pendulo: {
+    async intro(b) {
+      await say(b, [
+        'El contrapeso del reloj baja de la oscuridad ardiendo. Va a la izquierda. A la derecha. A la izquierda. No mueve nada, y lo sabe.',
+        'Ordo: Tic, tac. Cuando pregunte «¿tic o tac?», contéstale en PHP: par o impar, el resto de dividir entre dos. Y cuando cargue el contrapeso, no pares: esquiva.',
+      ]);
+      await b.banner('El Péndulo Roto', 'Par o impar: el resto decide', 'red');
+    },
+    challenge(b, e, m, flavor) {
+      if (m.id === 'par_impar') return makeChallenge(Math.random() < 0.6 ? 'condicionales' : 'for', Math.random, { flavor });
+      return null;
+    },
+    async outro(b) { await say(b, ['El péndulo se detiene en el centro. Por primera vez en cuarenta años, no está ni a un lado ni al otro.', 'Ordo: Equilibrio. O agotamiento. Desde aquí se parecen mucho.']); },
+  },
+
+  // La Hora Detenida · jefe del Capítulo II: cada ronda es una iteración más fuerte, hasta que escribes break
+  hora_detenida: {
+    async intro(b) {
+      const G = b.G;
+      b.phase = 1; b.iter = 0;
+      G.audio.music(null, { fade: 0.3 });
+      b.introDark = 0.9;
+      await sleep(500);
+      G.audio.play('giant', { vol: 0.9, rate: 0.55 }); G.renderer.shake(5, 1.4);
+      await sleep(800);
+      G.renderer.flash('#d8a657', 0.35);
+      b.introDark = 0.35;
+      await say(b, [
+        'Imelda: No… No era esto. Yo solo quería un minuto más. Un minuto, y luego otro, y luego otro…',
+        'Ordo: Cuarenta años de «otro minuto» se han hecho carne. Es el bucle, Vey. Cada vuelta que da lo hace más fuerte.',
+        'Ordo: Escucha: cuando te lance una iteración, *escribe*. Cada reto que resuelvas a tiempo es un break: le corta el bucle y lo devuelve a cero.',
+      ]);
+      b.introDark = 0;
+      G.audio.music('boss', { fade: 0.2, restart: true });
+      const cut = G.ui.add(el('div', 'cutin', `<div class="tx">La Hora Detenida<small>while ($hora == "18:50") { … }</small></div>`));
+      G.audio.play('roar', { vol: 0.9 }); await sleep(1200); cut.remove();
+    },
+    moves(b, e) {
+      const k = 1 + 0.08 * (b.iter || 0);
+      const ms = e.def.moves.filter(m => b.phase === 1 ? m.id !== 'detener' : true);
+      return ms.map(m => m.dmg ? { ...m, dmg: Math.round(m.dmg * k) } : m);
+    },
+    challenge(b, e, m, flavor) {
+      const pool = b.phase === 1 ? ['bucles', 'for', 'condicionales'] : ['funciones', 'for', 'bucles', 'funciones'];
+      return makeChallenge(pool[Math.floor(Math.random() * pool.length)], Math.random, { flavor: flavor + ` <i>Iteración ${b.iter || 0}.</i>` });
+    },
+    onDamage(b, e) {
+      if (b.phase === 1 && e.hp / e.max <= 0.5 && e.hp > 0) { b.phase = 2; b.phasePending = 2; }
+    },
+    async onRound(b) {
+      const G = b.G, e = b.enemies[0];
+      if (b.phasePending === 2) {
+        b.phasePending = 0;
+        G.renderer.flash('#000', 0.5);
+        G.audio.music('boss2', { fade: 0.6, restart: true });
+        await say(b, [
+          'Voz: Qué empeño en terminar las cosas.',
+          'Sareth: Yo le di ese bucle a la relojera, ¿sabes? Ella quería que su marido no muriera a las siete. Le enseñé a no dejar que llegaran las siete. Fue un regalo.',
+          { who: 'Vey', text: 'Fue una jaula.' },
+          'Sareth: Todas las vidas lo son. La diferencia es que esta no tenía final. Veamos si sabes escribir uno.',
+          'Ordo: Ahora sus iteraciones piden *funciones*: algo que reciba, decida y devuelva. Y cuando detenga el tiempo, prepárate para esquivar la campanada.',
+        ]);
+        await b.banner('Segunda vuelta', 'return rompe lo que echo no puede', 'cyan');
+        e.queue = []; b.chooseIntents();
+        return;
+      }
+      if (e && e.hp > 0) {
+        b.iter = Math.min(10, (b.iter || 0) + 1);
+        if (b.iter > 1) b.popup(e.x, e.y - 150, `Iteración ${b.iter}`, 'status', `daño ×${(1 + 0.08 * b.iter).toFixed(2)}`);
+      }
+    },
+    async afterEnemyAttack(b, e, m, outcome) {
+      // cualquier ventana de código resuelta a tiempo (iteración o aliento corrupto) es un break
+      if (!['reaction', 'corrupt'].includes(m.kind) || !b.lastReactionOk || e.hp <= 0) return;
+      b.lastReactionOk = false;
+      const G = b.G;
+      await sleep(250);
+      const cut = G.ui.add(el('div', 'cutin', `<div class="tx">break;<small>iteración ${b.iter || 0} → 0</small></div>`));
+      G.audio.play('unsheathe', { vol: 0.9 }); await sleep(1000); cut.remove();
+      b.iter = 0;
+      G.renderer.flash('#bff1fb', 0.35);
+      b.fx('fx.lightning', e.x, e.y + 4);
+      e.posture -= e.postureMax * 0.3;
+      b.hitEnemy(e, null, { flat: Math.round(e.max * 0.1), label: 'break' });
+    },
+    async outro(b) {
+      const G = b.G;
+      G.audio.music('choir', { fade: 1 });
+      await say(b, [
+        'La bestia se queda quieta, con la boca abierta, como quien espera una campanada que no llega.',
+        'Y entonces llega. *Una.* Lejos, arriba, en la Torre.',
+        'Ordo: Las siete. Vey… son las siete.',
+      ]);
+    },
+    drawBack(b, c) {
+      const k = 0.14 + Math.min(10, b.iter || 0) * 0.025;
+      glow(c, 380, 140, 230, b.phase === 2 ? 'rgba(127,214,232,ALPHA)' : 'rgba(216,166,87,ALPHA)', k + Math.sin(b.t * 2) * 0.04);
+    },
+    drawFront(b, c) { if (b.introDark) { c.fillStyle = `rgba(0,0,0,${b.introDark})`; c.fillRect(0, 0, W, H); } },
+  },
+
   // ═════════ EL HEMICICLO DE LAS FORMAS (Desafío I) ═════════
   desbordado: {
     async intro(b) {

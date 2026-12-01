@@ -29,7 +29,7 @@ const DCSS = `
 .dlg2 .choices li.sel .note { color: var(--ivory-2); }
 `;
 let dcss = false;
-const ROLE = { Ordo: 'el índice', Maren: 'posadera', Hollis: 'mercader', Aldric: 'el Compilador Silencioso', Tobin: 'antiguo Registrador', Copista: 'el copista ciego', Miguel: 'el Examinador', Ida: 'alumna', Centinela: 'guardián', Sareth: 'el Recolector', '???': '' };
+const ROLE = { Ordo: 'el índice', Maren: 'posadera', Hollis: 'mercader', Aldric: 'el Compilador Silencioso', Tobin: 'antiguo Registrador', Copista: 'el copista ciego', Miguel: 'el Examinador', Ida: 'alumna', Imelda: 'relojera', Centinela: 'guardián', Sareth: 'el Recolector', '???': '' };
 
 const STYLE = { Ordo: 'cyan', '???': 'null', Sareth: 'null', 'Voz': 'null' };
 

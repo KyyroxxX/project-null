@@ -1,6 +1,7 @@
 // Generadores de retos cortos para las ventanas de reacción y la práctica adaptativa.
 // Cada reto es PHP real y se valida ejecutándolo (a veces varias veces, con otros valores, para comprobar la lógica).
 import { runPHP } from '../lang/php/interpreter.js';
+import { LOOPS } from './loops.js';
 import { QUICK } from './quick.js';
 import { PArray } from '../lang/php/values.js';
 
@@ -138,6 +139,8 @@ GENERATORS.depurar = [
 
 // Retos rápidos del Desafío I (arrays, clases, objetos…)
 Object.assign(GENERATORS, QUICK);
+// Retos del Capítulo II (módulo, while con contador, for, funciones): se suman a los que ya hay
+for (const [k, gens] of Object.entries(LOOPS)) GENERATORS[k] = [...(GENERATORS[k] || []), ...gens];
 
 export function makeChallenge(concept, rng = Math.random, ctx = {}) {
   const gens = GENERATORS[concept] || GENERATORS.echo;

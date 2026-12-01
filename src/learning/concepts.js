@@ -95,6 +95,26 @@ echo $vida;`,
     example: `$s = "Forma";\n$i = 0;\nwhile ($i < strlen($s)) {\n    echo strtoupper($s[$i]);\n    $i++;\n}`,
     pitfalls: ['Olvidar <code>$i++</code>: el bucle no termina.', 'Usar <code>&lt;=</code> con strlen: te sales del texto.', 'El <code>do…while</code> termina en <code>;</code>.'],
   },
+  for: {
+    name: 'Bucle for', lang: 'php', tier: 2,
+    codex: `<code>for (inicio; condición; paso)</code> junta en una línea las tres partes de un bucle con contador: dónde empieza, hasta cuándo sigue y cómo avanza. Es el bucle natural cuando sabes <em>cuántas veces</em> quieres repetir algo.`,
+    example: `for ($i = 1; $i <= 7; $i++) {
+    echo "¡Dong! ";
+}`,
+    pitfalls: ['Separar las tres partes con comas en vez de <code>;</code>.', '<code>&lt;</code> o <code>&lt;=</code>: decide si el último número cuenta.', 'Un bucle sin paso (<code>$i++</code>) no termina nunca.'],
+  },
+  funciones: {
+    name: 'Funciones y return', lang: 'php', tier: 2,
+    codex: `Una función es un trozo de código con nombre que puedes llamar muchas veces. Recibe <em>parámetros</em> y con <code>return</code> devuelve un resultado a quien la llamó (y termina en ese momento). <code>echo</code> muestra; <code>return</code> entrega: no son lo mismo.`,
+    example: `function avanzar($minuto) {
+    if ($minuto == 59) {
+        return 0;
+    }
+    return $minuto + 1;
+}
+echo avanzar(50); // 51`,
+    pitfalls: ['Usar <code>echo</code> dentro de la función cuando te piden devolver.', 'Olvidar el <code>return</code>: la función devuelve null.', 'Las variables de fuera no existen dentro: pásalas como parámetro.'],
+  },
   clases: {
     name: 'Clases y objetos', lang: 'php', tier: 3,
     codex: `Una <em>clase</em> es un molde; un <em>objeto</em> es lo que sale del molde con <code>new</code>. Las propiedades guardan sus datos y los métodos son lo que sabe hacer. El <code>__construct</code> se ejecuta al crear el objeto. Dentro de la clase, el objeto se llama <code>$this</code>: su nombre es <code>$this-&gt;nombre</code>.`,
@@ -133,4 +153,4 @@ echo $vida;`,
   },
 };
 
-export const CONCEPT_ORDER = ['echo', 'variables', 'tipos', 'aritmetica', 'concat', 'comillas', 'constantes', 'booleanos', 'depurar', 'condicionales', 'arrays', 'multidim', 'switch', 'bucles', 'clases', 'setter', 'composicion', 'array_objetos', 'comparar_objetos', 'tipado'];
+export const CONCEPT_ORDER = ['echo', 'variables', 'tipos', 'aritmetica', 'concat', 'comillas', 'constantes', 'booleanos', 'depurar', 'condicionales', 'arrays', 'multidim', 'switch', 'bucles', 'for', 'funciones', 'clases', 'setter', 'composicion', 'array_objetos', 'comparar_objetos', 'tipado'];

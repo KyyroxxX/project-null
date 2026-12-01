@@ -1,6 +1,8 @@
 // VIGILIA — la ciudad del último atardecer. El sol lleva cuarenta años a punto de ponerse.
 // Enseña: concatenación, comillas, constantes. Personajes: Maren, Hollis, Aldric, Tobin.
 import { lantern, chest, note, npc } from '../common.js';
+import { blit, CUT } from '../paint.js';
+import { glow } from '../../engine/renderer.js';
 import { solve } from '../../narrative/puzzles.js';
 import { ITEMS, EQUIPMENT } from '../../combat/items.js';
 
@@ -23,6 +25,24 @@ export const TOWN = {
 
   async onEnter(scene) {
     const S = scene.G.state;
+    // tras el Capítulo II, por fin anochece en Vigilia
+    scene.area.night = !!S.flags.ch2_done;
+    if (S.flags.ch1_done && !S.flags.ch2_arrived) {
+      S.flags.ch2_arrived = true;
+      await scene.wait(1);
+      scene.G.audio.play('heavy', { vol: 0.8, rate: 0.7 }); scene.G.renderer.shake(3, 1.2);
+      await scene.wait(1.4);
+      await scene.say([
+        'Al pisar la calle, la campana de la Torre del Reloj suena. Una sola vez. Después, nada.',
+        'La gente de Vigilia se queda quieta en mitad de un gesto, como quien oye su nombre en una habitación vacía.',
+        'Ordo: ¿Lo has oído? Cuarenta años muda, y suena justo cuando volvemos de leer la primera página.',
+        'Ordo: Los relojes se pararon a las siete menos diez. La primera página esperaba un valor que nadie declaró. No creo en las casualidades, Vey: creo en los bugs.',
+        'Ordo: La puerta de la Torre está abierta. Antes no lo estaba.',
+      ]);
+      scene.G.ui.toast('Capítulo II', 'El Bucle de Vigilia', { life: 4 });
+      scene.G.game.autosave();
+      return;
+    }
     if (S.flags.town_arrived) return;
     S.flags.town_arrived = true;
     await scene.wait(1.2);
@@ -85,6 +105,7 @@ export const TOWN = {
         G.audio.music('town', { fade: 2 });
         return;
       }
+      if (S.flags.ch2_done) { await scene.say(['Maren: Ha anochecido. ¿Te das cuenta? He servido la cena *a las siete*. Se me ha quemado el pan. Es lo mejor que me ha pasado en cuarenta años.']); return; }
       await scene.say([S.flags.maren_done ? 'Maren: Alidara. Lo digo en voz alta varias veces al día. Por si acaso.' : 'Maren: La campanilla. Si encuentras algo de su nombre, ven. Dicen que los ecos de los nombres borrados se esconden en el bosque, entre las raíces.']);
     }, { face: 1 }),
 
@@ -189,9 +210,26 @@ export const TOWN = {
         G.game.autosave();
         return;
       }
+      if (S.flags.ch2_done) { await scene.say(['Tobin: Las siete y cinco. Las siete y seis. *(Se ríe, ronco.)* Había olvidado que los minutos se pueden contar hacia delante.']); return; }
+      if (S.flags.ch1_done) { await scene.say(['Tobin: La Torre. Imelda Ossel tenía el taller arriba. La mejor relojera del gremio… hasta la tarde en que dejó de bajar. Si alguien paró el tiempo, fue con sus manos.']); return; }
       await scene.say(['Tobin: La primera página. En blanco. Siempre me pregunté quién debía estar ahí. Ahora te miro y creo que ya lo sé.']);
     }),
 
     chest('town_c1', 1460, { ecos: 60, items: { eter: 1 } }),
+
+    // ── La puerta de la Torre del Reloj (Capítulo II) ──
+    {
+      type: 'door', id: 'torre_puerta', x: 1300, label: 'Torre del Reloj', promptH: 70, showIf: (S) => S.flags.ch1_done,
+      interact: async (scene) => {
+        scene.G.audio.play('door', { vol: 0.6 });
+        scene.leaving = true; scene.locked++;
+        scene.G.game.goto('torre', 60, { face: 1 });
+      },
+      draw: (c, scene, e, cam) => {
+        const x = Math.round(e.x - cam), g = scene.area.ground;
+        blit(c, 'env.keep.tiles', CUT.keepDoor, x - 24, g - 64, {});
+        glow(c, x, g - 30, 30, 'rgba(216,166,87,ALPHA)', 0.16 + Math.sin(scene.t * 2) * 0.05);
+      },
+    },
   ],
 };

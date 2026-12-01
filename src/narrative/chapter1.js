@@ -2,7 +2,7 @@
 import { el, esc } from '../ui/dom.js';
 import { sleep } from '../engine/scenes.js';
 
-const CSS = `
+export const END_CSS = `
 .ch-end { position:absolute; inset:0; background:#05060b; display:grid; place-items:center; text-align:center; opacity:0; transition: opacity 2s; }
 .ch-end.on { opacity:1; }
 .ch-end .k { font-family: var(--title); letter-spacing:.5em; font-size: calc(var(--u)*5); color: var(--ash); }
@@ -41,13 +41,13 @@ export async function chapterEnd(scene) {
   S.flags.ch1_done = true;
   G.game.autosave();
   // lámina final
-  const st = document.createElement('style'); st.textContent = CSS; G.ui.add(st);
+  const st = document.createElement('style'); st.textContent = END_CSS; G.ui.add(st);
   const m = Object.values(S.mastery);
   const avg = m.length ? Math.round(m.reduce((a, x) => a + x.score, 0) / m.length) : 0;
   const card = G.ui.add(el('div', 'ch-end', `<div><div class="k">Fin del</div><h1>Capítulo I</h1><div class="s">«Hola, mundo»</div>
     <div class="next">Conceptos aprendidos: <b>${S.codex.length}</b> · Maestría media: <b>${avg}</b> · Retos resueltos: <b>${S.stats.challenges}</b><br>
     La Espiral (<b>Modo Infinito</b>) despertará más adelante.<br>
-    <i>Capítulo II — El Bucle de Vigilia</i>: el reloj de la ciudad sigue parado.</div>
+    <i>Capítulo II — El Bucle de Vigilia</i>: vuelve a Vigilia. El reloj de la ciudad sigue parado.</div>
     <div class="hint">Pulsa Enter para seguir explorando</div></div>`));
   requestAnimationFrame(() => card.classList.add('on'));
   await sleep(2500);

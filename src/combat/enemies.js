@@ -143,6 +143,45 @@ export const ENEMIES = {
       { id: 'veredicto', name: 'El Veredicto', dmg: 40, kind: 'reaction', w: 0 },
     ],
   },
+  // ═════════ Capítulo II · El Bucle de Vigilia ═════════
+  segundo_perdido: {
+    name: 'Segundo Perdido', anim: 'en.wisp', hp: 22, atk: 7, def: 0, posture: 14, ecos: 10, xp: 11, weak: ['luz'], resist: ['hielo'], fly: true, fieldH: 44, swarm: true, role: 'Enjambre',
+    lore: 'Un segundo que se cayó del reloj cuando se paró y no encontró dónde volver. Hace lo mismo una y otra vez, porque no sabe hacer otra cosa.',
+    moves: [{ id: 'tic_roce', name: 'Roce', dmg: 7, kind: 'normal', w: 3 }, { id: 'otra_vez', name: 'Otra vez', dmg: 5, kind: 'double', w: 2 }, { id: 'sin_fin', name: 'Bucle sin fin', dmg: 10, kind: 'reaction', w: 1 }],
+  },
+  campanero: {
+    name: 'Campanero Hueco', anim: 'en.skeletonC', hp: 60, atk: 12, def: 3, posture: 48, ecos: 26, xp: 28, weak: ['rayo'], resist: ['veneno'], fieldH: 52, battleScale: 1.15, role: 'Pesado',
+    lore: 'Tocaba las campanas de la Torre. Desde que el reloj se paró, sube y baja la escalera esperando la hora de tocar. Nunca llega.',
+    moves: [
+      { id: 'campanazo', name: 'Campanazo', dmg: 12, kind: 'normal', w: 3 },
+      { id: 'cuerda', name: 'Latigazo de cuerda', dmg: 13, kind: 'barrido', w: 2 },
+      { id: 'tensar', name: 'Tensa la cuerda', kind: 'charge', w: 1, next: 'tanido' },
+      { id: 'tanido', name: 'Tañido', dmg: 22, kind: 'letal', w: 0 },
+    ],
+  },
+  pendulo: {
+    name: 'El Péndulo Roto', anim: 'en.skull', hp: 210, atk: 13, def: 4, posture: 120, ecos: 140, xp: 120, weak: ['hielo'], resist: ['fuego'], fly: true, fieldH: 90, fieldScale: 1, battleScale: 1.35, unique: true, miniboss: true, role: 'Oscilante',
+    aura: 'rgba(255,170,80,ALPHA)',
+    lore: 'El contrapeso del gran reloj. Cuando el tiempo se paró, siguió oscilando solo, a izquierda y derecha, ardiendo de rabia por no mover nada.',
+    moves: [
+      { id: 'oscilar', name: 'Oscilación', dmg: 14, kind: 'normal', w: 3, el: 'fuego' },
+      { id: 'vaiven', name: 'Vaivén', dmg: 15, kind: 'barrido', w: 2 },
+      { id: 'par_impar', name: 'Tic… ¿o tac?', dmg: 20, kind: 'reaction', w: 2 },
+      { id: 'contrapeso', name: 'Contrapeso', dmg: 24, kind: 'letal', w: 1 },
+    ],
+  },
+  hora_detenida: {
+    name: 'La Hora Detenida', anim: 'boss.beast.idle', attackAnim: 'boss.beast.breath', hp: 460, atk: 15, def: 5, posture: 180, ecos: 500, xp: 380, weak: ['hielo'], resist: ['fuego'], fieldH: 64, battleScale: 2.2, unique: true, boss: true, role: 'El minuto que no termina',
+    lore: 'Las siete menos diez, con dientes. Nació de un while sin final y se alimenta de cada vuelta que da la ciudad. Cuanto más dura el combate, más fuerte golpea… hasta que alguien escribe break.',
+    moves: [
+      { id: 'zarpa_minuto', name: 'Zarpa del minutero', dmg: 15, kind: 'normal', w: 3 },
+      { id: 'barrido_horario', name: 'Barrido horario', dmg: 14, kind: 'barrido', w: 2 },
+      { id: 'iteracion', name: 'Otra iteración', dmg: 20, kind: 'reaction', w: 2 },
+      { id: 'aliento_ocaso', name: 'Aliento del ocaso', dmg: 13, kind: 'corrupt', w: 1, el: 'fuego' },
+      { id: 'detener', name: 'Detiene el tiempo', kind: 'charge', w: 1, next: 'campanada_eterna' },
+      { id: 'campanada_eterna', name: 'Campanada eterna', dmg: 34, kind: 'letal', w: 0 },
+    ],
+  },
   muneco: {
     name: 'Muñeco de la Forja', anim: 'en.skeleton', hp: 9999, atk: 0, def: 0, posture: 60, ecos: 0, xp: 0, weak: [], resist: [], fieldH: 52, role: 'Banco de pruebas', dummy: true,
     lore: 'Un centinela vacío que los Escribas usaban para probar leyes nuevas.',

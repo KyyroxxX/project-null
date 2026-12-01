@@ -27,5 +27,16 @@ export const OBJECTIVES = [
   { when: F('forest_shrine'), text: 'Cruza el Bosque de las Raíces' },
   { when: F('copista_down'), text: 'Entra en la Fortaleza del Umbral' },
   { when: F('ch1_done'), text: 'Enfréntate a lo que espera en el Umbral' },
-  { when: () => true, text: 'Fin del Capítulo I' },
+  // ── Capítulo II · El Bucle de Vigilia ──
+  { when: F('ch2_arrived'), text: 'Vuelve a Vigilia' },
+  { when: F('torre_in'), text: 'Entra en la Torre del Reloj' },
+  { when: F('torre_pendulo'), text: 'Pon en marcha el péndulo pequeño' },
+  { when: F('torre_engranajes'), text: 'Ayuda a la relojera con el tambor' },
+  { when: F('torre_campanadas'), text: 'Haz sonar las campanas' },
+  { when: F('pendulo_down'), text: 'Detén el Péndulo Roto' },
+  { when: F('bucle_in'), text: 'Cruza la esfera del reloj' },
+  { when: F('bucle_rutinas'), text: 'Lee el tablón de rutinas' },
+  { when: F('bucle_roto'), text: 'Reescribe el bucle en la esfera' },
+  { when: F('hora_down'), text: 'Derrota a la Hora Detenida' },
+  { when: () => true, text: 'Fin del Capítulo II' },
 ];

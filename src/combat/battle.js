@@ -1032,6 +1032,7 @@ export class BattleScene {
     record(S, ch.concepts, { ok: res.ok, time: res.time, hintsUsed: res.hintsUsed, errorCode, expectedTime: ch.expectedTime });
     S.stats.challenges++;
     if (this.cfg.onReaction) this.cfg.onReaction(ch, res);
+    this.lastReactionOk = !!res.ok;
     if (res.ok) {
       this.log.reactionsOk++;
       return res.time < limit * 0.45 && res.runs <= 1 ? 'perfect' : 'dodge';

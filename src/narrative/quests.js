@@ -19,6 +19,22 @@ export const QUESTS = [
     summary: 'No figuras en el Registro. NULL no puede borrarte, pero tampoco sabes quién eres. Ordo dice que la respuesta está al este, detrás de muchas puertas que solo responden a la Lengua.',
   },
   {
+    id: 'main2', kind: 'principal', title: 'El Bucle de Vigilia', giver: 'Ordo', region: 'Capítulo II',
+    started: (S) => S.flags.ch2_arrived, done: (S) => S.flags.ch2_done,
+    steps: [
+      { text: 'Volver a Vigilia: la campana de la Torre ha sonado una vez.', done: (S) => S.flags.ch2_arrived },
+      { text: 'Poner en marcha el péndulo pequeño.', done: (S) => S.flags.torre_pendulo },
+      { text: 'Ayudar a Imelda a contar las vueltas del tambor.', done: (S) => S.flags.torre_engranajes },
+      { text: 'Hacer sonar las campanas.', done: (S) => S.flags.torre_campanadas },
+      { text: 'Detener al Péndulo Roto.', done: (S) => S.flags.pendulo_down },
+      { text: 'Entrar en la Vigilia de las 18:50.', done: (S) => S.flags.bucle_in },
+      { text: 'Leer el tablón de rutinas.', done: (S) => S.flags.bucle_rutinas },
+      { text: 'Reescribir el bucle en la esfera.', done: (S) => S.flags.bucle_roto },
+      { text: 'Vencer a la Hora Detenida.', done: (S) => S.flags.ch2_done },
+    ],
+    summary: 'Vigilia lleva cuarenta años a las siete menos diez. No es una maldición: es un while sin nada dentro que lo haga avanzar. Alguien lo escribió. Alguien tendrá que reescribirlo.',
+  },
+  {
     id: 'maren', kind: 'secundaria', title: 'La silla vacía', giver: 'Maren', region: 'Vigilia',
     started: (S) => !!S.quests.maren, done: (S) => S.flags.maren_done,
     steps: [
@@ -47,6 +63,8 @@ export const CHARACTERS = [
     text: 'Encapuchado, seco, exacto. Custodia el Hemiciclo de las Formas desde que no quedan Escribas a los que examinar. Su mejor alumno, Sareth, memorizó cada respuesta sin entender ninguna; desde entonces Miguel no pregunta qué recuerdas, sino qué sabes construir. Nunca llama a nadie por su nombre hasta que se lo gana.' },
   { id: 'ida', name: 'Ida', role: 'La alumna que no entregó', portrait: 'en.halo', met: (S) => S.flags.ida_met,
     text: 'Se quedó en la Parte III del examen de Miguel y allí sigue, translúcida, esperando a atreverse. Perdió sus apuntes: tres páginas con todos sus errores. Dice que rendirse es la única forma segura de suspender, y lo odia porque es verdad.' },
+  { id: 'imelda', name: 'Imelda Ossel', role: 'Maestra relojera de Vigilia', portrait: 'en.halo', met: (S) => S.flags.imelda_met,
+    text: 'Paró el reloj de la ciudad para que su marido, Tomás, no muriera a las siete. Lleva cuarenta años a su lado, gastándose un poco cada vuelta. El código se lo dio «un hombre amable».' },
   { id: 'ordo', name: 'Ordo', role: 'El último índice del Archivo', portrait: 'ordo', met: (S) => S.flags.ordo_met,
     text: 'Una llama azul que flota y piensa demasiado. Fue el índice de todo el Archivo Hundido; ahora es el índice de casi nada, y lo lleva con un sarcasmo profesional. Sabe más de lo que dice.' },
   { id: 'maren', name: 'Maren', role: 'Posadera de Vigilia', portrait: 'npc.woman.idle', met: (S) => S.flags.met_maren,
@@ -77,5 +95,7 @@ export const REGIONS = [
   { id: 'archive', name: 'El Archivo Hundido', icon: 'tower', mood: 'Silencio · asombro', text: 'La última biblioteca donde los libros todavía se leen solos. Verde, oro y polvo suspendido en la luz.', seen: (S) => true },
   { id: 'town', name: 'Vigilia', icon: 'village', mood: 'Calidez · algo va mal', text: 'Cuarenta años con el sol a punto de ponerse. Nadie envejece, nadie se va. Sus relojes se pararon a las siete menos diez.', seen: (S) => S.flags.town_arrived },
   { id: 'forest', name: 'El Bosque de las Raíces', icon: 'forest', mood: 'Belleza inquietante', text: 'El Códice dejó aquí frases a medio escribir. Las raíces tienen letras; los animales, sílabas que faltan.', seen: (S) => S.flags.forest_arrived },
+  { id: 'torre', name: 'La Torre del Reloj', icon: 'hourglass', mood: 'Cansancio · maquinaria', text: 'Una máquina entera esforzándose por no avanzar. Cada engranaje empuja al siguiente un pelo, y el siguiente le devuelve el empujón.', seen: (S) => S.flags.torre_in },
+  { id: 'bucle', name: 'Vigilia, 18:50', icon: 'vortex', mood: 'Repetición · melancolía', text: 'La ciudad tal y como la ejecuta el reloj: la misma tarde, una vuelta tras otra.', seen: (S) => S.flags.bucle_in },
   { id: 'keep', name: 'La Fortaleza del Umbral', icon: 'castle', mood: 'Peligro · grandeza', text: 'Donde se decidía quién existía. Guarda la primera página del Registro, y algo la guarda a ella.', seen: (S) => S.flags.keep_arrived },
 ];
