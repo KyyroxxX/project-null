@@ -58,6 +58,19 @@ const H = {
   },
   // pulsa una tecla en la señal de tiempo activa (combate)
   key(code) { const b = s(); if (b.keyHandler) { b.keyHandler({ code }); return true; } return false; },
+  // abre el puzle de la entidad en x, devuelve su título y lo cierra (o lo resuelve con code)
+  async probe(x, code) {
+    await H.interact(x);
+    for (let i = 0; i < 40 && !document.querySelector('.grim'); i++) { const c = s(); if (c.dialogue?.active && !c.dialogue.choiceMenu) c.dialogue.advance(); await sl(120); }
+    const g = document.querySelector('.grim'); if (!g) return 'sin grimorio';
+    const title = g.querySelector('.ttl, .title, h2')?.innerText || g.innerText.slice(0, 60);
+    let out = null;
+    if (code) { out = await H.code(code); await sl(1500); }
+    else { g.querySelector('.close')?.click(); await sl(400); }
+    await H.adv();
+    return { title: title.replace(/\s+/g, ' ').slice(0, 80), out };
+  },
+  async resume() { const { startTrial } = await import('/src/world/game.js'); G.audio.unlock(); await startTrial(G, 'trial1', false); await sl(3000); return H.st(); },
   st() { const S = G.state; return JSON.stringify({ scene: s().constructor.name, area: S.area, hp: S.player.hp, lv: S.player.level, ecos: S.player.ecos, flags: Object.keys(S.flags).filter(k => S.flags[k]).length, codex: S.codex, inv: S.inventory }); },
 };
 window.H = H;

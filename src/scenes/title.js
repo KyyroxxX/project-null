@@ -112,7 +112,11 @@ export class TitleScene {
   async trials() {
     const { showTrialsBoard } = await import('../modes/trials.js');
     this.menu.active = false;
-    showTrialsBoard(this.G, () => { this.menu.active = true; });
+    showTrialsBoard(this.G, () => { this.menu.active = true; }, async (mode, fresh) => {
+      const { startTrial } = await import('../world/game.js');
+      this.G.audio.unlock();
+      startTrial(this.G, mode, fresh);
+    });
   }
   async settings() {
     const { openSettings } = await import('../ui/settings.js');

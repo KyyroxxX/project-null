@@ -106,6 +106,7 @@ const ANIM_DEFS = {
   'boss.demon.attack': { img: 'boss.demon.attack', fw: 240, fh: 192, n: 11, fps: 12, loop: false, ox: 128, oy: 188 },
   'boss.nightmare.idle': { img: 'boss.nightmare.idle', fw: 128, fh: 96, n: 4, fps: 7, ox: 64, oy: 92 },
   'boss.beast.idle': { img: 'boss.beast.idle', fw: 55, fh: 67, n: 6, fps: 8, ox: 27, oy: 67 },
+  'boss.beast.breath': { img: 'boss.beast.breath', fw: 64, fh: 64, n: 4, fps: 8, loop: false, ox: 30, oy: 64 },
   'fx.death': { img: 'fx.death', fw: 81, fh: 66, n: 9, fps: 18, loop: false, ox: 40, oy: 50 },
   'fx.fireball': { img: 'fx.fireball', fw: 26, fh: 26, n: 3, fps: 14, ox: 13, oy: 13 },
   'fx.darkbolt': { frames: 'fx.darkbolt', fw: 64, fh: 88, n: 12, fps: 20, loop: false, ox: 32, oy: 80 },

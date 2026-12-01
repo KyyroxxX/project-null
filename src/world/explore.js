@@ -149,7 +149,7 @@ export class ExploreScene {
     const group = e.group || [e.enemy];
     G.game.battle({
       enemies: group, advantage, areaId: this.areaId, x: this.player.x, face: this.player.face,
-      boss: !!e.boss, bossIntro: e.bossIntro, music: e.music,
+      boss: !!e.boss, bossIntro: e.bossIntro, music: e.music, concepts: this.area.reactionConcepts, ...(e.battle || {}),
       onWin: (scene) => { G.state.defeated[e.key] = e.unique ? 'forever' : true; if (e.onWin) return e.onWin(scene); },
     });
   }

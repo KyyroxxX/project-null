@@ -70,6 +70,67 @@ echo $vida;`,
     example: `if ($vida < 20) {\n    echo "Huye";\n} elseif ($vida < 50) {\n    echo "Cúrate";\n} else {\n    echo "Ataca";\n}`,
     pitfalls: ['Poner <code>;</code> justo después del <code>if (...)</code>.', 'Olvidar las llaves cuando el bloque tiene varias líneas.'],
   },
+  // ── Desafío I · El Hemiciclo de las Formas ──
+  arrays: {
+    name: 'Arrays y foreach', lang: 'php', tier: 2,
+    codex: `Un array guarda varios valores en orden. Cada uno tiene un <em>índice</em> que empieza en 0. <code>foreach</code> lo recorre entero: con <code>$i =&gt; $v</code> obtienes índice y valor a la vez. <code>$a[] = x</code> añade al final y <code>count($a)</code> dice cuántos hay.`,
+    example: `$monturas = array("Lobo Gris", "Grifo Mudo");\n$monturas[] = "Mula Sabia";\nforeach ($monturas as $indice => $valor) {\n    echo $indice . " --> " . $valor . "<br>";\n}\necho count($monturas); // 3`,
+    pitfalls: ['Los índices empiezan en 0, no en 1.', '<code>foreach ($a in $b)</code> no existe: es <code>foreach ($b as $a)</code>.'],
+  },
+  multidim: {
+    name: 'Arrays asociativos y anidados', lang: 'php', tier: 2,
+    codex: `Un array asociativo usa <em>claves</em> con nombre: <code>["MARIO" =&gt; ...]</code>. Si el valor es otro array, tienes un array anidado: se accede con varios corchetes, <code>$m["CASA"]["Titulares"][7]</code>, y se recorre con un <code>foreach</code> dentro de otro. <code>print_r</code> dentro de <code>&lt;pre&gt;</code> lo muestra entero, con su estructura.`,
+    example: `$escuadras = [\n    'ALBA' => [\n        'Titulares' => [1 => 'Ilse', 9 => 'Osric'],\n        'Suplentes' => [12 => 'Brena'],\n    ],\n];\necho $escuadras['ALBA']['Suplentes'][12];\necho "<pre>"; print_r($escuadras); echo "</pre>";`,
+    pitfalls: ['Olvidar las comillas de las claves de texto.', 'Confundir el orden de los corchetes.', 'Un solo foreach no basta para recorrer dos niveles.'],
+  },
+  switch: {
+    name: 'switch', lang: 'php', tier: 2,
+    codex: `<code>switch</code> compara un valor con varios <code>case</code>. Se ejecuta desde el case que coincide <em>hasta el primer</em> <code>break</code>. Por eso se pueden agrupar casos poniendo varios <code>case</code> seguidos, y por eso olvidar un break mezcla resultados. <code>default</code> recoge lo demás.`,
+    example: `switch ($dia) {\n    case 6:\n    case 7:\n        echo "Descanso";\n        break;\n    default:\n        echo "Prueba";\n}`,
+    pitfalls: ['Olvidar <code>break</code>.', 'Poner <code>;</code> en vez de <code>:</code> tras el case.'],
+  },
+  bucles: {
+    name: 'while y do…while', lang: 'php', tier: 2,
+    codex: `<code>while (condición)</code> repite mientras la condición sea cierta; <code>do { } while (condición);</code> ejecuta una vez <em>antes</em> de comprobarla. Para recorrer un texto: un contador <code>$i</code>, <code>strlen($s)</code> como límite y <code>$s[$i]</code> para la letra. <code>strtoupper</code> y <code>strtolower</code> cambian mayúsculas.`,
+    example: `$s = "Forma";\n$i = 0;\nwhile ($i < strlen($s)) {\n    echo strtoupper($s[$i]);\n    $i++;\n}`,
+    pitfalls: ['Olvidar <code>$i++</code>: el bucle no termina.', 'Usar <code>&lt;=</code> con strlen: te sales del texto.', 'El <code>do…while</code> termina en <code>;</code>.'],
+  },
+  clases: {
+    name: 'Clases y objetos', lang: 'php', tier: 3,
+    codex: `Una <em>clase</em> es un molde; un <em>objeto</em> es lo que sale del molde con <code>new</code>. Las propiedades guardan sus datos y los métodos son lo que sabe hacer. El <code>__construct</code> se ejecuta al crear el objeto. Dentro de la clase, el objeto se llama <code>$this</code>: su nombre es <code>$this-&gt;nombre</code>.`,
+    example: `class Automata {\n    public $nombre;\n    public $fuerza;\n    public function __construct($nombre, $fuerza) {\n        $this->nombre = $nombre;\n        $this->fuerza = $fuerza;\n    }\n}\n$a = new Automata("Custodio", 120);\necho $a->nombre;`,
+    pitfalls: ['Olvidar <code>$this-&gt;</code> dentro de un método.', '<code>$this-&gt;$nombre</code> (sobra el segundo $).', '<code>echo $objeto</code>: un objeto no es texto; muestra una propiedad.'],
+  },
+  setter: {
+    name: 'Métodos que deciden', lang: 'php', tier: 3,
+    codex: `Un <em>setter</em> cambia una propiedad, pero puede negarse: compara el valor nuevo con <code>$this-&gt;propiedad</code> y solo lo asigna si cumple la regla. Así el objeto protege sus propios datos.`,
+    example: `public function setFuerza($nueva) {\n    if ($nueva > $this->fuerza) {\n        $this->fuerza = $nueva;\n        echo "Fuerza actualizada a $nueva";\n    } else {\n        echo "Debe ser mayor que {$this->fuerza}";\n    }\n}`,
+    pitfalls: ['Comparar con el parámetro en vez de con la propiedad.', 'Cambiar el valor antes de comprobar.'],
+  },
+  composicion: {
+    name: 'Objetos dentro de objetos', lang: 'php', tier: 3,
+    codex: `Una propiedad puede guardar <em>otro objeto</em>: un Duelo guarda dos Autómatas. Se encadenan flechas: <code>$duelo-&gt;automata1-&gt;nombre</code>. Dentro de comillas dobles, con más de una flecha hay que usar llaves: <code>"{$duelo-&gt;automata1-&gt;nombre}"</code>. Un método puede recibir un objeto y calcular con sus datos.`,
+    example: `class Duelo {\n    public $a1; public $a2;\n    public function __construct(Automata $a1, Automata $a2) {\n        $this->a1 = $a1;\n        $this->a2 = $a2;\n    }\n}\n$d = new Duelo($custodio, $bastion);\necho "{$d->a1->nombre} contra {$d->a2->nombre}";`,
+    pitfalls: ['Interpolar sin llaves: <code>"$d-&gt;a1-&gt;nombre"</code>.', 'Olvidar pasar el objeto nuevo al ampliar el constructor.'],
+  },
+  array_objetos: {
+    name: 'Arrays de objetos', lang: 'php', tier: 3,
+    codex: `Una propiedad puede ser un array de objetos: empieza vacía (<code>public $duelos = [];</code>) y se llena con <code>$this-&gt;duelos[] = $duelo;</code>. Para mostrarlos, un <code>foreach</code> recorre el array y llama a un método por cada objeto: <code>$this-&gt;mostrarDuelo($d);</code>.`,
+    example: `public function agregarDuelo(Duelo $d) {\n    $this->duelos[] = $d;\n}\npublic function mostrarDuelos() {\n    foreach ($this->duelos as $d) {\n        $this->mostrarDuelo($d);\n    }\n}`,
+    pitfalls: ['No inicializar el array con <code>= []</code>.', 'Llamar al método sin <code>$this-&gt;</code>.'],
+  },
+  comparar_objetos: {
+    name: 'Devolver un objeto', lang: 'php', tier: 3,
+    codex: `Un método puede devolver un objeto entero: <code>return $this-&gt;automata1;</code>. Así quien lo llama puede seguir usándolo: <code>$duelo-&gt;calcularGanador()-&gt;nombre</code>. Si devolvieras solo el nombre, perderías el objeto (y más adelante no podrías compararlo).`,
+    example: `public function calcularGanador() {\n    if ($this->a1->fuerza >= $this->a2->fuerza) {\n        return $this->a1;\n    }\n    return $this->a2;\n}`,
+    pitfalls: ['Devolver <code>-&gt;nombre</code> en vez del objeto.', '<code>&gt;</code> en lugar de <code>&gt;=</code> cuando el empate cuenta.'],
+  },
+  tipado: {
+    name: 'Parámetros tipados e identidad', lang: 'php', tier: 3,
+    codex: `Puedes exigir que un parámetro sea de una clase: <code>function contarVictorias(Automata $a)</code>. Para saber si dos variables son <em>el mismo objeto</em> se usa <code>===</code>; <code>==</code> solo mira si sus propiedades son iguales. Contar coincidencias: un contador a 0, un foreach y <code>$n++</code>.`,
+    example: `public function contarVictorias(Automata $a) {\n    $n = 0;\n    foreach ($this->duelos as $d) {\n        if ($d->calcularGanador() === $a) {\n            $n++;\n        }\n    }\n    return $n;\n}`,
+    pitfalls: ['Comparar por nombre: dos autómatas distintos pueden llamarse igual.', 'Olvidar el <code>return</code>.'],
+  },
 };
 
-export const CONCEPT_ORDER = ['echo', 'variables', 'tipos', 'aritmetica', 'concat', 'comillas', 'constantes', 'booleanos', 'depurar', 'condicionales'];
+export const CONCEPT_ORDER = ['echo', 'variables', 'tipos', 'aritmetica', 'concat', 'comillas', 'constantes', 'booleanos', 'depurar', 'condicionales', 'arrays', 'multidim', 'switch', 'bucles', 'clases', 'setter', 'composicion', 'array_objetos', 'comparar_objetos', 'tipado'];

@@ -83,6 +83,66 @@ export const ENEMIES = {
       { id: 'aliento_total', name: 'Aliento del Vacío', dmg: 34, kind: 'reaction', w: 0 },
     ],
   },
+  // ── El Hemiciclo de las Formas (Desafío I) ──
+  instancia: {
+    name: 'Instancia Huérfana', anim: 'en.halo', hp: 38, atk: 9, def: 1, posture: 28, ecos: 16, xp: 18, weak: ['luz'], resist: ['sombra'], fly: true, fieldH: 62, role: 'Sin clase',
+    lore: 'Un objeto cuya clase se borró. Conserva sus propiedades, pero ya no sabe para qué servían. Repite el último método que le llamaron.',
+    moves: [
+      { id: 'repetir', name: 'Método repetido', dmg: 10, kind: 'double', w: 2 },
+      { id: 'olvido', name: 'Llamada sin clase', dmg: 13, kind: 'reaction', w: 2 },
+      { id: 'roce_h', name: 'Roce helado', dmg: 9, kind: 'normal', w: 2, el: 'hielo' },
+    ],
+  },
+  indice_roto: {
+    name: 'Índice Roto', anim: 'en.wisp', hp: 20, atk: 7, def: 0, posture: 14, ecos: 8, xp: 9, weak: ['luz', 'fuego'], resist: [], fly: true, fieldH: 44, swarm: true, role: 'Enjambre',
+    lore: 'Posiciones de un array que alguien vació sin cuidado. Vuelan en grupo buscando el valor que les quitaron.',
+    moves: [{ id: 'fuera_rango', name: 'Fuera de rango', dmg: 7, kind: 'normal', w: 3 }, { id: 'offset', name: 'Desplazamiento', dmg: 9, kind: 'barrido', w: 1 }, { id: 'indefinido', name: 'Índice indefinido', dmg: 10, kind: 'reaction', w: 1 }],
+  },
+  desbordado: {
+    name: 'El Índice Desbordado', anim: 'en.gato', hp: 170, atk: 13, def: 3, posture: 90, ecos: 140, xp: 120, weak: ['hielo'], resist: ['fuego'], fieldH: 52, unique: true, miniboss: true, role: 'Guardián de las Matrices',
+    lore: 'Un gato infernal que se comió un array de tres niveles y ahora lo vomita en el orden equivocado. Salta dos veces; cuando se agacha, su zarpazo no se puede parar.',
+    moves: [
+      { id: 'doble_salto', name: 'Doble salto', dmg: 11, kind: 'double', w: 3 },
+      { id: 'agazapa', name: 'Se agazapa', kind: 'charge', w: 1, next: 'zarpazo' },
+      { id: 'zarpazo', name: 'Zarpazo desbordado', dmg: 24, kind: 'letal', w: 0, el: 'fuego' },
+      { id: 'matriz', name: 'Matriz desordenada', dmg: 18, kind: 'reaction', w: 2 },
+      { id: 'cola', name: 'Coletazo', dmg: 12, kind: 'barrido', w: 1 },
+    ],
+  },
+  centinela_caso: {
+    name: 'El Centinela del Caso', anim: 'en.skeleton', hp: 190, atk: 14, def: 5, posture: 120, ecos: 150, xp: 130, weak: ['luz'], resist: ['veneno', 'sombra'], fieldH: 52, unique: true, miniboss: true, role: 'Guardián del Claustro',
+    lore: 'Vigilaba el calendario del Hemiciclo: cada día, una puerta. NULL le quitó los break y ahora atraviesa todos los casos a la vez.',
+    moves: [
+      { id: 'caso', name: 'Caída entre casos', dmg: 13, kind: 'normal', w: 3 },
+      { id: 'sin_break', name: 'Sin break', dmg: 11, kind: 'double', w: 2 },
+      { id: 'guardia_c', name: 'Default', kind: 'guard', w: 1 },
+      { id: 'barrido_c', name: 'Barrido del calendario', dmg: 15, kind: 'barrido', w: 2 },
+      { id: 'caso_final', name: 'Evaluar el caso', dmg: 20, kind: 'reaction', w: 2 },
+    ],
+  },
+  montura: {
+    name: 'La Montura sin Jinete', anim: 'boss.nightmare.idle', hp: 220, atk: 15, def: 4, posture: 130, ecos: 180, xp: 160, weak: ['sombra', 'hielo'], resist: ['fuego'], fieldH: 86, unique: true, miniboss: true, role: 'Instancia sin clase', fieldScale: 0.8, battleScale: 0.9,
+    lore: 'Una instancia de la Forma «Corcel» que sobrevivió a su clase. Tiene cascos, crin de fuego y velocidad, pero nadie sabe ya qué es. Galopa en círculos buscando un constructor.',
+    moves: [
+      { id: 'coz', name: 'Coz', dmg: 14, kind: 'normal', w: 3, el: 'fuego' },
+      { id: 'piafa', name: 'Piafa', kind: 'charge', w: 1, next: 'galope' },
+      { id: 'galope', name: 'Galope sin constructor', dmg: 26, kind: 'letal', w: 0 },
+      { id: 'sin_this', name: 'Propiedad sin $this', dmg: 20, kind: 'reaction', w: 3 },
+      { id: 'relincho', name: 'Relincho', kind: 'summon', w: 1, summon: 'instancia' },
+    ],
+  },
+  tribunal: {
+    name: 'El Tribunal de las Formas', anim: 'boss.beast.idle', attackAnim: 'boss.beast.breath', hp: 460, atk: 16, def: 5, posture: 200, ecos: 600, xp: 450, weak: [], resist: [], fieldH: 64, unique: true, boss: true, role: 'La Prueba Primera', fieldScale: 2, battleScale: 2.3,
+    lore: 'Miguel lo construyó con las cuatro partes de su examen. No juzga lo que sabes decir: juzga lo que sabes construir. Si tus formas no se sostienen, te devuelve tus propios errores.',
+    moves: [
+      { id: 'parte1', name: 'Exige una Forma', dmg: 22, kind: 'reaction', w: 3 },
+      { id: 'garra_t', name: 'Garra del Juicio', dmg: 17, kind: 'normal', w: 3, el: 'fuego' },
+      { id: 'barrido_t', name: 'Barrido de toga', dmg: 16, kind: 'barrido', w: 2 },
+      { id: 'aplastar', name: 'Aplastar la instancia', dmg: 26, kind: 'letal', w: 2 },
+      { id: 'deliberar', name: 'Delibera', kind: 'charge', w: 0, next: 'veredicto' },
+      { id: 'veredicto', name: 'El Veredicto', dmg: 40, kind: 'reaction', w: 0 },
+    ],
+  },
   muneco: {
     name: 'Muñeco de la Forja', anim: 'en.skeleton', hp: 9999, atk: 0, def: 0, posture: 60, ecos: 0, xp: 0, weak: [], resist: [], fieldH: 52, role: 'Banco de pruebas', dummy: true,
     lore: 'Un centinela vacío que los Escribas usaban para probar leyes nuevas.',

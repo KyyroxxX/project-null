@@ -14,5 +14,10 @@ export const EQUIPMENT = {
   reliquia_reloj: { slot: 'relic', name: 'Reloj de Arena Hueco', desc: 'Las ventanas de reacción duran un 20% más.', time: 0.2 },
   reliquia_ojo: { slot: 'relic', name: 'Ojo de Ordo', desc: 'Analizar no consume el turno.', freeAnalyze: true },
   sello_hierro: { slot: 'seal', name: 'Sello de Hierro', desc: '+3 de defensa. Pesa como una promesa.', def: 3 },
+  // Desafío I
+  daga_raiz: { slot: 'weapon', name: 'Daga de Raíz', desc: 'Familia Daga: cadenas de 5 golpes rápidos que envenenan. Apenas rompe posturas.', atk: 1 },
+  espadon_campana: { slot: 'weapon', name: 'Espadón de la Campana', desc: 'Familia Espadón: dos golpes por cadena que rompen cualquier postura y fracturan lo congelado.', atk: 4 },
+  sello_examinador: { slot: 'seal', name: 'Sello del Examinador', desc: 'Las ventanas de código duran un 15% más y cada ejecución perfecta restaura 2 de foco.', time: 0.15, perfectFoco: 2, def: 1 },
+  reliquia_apuntes: { slot: 'relic', name: 'Apuntes de Ida', desc: 'Las pistas en combate no cuestan foco y las ventanas duran un 10% más.', hintFree: true, time: 0.1 },
   sello_eco: { slot: 'seal', name: 'Sello del Eco', desc: 'Cada ejecución perfecta restaura 3 de foco.', perfectFoco: 3 },
 };

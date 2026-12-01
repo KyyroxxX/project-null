@@ -173,7 +173,7 @@ const SECTIONS = [
   { id: 'settings', name: 'Ajustes', icon: 'settings', kick: 'el Códice se adapta' },
 ];
 
-export const ITEM_ICON = { tonico: 'potion', eter: 'vial', pluma_rota: 'quill', llave_nave: 'key', campanilla: 'bell', hoja_ceniza: 'sword', hoja_copista: 'quill', hoja_umbral: 'sword', reliquia_reloj: 'hourglass', reliquia_ojo: 'eye', sello_hierro: 'wax', sello_eco: 'runestone' };
+export const ITEM_ICON = { tonico: 'potion', eter: 'vial', pluma_rota: 'quill', llave_nave: 'key', campanilla: 'bell', hoja_ceniza: 'sword', hoja_copista: 'quill', hoja_umbral: 'sword', reliquia_reloj: 'hourglass', reliquia_ojo: 'eye', sello_hierro: 'wax', sello_eco: 'runestone', daga_raiz: 'feather', espadon_campana: 'gauntlet', sello_examinador: 'crown', reliquia_apuntes: 'scroll' };
 const OATH_ICON = { compilador: 'flame', centinela: 'shield', oraculo: 'eye' };
 const SLOT_NAME = { weapon: 'Arma', relic: 'Reliquia', seal: 'Sello' };
 function rarityOf(id) {

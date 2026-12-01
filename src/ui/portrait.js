@@ -3,7 +3,7 @@ import { animDef, img } from '../engine/assets.js';
 import { glow } from '../engine/renderer.js';
 
 // Personajes con nombre → animación de su sprite (Ordo se dibuja aparte)
-export const SPEAKER_ANIM = { Vey: 'hero.idle', Maren: 'npc.woman.idle', Hollis: 'npc.hatman.idle', Aldric: 'npc.bearded.idle', Tobin: 'npc.oldman.idle', Copista: 'en.wizard.idle', '???': 'boss.demon.idle' };
+export const SPEAKER_ANIM = { Vey: 'hero.idle', Maren: 'npc.woman.idle', Hollis: 'npc.hatman.idle', Aldric: 'npc.bearded.idle', Tobin: 'npc.oldman.idle', Copista: 'en.wizard.idle', Miguel: 'hero@cazador.idle', Ida: 'en.halo', Centinela: 'en.skeleton', '???': 'boss.demon.idle' };
 
 function frameSource(def, frame) {
   if (def.frames) return { src: img(def.frames)?.[frame], sx: 0 };

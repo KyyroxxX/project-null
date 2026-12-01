@@ -1,6 +1,20 @@
 // Objetivo visible: la primera condición que se cumple en orden. El jugador nunca se pregunta qué hacer.
 const F = (k) => (S) => !S.flags[k];
+const TR = (S) => S.mode === 'trial1';
+const has = (S, id) => (S.trial?.sellos || []).includes(id);
+const Y = (S, i) => !!S.flags['yunque_' + i];
 export const OBJECTIVES = [
+  // ── Desafío I · El Hemiciclo de las Formas ──
+  { when: (S) => TR(S) && !S.flags.miguel_intro, text: 'Habla con Miguel' },
+  { when: (S) => TR(S) && !has(S, 'galeria'), text: 'Galería de los Ecos: placa, puerta, espejo y altar de los tipos' },
+  { when: (S) => TR(S) && !has(S, 'matrices'), text: 'Las Matrices: establo, jaulas, estandarte y el Índice Desbordado' },
+  { when: (S) => TR(S) && !has(S, 'claustro'), text: 'El Claustro: veredicto, calendario, runa y el Centinela del Caso' },
+  { when: (S) => TR(S) && !has(S, 'forja'), text: 'La Forja: los cuatro yunques y la Montura sin Jinete' },
+  { when: (S) => TR(S) && !has(S, 'registro'), text: 'El Registro: yunques 5 y 6' },
+  { when: (S) => TR(S) && !Y(S, 6), text: 'Cruza la Gran Puerta del Atrio: la ampliación te espera' },
+  { when: (S) => TR(S) && !S.flags.t_boss, text: 'Derrota al Tribunal de las Formas' },
+  { when: (S) => TR(S) && !S.flags.trial1_done, text: 'Recoge el sexto sello' },
+  { when: (S) => TR(S), text: 'Practica en la pizarra del Atrio: haz un simulacro' },
   { when: F('ordo_met'), text: '' },
   { when: F('archive_echo'), text: 'Haz hablar a la Puerta Muda' },
   { when: F('archive_bridge'), text: 'Reconstruye el Puente de los Valores' },

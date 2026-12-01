@@ -957,7 +957,8 @@ export class BattleScene {
       G.renderer.freeze(perfect ? 0.12 : 0.06);
       this.popup(this.player.x, this.player.y - 56, perfect ? 'Parada perfecta' : 'Parada', 'miss');
       if (!perfect) this.takeHit(e, m, Math.round((m.dmg || e.def.atk) * 0.3), false);
-      e.posture -= perfect ? e.postureMax * 0.4 : e.postureMax * 0.15;
+      const big = e.def.boss || e.def.miniboss;
+      e.posture -= e.postureMax * (perfect ? (big ? 0.24 : 0.4) : (big ? 0.08 : 0.15));
       if (e.posture <= 0 && !has(e, 'quiebre') && e.hp > 0) this.breakPosture(e);
       if (perfect) { this.log.perfects++; S.stats.perfects++; this.gainCompas(1); if (this.seal.perfectFoco) p.foco = Math.min(p.focoMax, p.foco + this.seal.perfectFoco); await sleep(140); await counter(0.9, 'Contragolpe'); }
     } else {
@@ -996,7 +997,7 @@ export class BattleScene {
   }
 
   knownConcepts() { return this.G.state.codex.filter(c => GENERATORS[c]); }
-  timeMult() { return this.d.time * (1 + (this.oath.time || 0) + (this.relic.time || 0)); }
+  timeMult() { return this.d.time * (1 + (this.oath.time || 0) + (this.relic.time || 0) + (this.seal.time || 0)); }
 
   async reactionWindow(e, m) {
     const G = this.G, S = G.state;
@@ -1005,7 +1006,13 @@ export class BattleScene {
     let ch;
     if (this.boss && this.boss.challenge) ch = this.boss.challenge(this, e, m, flavor);
     if (!ch && this.cfg.challenge) ch = this.cfg.challenge(this, e, m, flavor);
-    if (!ch) { const concept = pickConcept(S, known) || 'echo'; ch = makeChallenge(concept, Math.random, { flavor }); }
+    if (!ch) {
+      // en las mazmorras, dos de cada tres ventanas usan los conceptos de la zona
+      const zone = (this.cfg.concepts || []).filter(c => GENERATORS[c]);
+      const pool = zone.length && Math.random() < 0.67 ? zone : known;
+      const concept = pickConcept(S, pool) || 'echo';
+      ch = makeChallenge(concept, Math.random, { flavor });
+    }
     if (has(this.player, 'corrupcion') && ch.starter) ch.starter = corruptCode(ch.starter);
     const limit = Math.max(8, Math.round((ch.expectedTime || 15) * 1.6 * this.timeMult()));
     G.audio.muffle(true);
@@ -1016,7 +1023,7 @@ export class BattleScene {
     const res = await openGrimoire(G, {
       kicker: 'Reacción', title: ch.title, combat: true, timeLimit: limit, prompt: ch.prompt,
       starter: ch.starter, vars: ch.vars, showVars: ch.showVars, check: ch.check, hints: ch.hints, allowClose: false, successDelay: 250, functions: ch.functions,
-      onHint: () => { const p = S.player; if (this.d.hints >= 2) return true; if (p.foco < hintCost) { G.audio.play('ui_deny'); return false; } p.foco -= hintCost; this.refresh(); return true; },
+      onHint: () => { const p = S.player; if (this.d.hints >= 2 || this.relic.hintFree) return true; if (p.foco < hintCost) { G.audio.play('ui_deny'); return false; } p.foco -= hintCost; this.refresh(); return true; },
     });
     G.audio.muffle(false);
     this.hideIntents = false;

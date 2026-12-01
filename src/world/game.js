@@ -13,6 +13,27 @@ export async function startNewGame(G, look = 'espadachin') {
   const { IntroScene } = await import('../scenes/intro.js');
   G.scenes.change(new IntroScene(() => G.game.goto('archive', 60, { face: 1, silent: true })), { out: 0.8, in: 1.5 });
 }
+// Las Pruebas de Miguel: partida propia, con un Vey ya curtido (las bases del Capítulo I se dan por aprendidas)
+export async function startTrial(G, mode = 'trial1', fresh = true) {
+  const { loadGame } = await import('../engine/save.js');
+  const saved = !fresh && loadGame(mode);
+  if (saved) return startFromSave(G, saved);
+  const S = newState(G.settings.difficulty);
+  S.mode = mode;
+  S.area = 'hemi_atrio'; S.x = 80; S.areaName = 'El Atrio del Hemiciclo';
+  S.lantern = { area: 'hemi_atrio', x: 200 };
+  Object.assign(S.player, { level: 4, hp: 84, hpMax: 84, foco: 29, focoMax: 29, atk: 14, def: 6 });
+  S.techniques = ['tajo', 'luz', 'eco', 'chispa', 'escarcha'];
+  S.inscribed = ['luz', 'chispa'];
+  S.inventory = { tonico: 3, eter: 2 };
+  S.codex = ['echo', 'variables', 'tipos', 'aritmetica', 'concat', 'comillas', 'constantes', 'booleanos', 'depurar', 'condicionales'];
+  S.flags.ordo_met = true; S.flags.tut_combate2 = false;
+  S.trial = { step: 0, sellos: [], simulacros: [], codeAt: [], draft: {}, seeds: {}, topics: {}, diag: null };
+  G.state = S;
+  setHero();
+  G.game = new Game(G);
+  G.game.goto('hemi_atrio', 80, { face: 1 });
+}
 export function startFromSave(G, save) {
   G.state = save;
   setHero();

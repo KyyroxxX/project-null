@@ -161,4 +161,154 @@ export const BOSSES = {
       if (b.introDark) { c.fillStyle = `rgba(0,0,0,${b.introDark})`; c.fillRect(0, 0, W, H); }
     },
   },
+
+  // ═════════ EL HEMICICLO DE LAS FORMAS (Desafío I) ═════════
+  desbordado: {
+    async intro(b) {
+      await say(b, [
+        'El gato infernal escupe índices: cero, uno, catorce, «Titulares», cero otra vez. Un array de tres niveles le sale por la boca en el orden equivocado.',
+        'Ordo: Cuando ataque con la matriz, tendrás que leerla bien: clave, clave, índice. Y cuando se agazape… no pares. Esquiva.',
+      ]);
+      await b.banner('El Índice Desbordado', 'Sus conjuros son arrays: recórrelos', 'red');
+    },
+    challenge(b, e, m, flavor) {
+      if (m.id === 'matriz') return makeChallenge(Math.random() < 0.5 ? 'multidim' : 'arrays', Math.random, { flavor });
+      return null;
+    },
+    async outro(b) { await say(b, ['El gato se enrosca y se duerme. Los índices, por fin, caen en orden.', 'Ordo: Cero, uno, dos. Qué alivio.']); },
+  },
+  centinela_caso: {
+    async intro(b) {
+      await say(b, [
+        'Centinela: LUNES. MARTES. MIÉRCOLES. JUEVES. VIERNES. SÁBADO. DOMINGO. TODOS. A LA VEZ.',
+        'Ordo: Le quitaron los break. Ejecuta todos sus casos seguidos. Sus barridos azules se paran; su guardia («default») se rompe con golpes pesados.',
+      ]);
+      await b.banner('El Centinela del Caso', 'Cada caso necesita su break', 'red');
+    },
+    challenge(b, e, m, flavor) {
+      if (m.id === 'caso_final') return makeChallenge(['switch', 'bucles', 'condicionales'][Math.floor(Math.random() * 3)], Math.random, { flavor });
+      return null;
+    },
+    async outro(b) { await say(b, ['Centinela: …break.', 'El esqueleto se detiene en mitad de un paso. Por primera vez en siglos, solo es un día.']); },
+  },
+  montura: {
+    async intro(b) {
+      await say(b, [
+        'La yegua relincha. Tiene crin de fuego, cascos, velocidad… y ninguna clase que diga qué es.',
+        'Miguel: Una instancia que sobrevivió a su molde. Mírala bien: así acaba todo objeto cuyo constructor no guardó nada en $this.',
+        'Ordo: Sus ventanas te pedirán formas: clases, constructores, $this. Cuando piafe, prepárate para esquivar.',
+      ]);
+      await b.banner('La Montura sin Jinete', 'Devuélvele su forma', 'red');
+    },
+    challenge(b, e, m, flavor) {
+      if (m.id === 'sin_this') return makeChallenge(['clases', 'setter', 'composicion'][Math.floor(Math.random() * 3)], Math.random, { flavor });
+      return null;
+    },
+    async outro(b) {
+      await say(b, ['La yegua se queda quieta. Sus llamas se vuelven tinta y la tinta escribe, despacio, en el suelo: _class Corcel { … }_', 'Miguel: Ya tiene molde. Ya puede descansar.']);
+    },
+  },
+  tribunal: {
+    async intro(b) {
+      const G = b.G;
+      b.phase = 1;
+      G.audio.music(null, { fade: 0.3 });
+      b.introDark = 0.9;
+      await sleep(500);
+      G.audio.play('giant', { vol: 0.9, rate: 0.6 }); G.renderer.shake(5, 1.2);
+      await sleep(700);
+      b.introDark = 0.35;
+      await say(b, [
+        'Miguel: Lo construí después de Sareth. Cuatro partes, como mi examen. Y una ampliación, porque el mundo siempre pide una más.',
+        'Miguel: No le interesa lo que recuerdas. Te pedirá que construyas. Si tus formas se sostienen con cualquier objeto que les des, caerá.',
+        'Miguel: Y cuando delibere, no te asustes. Escribe. Es lo único que sabes hacer que él no puede borrar.',
+      ]);
+      b.introDark = 0;
+      G.audio.music('boss', { fade: 0.2, restart: true });
+      const cut = G.ui.add(el('div', 'cutin', `<div class="tx">El Tribunal de las Formas<small>class Tribunal extends Prueba</small></div>`));
+      G.audio.play('roar', { vol: 0.9 }); await sleep(1200); cut.remove();
+    },
+    moves(b, e) {
+      const ms = e.def.moves;
+      if (b.phase === 1) return ms.filter(m => ['parte1', 'garra_t', 'barrido_t'].includes(m.id));
+      if (b.phase === 2) return ms.filter(m => ['parte1', 'garra_t', 'barrido_t', 'aplastar'].includes(m.id));
+      return ms.map(m => m.id === 'deliberar' ? { ...m, w: 2 } : m).filter(m => m.id !== 'veredicto');
+    },
+    challenge(b, e, m, flavor) {
+      if (m.id === 'veredicto') return veredicto(flavor);
+      const pool = b.phase === 1 ? ['clases', 'composicion'] : b.phase === 2 ? ['setter', 'comparar_objetos', 'array_objetos'] : ['tipado', 'array_objetos', 'comparar_objetos'];
+      return makeChallenge(pool[Math.floor(Math.random() * pool.length)], Math.random, { flavor: flavor + ` <i>Parte ${b.phase === 1 ? 'I' : b.phase === 2 ? 'II' : 'III–IV'}.</i>` });
+    },
+    modifyDamage(b, e, dmg) {
+      if (b.phase === 3) return Math.round(dmg * (b.lastWasCode ? 1.4 : 0.6));
+      return dmg;
+    },
+    onDamage(b, e) {
+      const k = e.hp / e.max;
+      if (b.phase === 1 && k <= 0.7 && e.hp > 0) { b.phase = 2; b.phasePending = 2; }
+      else if (b.phase === 2 && k <= 0.35 && e.hp > 0) { b.phase = 3; b.phasePending = 3; }
+    },
+    async onRound(b) {
+      const G = b.G;
+      if (b.phasePending === 2) {
+        b.phasePending = 0;
+        G.audio.play('roar', { vol: 0.9 }); G.renderer.shake(6, 0.8); G.renderer.flash('#c9a45c', 0.3);
+        await say(b, ['Miguel: Segunda parte. Ya no basta con que exista: ahora tiene que decidir. Setters, comparaciones… y devolver el objeto, no su nombre.']);
+        await b.banner('Parte II', 'Métodos que deciden', '');
+        b.enemies[0].queue = []; b.chooseIntents();
+      } else if (b.phasePending === 3) {
+        b.phasePending = 0;
+        G.renderer.flash('#000', 0.5);
+        G.audio.music('boss2', { fade: 0.6, restart: true });
+        await say(b, ['Miguel: Partes tres y cuatro. Ahora solo le hiere de verdad lo que escribes: tus golpes rebotan en la toga, tu código no.', 'Ordo: ¡Va a deliberar! Cuando dicte el Veredicto, cuenta bien. Si aciertas, el Veredicto será el suyo.']);
+        await b.banner('Partes III y IV', 'Tu código hiere más que tu acero', 'cyan');
+        const e = b.enemies[0];
+        e.queue = [e.def.moves.find(m => m.id === 'deliberar')]; b.chooseIntents();
+      }
+    },
+    async afterEnemyAttack(b, e, m, outcome) {
+      if (m.id === 'veredicto' && (outcome === 'dodge' || outcome === 'perfect') && e.hp > 0) {
+        const G = b.G;
+        await sleep(300);
+        const cut = G.ui.add(el('div', 'cutin', `<div class="tx">Veredicto invertido<small>return $aprobadas;</small></div>`));
+        G.audio.play('unsheathe', { vol: 0.9 }); await sleep(1100); cut.remove();
+        G.renderer.flash('#f3d58e', 0.4);
+        b.fx('fx.lightning', e.x - 30, e.y + 4); b.fx('fx.lightning', e.x + 30, e.y + 4);
+        b.hitEnemy(e, null, { flat: Math.round(e.max * 0.28), label: 'Veredicto' });
+      }
+    },
+    async outro(b) {
+      const G = b.G;
+      G.audio.music('choir', { fade: 1 });
+      await say(b, [
+        'El Tribunal se arrodilla. Sus cuatro partes se separan como las hojas de un examen corregido, y todas llevan la misma nota escrita al margen.',
+        'Miguel: …Se sostiene.',
+      ]);
+    },
+    drawBack(b, c) {
+      const k = b.phase === 3 ? 0.32 : 0.18;
+      glow(c, 380, 140, 230, b.phase === 3 ? 'rgba(127,214,232,ALPHA)' : 'rgba(201,164,92,ALPHA)', k + Math.sin(b.t * 2) * 0.05);
+    },
+    drawFront(b, c) { if (b.introDark) { c.fillStyle = `rgba(0,0,0,${b.introDark})`; c.fillRect(0, 0, W, H); } },
+  },
 };
+
+// El Veredicto: la Parte IV del examen, dentro del combate
+function veredicto(flavor) {
+  const notas = Array.from({ length: 5 }, () => Math.floor(Math.random() * 10) + 1);
+  return {
+    concepts: ['tipado', 'array_objetos'], title: 'El Veredicto', expectedTime: 55,
+    prompt: `${flavor}<br>El Tribunal guarda objetos <code>Prueba</code> en <code>$pruebas</code>. Completa <code>contarAprobadas()</code>: recorre el array y <em>devuelve</em> cuántas tienen <code>nota &gt;= 5</code>. Se probará también con otras notas.`,
+    starter: `class Prueba {\n    public $nota;\n    public function __construct($nota) { $this->nota = $nota; }\n}\nclass Tribunal {\n    public $pruebas = [];\n    public function agregar(Prueba $p) { $this->pruebas[] = $p; }\n    public function contarAprobadas() {\n        █\n    }\n}\n$t = new Tribunal();\n${notas.map(n => `$t->agregar(new Prueba(${n}));`).join('\n')}\necho $t->contarAprobadas();`,
+    check: (r, code) => {
+      if (r.error) return { ok: false, msg: r.error.message };
+      const exp = notas.filter(n => n >= 5).length;
+      if (r.output.trim() !== String(exp)) return { ok: false, msg: `Devuelve ${r.output.trim() || 'nada'}; hay ${exp} aprobadas.` };
+      const alt = code.replace(/\$t->agregar\(new Prueba\(\d+\)\);/g, '').replace(/echo \$t->contarAprobadas\(\);/, '$t->agregar(new Prueba(5)); $t->agregar(new Prueba(4)); $t->agregar(new Prueba(10)); echo $t->contarAprobadas();');
+      const r2 = runPHP(alt);
+      if (r2.error || r2.output.trim() !== '2') return { ok: false, msg: 'Con otras notas (5, 4, 10) no devuelve 2: ¿usas >= 5 y return?' };
+      return { ok: true, msg: 'El veredicto es tuyo.' };
+    },
+    hints: ['Un contador a 0, un foreach por <code>$this-&gt;pruebas</code> y <code>return</code> al final.', '<code>$n = 0;\nforeach ($this-&gt;pruebas as $p) {\n    if ($p-&gt;nota &gt;= 5) {\n        $n++;\n    }\n}\nreturn $n;</code>'],
+  };
+}

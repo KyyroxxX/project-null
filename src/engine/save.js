@@ -17,13 +17,15 @@ export function loadSettings() {
 }
 export function saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }
 
-export function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
-export function loadGame() {
-  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.version === 1 ? s : null; }
+// Cada modo (Historia, Desafío I…) tiene su propia ranura de guardado
+const keyOf = (mode) => !mode || mode === 'story' ? SAVE_KEY : `projectnull.${mode}.v1`;
+export function hasSave(mode) { return !!localStorage.getItem(keyOf(mode)); }
+export function loadGame(mode) {
+  try { const s = JSON.parse(localStorage.getItem(keyOf(mode))); return s && s.version === 1 ? s : null; }
   catch { return null; }
 }
 export function saveGame(state) {
   state.savedAt = Date.now();
-  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  localStorage.setItem(keyOf(state.mode), JSON.stringify(state));
 }
-export function deleteGame() { localStorage.removeItem(SAVE_KEY); }
+export function deleteGame(mode) { localStorage.removeItem(keyOf(mode)); }

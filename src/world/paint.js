@@ -127,7 +127,66 @@ export function paintKeep(c, camX, t, area) {
   for (const l of area.lights || []) glow(c, l.x - camX, l.y, l.r || 60, l.c || 'rgba(255,150,80,ALPHA)', (l.a || 0.32) * flicker(t, l.x));
 }
 
-export const PAINTERS = { archive: paintArchive, town: paintTown, forest: paintForest, keep: paintKeep };
+// El Hemiciclo de las Formas: catedral violeta de los Escribas (GothicVania Church Pack).
+// Paneles de fondo en parallax, columnas en primer plano, suelo de losas y balaustradas.
+const CHURCH_FLOOR = [[0, 168, 48, 40], [64, 167, 48, 41], [128, 167, 48, 41]];
+const CHURCH_RAIL = [192, 92, 80, 52];
+export function paintHemiciclo(c, camX, t, area) {
+  c.fillStyle = '#16142a'; c.fillRect(0, 0, W, H);
+  // bóveda: degradado hacia la oscuridad
+  const g = c.createLinearGradient(0, 0, 0, area.ground);
+  g.addColorStop(0, '#07060d'); g.addColorStop(0.55, '#1a1730'); g.addColorStop(1, '#221d3a');
+  c.fillStyle = g; c.fillRect(0, 0, W, area.ground);
+  // paneles lejanos (ventana, columna, altar, gárgola, antorcha) repetidos según el patrón del área
+  const pat = area.panels || ['window', 'torch', 'column', 'torch', 'gargoyle', 'window', 'altar', 'torch'];
+  const f = 0.55, s = 1.05;
+  let x = 0, i = 0;
+  const widths = pat.map(k => CUT.church[k][2] * s);
+  const total = widths.reduce((a, b) => a + b, 0);
+  let off = -((camX * f) % total); if (off > 0) off -= total;
+  for (x = off; x < W; i++) {
+    const k = pat[i % pat.length], box = CUT.church[k];
+    blit(c, 'env.church.bgs', box, x, area.ground - box[3] * s + 6, { scale: s });
+    x += box[2] * s;
+  }
+  // velo de profundidad
+  c.fillStyle = area.veil || 'rgba(14,10,30,.38)'; c.fillRect(0, 0, W, H);
+  // rayos de luz violeta desde las ventanas
+  for (const lx of area.shafts || []) {
+    const sx = lx - camX * f;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const gr = c.createLinearGradient(sx, 0, sx + 60, area.ground);
+    gr.addColorStop(0, 'rgba(190,170,255,.07)'); gr.addColorStop(1, 'rgba(190,170,255,0)');
+    c.fillStyle = gr; c.beginPath(); c.moveTo(sx - 6, 30); c.lineTo(sx + 26, 30); c.lineTo(sx + 96, area.ground); c.lineTo(sx + 40, area.ground); c.fill();
+    c.restore();
+  }
+  // balaustradas a media distancia
+  for (const r of area.rails || []) blit(c, 'env.church.tiles', CHURCH_RAIL, r - camX * 0.9, area.ground - CHURCH_RAIL[3] + 2, {});
+  // suelo de losas
+  const im = img('env.church.tiles');
+  if (im) {
+    const start = Math.floor(camX / 48) - 1;
+    for (let k = start; k < start + W / 48 + 3; k++) {
+      const b = CHURCH_FLOOR[((k % 3) + 3) % 3];
+      c.drawImage(im, b[0], b[1], b[2], b[3], Math.round(k * 48 - camX), area.ground - 4, b[2], b[3]);
+    }
+  }
+  c.fillStyle = '#0a0814'; c.fillRect(0, area.ground + 36, W, H);
+  for (const l of area.lights || []) glow(c, l.x - camX, l.y, l.r || 50, l.c || 'rgba(255,170,90,ALPHA)', (l.a || 0.3) * flicker(t, l.x));
+}
+// Columnas en primer plano (se pintan delante del jugador)
+export function paintHemicicloFront(c, camX, t, area) {
+  const col = img('env.church.column');
+  if (!col) return;
+  for (const cx of area.columns || []) {
+    const x = Math.round(cx - camX * 1.25);
+    if (x > W + 20 || x + col.width < -20) continue;
+    c.save(); c.globalAlpha = 0.92; c.drawImage(col, x, area.ground + 40 - col.height * 1.35, col.width * 1.35, col.height * 1.35);
+    c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(4,3,10,.55)'; c.fillRect(x, 0, col.width * 1.35, H); c.restore();
+  }
+}
+
+export const PAINTERS = { archive: paintArchive, town: paintTown, forest: paintForest, keep: paintKeep, hemiciclo: paintHemiciclo };
 
 // Capa delantera opcional (niebla, viñeta, primer plano)
 export function paintFront(c, camX, t, area) {

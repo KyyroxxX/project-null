@@ -1,0 +1,9 @@
+# Texto normalizado a LF en el repositorio; binarios intactos
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+*.woff2 binary
