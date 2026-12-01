@@ -294,7 +294,11 @@ export function openGrimoire(G, task) {
       G.audio.blip('run');
       const code = ta.value;
       if (task.onBeforeRun) task.onBeforeRun();
-      const result = runPHP(code, { vars: task.vars, functions: task.functions, maxSteps: task.maxSteps || 200000, seed: task.seed });
+      // prelude: código invisible que se ejecuta antes (p. ej. la clase base Tecnica de la Forja)
+      const pl = task.prelude ? task.prelude.split('\n').length : 0;
+      const result = runPHP(task.prelude ? task.prelude + '\n' + code : code, { vars: task.vars, functions: task.functions, maxSteps: task.maxSteps || 200000, seed: task.seed });
+      if (pl && result.error) { result.error.line = Math.max(1, result.error.line - pl); }
+      if (pl) result.trace = result.trace.filter(t => t.line > pl).map(t => ({ ...t, line: t.line - pl }));
       const verdict = result.error ? { ok: false } : (task.check ? task.check(result, code) : { ok: true });
       showResult(result, verdict);
       await animateTrace(result);

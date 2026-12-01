@@ -24,6 +24,12 @@ export function lantern(id, x, opts = {}) {
       scene.refreshHud();
       G.ui.toast('Farol del Índice', 'Vida y foco restaurados. Partida guardada.');
       if (opts.after) await opts.after(scene, e);
+      // la Forja de Leyes arde en cada farol en cuanto conoces un elemento
+      const { forgeAvailable, openForge } = await import('../combat/forgeUi.js');
+      if (forgeAvailable(G.state)) {
+        const [c] = await scene.say([{ who: null, text: 'El farol arde tranquilo. En su llama se adivina un yunque.', choices: [{ label: 'Seguir mi camino', value: 'no' }, { label: 'Forja de Leyes', value: 'forja', note: 'Escribe tus propias técnicas en PHP' }] }]);
+        if (c === 'forja') await openForge(scene);
+      }
     },
   };
 }
