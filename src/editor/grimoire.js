@@ -60,6 +60,11 @@ const CSS = `
 .grim .out { position:relative; padding: calc(var(--u)*3) calc(var(--u)*5) calc(var(--u)*3) calc(var(--u)*16); overflow:auto; font-size: calc(var(--u)*5); line-height:1.4; min-height:0; background: linear-gradient(180deg, #121118, #0c0b10); box-shadow: inset 0 0 0 1px rgba(201,164,92,.18); }
 .grim .out .seal { position:absolute; left: calc(var(--u)*3); top: calc(var(--u)*3); width: calc(var(--u)*10); height: calc(var(--u)*10); display:grid; place-items:center; color: #6f6758; transition: color .2s; }
 .grim .out .seal .ico { font-size: calc(var(--u)*9); }
+.grim .out .htmlview { margin-top: calc(var(--u)*2); padding: calc(var(--u)*2) calc(var(--u)*3); background: #ece6d6; color: #1b1814; font-family: Georgia, serif; font-size: calc(var(--u)*4.4); line-height:1.35; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); max-height: calc(var(--u)*60); overflow:auto; }
+.grim .out .htmlview .hv-lab { font-family: var(--sc); letter-spacing:.14em; font-size: calc(var(--u)*3.2); color: #6b604c; margin-bottom: calc(var(--u)*1); }
+.grim .out .htmlview h1, .grim .out .htmlview h2, .grim .out .htmlview h3 { margin: calc(var(--u)*1) 0; font-size: 1.3em; }
+.grim .out .htmlview pre { font-family: var(--mono); font-size: .85em; margin: 0; white-space: pre; }
+.grim .out .htmlview table { border-collapse: collapse; } .grim .out .htmlview td, .grim .out .htmlview th { border: 1px solid #9a8f7c; padding: 0 calc(var(--u)*1.5); }
 .grim .out.ok .seal { color: var(--sage); filter: drop-shadow(0 0 calc(var(--u)*2) rgba(143,179,138,.6)); }
 .grim .out.no .seal { color: var(--blood-hi); }
 .grim .out .lab { font-family: var(--sc); letter-spacing:.24em; font-size: calc(var(--u)*3.8); color: var(--bronze); }
@@ -93,6 +98,25 @@ const SNIPPETS = {
  *         timeLimit?, concepts[], showVars?, combat?, runLabel?, allowClose?, onTick? }
  * Devuelve una promesa: { ok, code, result, time, hintsUsed, runs, closed, timeout }
  */
+// Vista del HTML que imprime el código del jugador: solo etiquetas de texto, sin atributos ni scripts
+const HTML_TAG = /<(h[1-6]|p|br|b|i|em|strong|pre|table|tr|td|th|ul|ol|li|div|span|hr)\b[^>]*>/i;
+const ALLOWED = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', 'BR', 'B', 'I', 'EM', 'STRONG', 'PRE', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'UL', 'OL', 'LI', 'DIV', 'SPAN', 'HR']);
+function safeHtml(src) {
+  const doc = new DOMParser().parseFromString(`<body>${src}</body>`, 'text/html');
+  const out = document.createElement('div');
+  (function copy(from, to) {
+    for (const n of from.childNodes) {
+      if (n.nodeType === 3) to.appendChild(document.createTextNode(n.textContent));
+      else if (n.nodeType === 1) {
+        if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE') continue;
+        if (ALLOWED.has(n.tagName)) { const e = document.createElement(n.tagName); copy(n, e); to.appendChild(e); }
+        else copy(n, to);
+      }
+    }
+  })(doc.body, out);
+  return out.innerHTML;
+}
+
 export function openGrimoire(G, task) {
   injectCss();
   return new Promise((resolve) => {
@@ -315,6 +339,7 @@ export function openGrimoire(G, task) {
       let html = `<span class="seal">${icon('wax')}</span><div class="lab">Resonancia</div>`;
       out.classList.toggle('ok', !result.error && verdict.ok); out.classList.toggle('no', !!result.error || !verdict.ok);
       if (outText) html += `<div class="res">${esc(outText.length > 1500 ? outText.slice(0, 1500) + '…' : outText)}</div>`;
+      if (outText && HTML_TAG.test(outText)) html += `<div class="htmlview"><div class="hv-lab">Así lo vería el navegador</div>${safeHtml(outText.slice(0, 4000))}</div>`;
       else if (!result.error) html += `<div class="res dim">(sin salida)</div>`;
       if (result.error) {
         errLine = result.error.line;

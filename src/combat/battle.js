@@ -1043,7 +1043,7 @@ export class BattleScene {
   async lunge(target) {
     const G = this.G;
     this.player.anim.set('hero.run');
-    const to = target ? Math.max(40, target.x - this.player.x - (target.def.boss ? 90 : 40)) : 150;
+    const to = target ? Math.max(40, target.x - this.player.x - (target.def.boss ? 130 : 58 * (target.def.battleScale || 1))) : 150;
     await G.tweens.to(this.player, { ox: to }, 0.2, Ease.inQuad);
     this.player.anim.set('hero.attack', { restart: true });
     await sleep(90);
