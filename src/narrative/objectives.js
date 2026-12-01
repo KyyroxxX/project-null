@@ -3,7 +3,11 @@ const F = (k) => (S) => !S.flags[k];
 const TR = (S) => S.mode === 'trial1';
 const has = (S, id) => (S.trial?.sellos || []).includes(id);
 const Y = (S, i) => !!S.flags['yunque_' + i];
+const SP = (S) => S.mode === 'spiral' && S.run;
 export const OBJECTIVES = [
+  // ── El Castillo Infinito · La Espiral ──
+  { when: (S) => SP(S) && !S.run.cleared, text: (S) => `Piso ${S.run.floor}: ${S.run.room === 'guardian' ? 'vence al guardián' : 'vence a lo que guarda el piso'}` },
+  { when: (S) => SP(S), text: (S) => `Piso ${S.run.floor}: elige una puerta · récord ${S.meta?.best || 0}` },
   // ── Desafío I · El Hemiciclo de las Formas ──
   { when: (S) => TR(S) && !S.flags.miguel_intro, text: 'Habla con Miguel' },
   { when: (S) => TR(S) && !has(S, 'galeria'), text: 'Galería de los Ecos: placa, puerta, espejo y altar de los tipos' },

@@ -86,7 +86,8 @@ export class TitleScene {
     if (S) add('Continuar', 'lantern', describeSave(S), () => this.continueGame(), { kick: 'El farol sigue encendido' });
     add('Nueva partida', 'quill', S ? 'Empezar de nuevo. El viaje guardado se perderá.' : 'Despertar en el Archivo Hundido, sin nombre en ningún registro.', () => this.newGame(), { kick: 'Historia' });
     add('Las Pruebas de Miguel', 'scales', 'Tres estructuras antiguas que evalúan la Lengua de los Fundadores. Cada una es una mazmorra completa.', () => this.trials(), { kick: 'Desafíos I · II · Final' });
-    add('Modo Infinito', 'vortex', S?.flags?.ch1_done ? 'La Espiral aún no responde. Despertará en una próxima versión.' : 'La Espiral se abrirá cuando termines el Capítulo I.', null, { locked: true, kick: 'La Espiral' });
+    const sp = loadGame('spiral');
+    add('El Castillo Infinito', 'vortex', `Roguelike: una escalera sin fin, pisos generados y Leyes que se pierden al caer. Vey entra con lo que ha aprendido en la historia. Récord: piso ${sp?.meta?.best || 0}.`, () => this.spiral(), { kick: 'Modo Infinito · La Espiral' });
     add('Ajustes', 'settings', 'Audio, pantalla, accesibilidad y la Senda de dificultad.', () => this.settings(), { kick: 'El Códice se adapta' });
     add('Créditos', 'feather', 'Los artistas que hicieron posible este reino.', () => this.credits(), { kick: 'Gratitud' });
     this.desc = this.root.appendChild(el('div', 'desc np-iron', '<div class="body"></div>'));
@@ -117,6 +118,11 @@ export class TitleScene {
       this.G.audio.unlock();
       startTrial(this.G, mode, fresh);
     });
+  }
+  async spiral() {
+    const { showSpiralBoard, startSpiral } = await import('../modes/spiral.js');
+    this.menu.active = false;
+    showSpiralBoard(this.G, () => { this.menu.active = true; }, (fresh) => { this.G.audio.unlock(); startSpiral(this.G, fresh); });
   }
   async settings() {
     const { openSettings } = await import('../ui/settings.js');

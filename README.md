@@ -9,7 +9,7 @@ node server.js
 ```
 Abre http://localhost:5173. No hay dependencias que instalar.
 
-**Modos**: *Nueva partida / Continuar* (Historia: Capítulo I «Hola, mundo» Capítulo II «El Bucle de Vigilia», que enseña if y %, while, for, arrays con foreach y funciones, Capítulo III «Las Salinas Mudas», que enseña funciones de texto, explode/implode y switch, Capítulo IV «Los Moldes», que enseña clases, constructor y $this, métodos, setters, composición y arrays de objetos, y Capítulo V «La Declaración», el final del Libro I: parámetros tipados, devolver objetos, === frente a == y la clase de Vey) · *Las Pruebas de Miguel* → **Desafío I: El Hemiciclo de las Formas** (todo el temario del primer examen de PHP, con su propio guardado).
+**Modos**: *Nueva partida / Continuar* (Historia: Capítulo I «Hola, mundo» Capítulo II «El Bucle de Vigilia», que enseña if y %, while, for, arrays con foreach y funciones, Capítulo III «Las Salinas Mudas», que enseña funciones de texto, explode/implode y switch, Capítulo IV «Los Moldes», que enseña clases, constructor y $this, métodos, setters, composición y arrays de objetos, y Capítulo V «La Declaración», el final del Libro I: parámetros tipados, devolver objetos, === frente a == y la clase de Vey) · *Las Pruebas de Miguel* → **Desafío I: El Hemiciclo de las Formas** (todo el temario del primer examen de PHP, con su propio guardado). · **El Castillo Infinito** (La Espiral): modo roguelike. Pisos generados con semilla, puertas a elegir (combate, élite, tesoro, fuente, inscripción de código, mercader), un guardián cada cinco pisos y Leyes que mejoran a Vey hasta que cae. La muerte termina la ascensión; quedan el récord y la maestría practicada. Vey entra con el nivel, las técnicas y el Códice de la historia.
 
 **Controles**: ←/→ o A/D moverse · E interactuar · J atacar en el mapa · Tab menú (Folio) · Enter confirmar · Esc volver.
 **En combate**: Atacar abre una cadena: J ligero / K pesado cuando el rombo se cierra (algunas secuencias son remates) · Espacio esquivar · F parar (rojo: solo esquivar; azul: solo parar).
@@ -30,6 +30,7 @@ node tests/chapter2.js    # puzles del Capítulo II: soluciones y errores típic
 node tests/chapter3.js    # puzles del Capítulo III: soluciones y errores típicos
 node tests/chapter4.js    # puzles del Capítulo IV (clases): soluciones y errores típicos
 node tests/chapter5.js    # puzles del Capítulo V: soluciones y errores típicos
+node tests/spiral.js      # El Castillo Infinito: generación, puertas, escalado, Leyes y récord
 ```
 
 ## Estructura

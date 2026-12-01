@@ -48,7 +48,9 @@ export class BattleScene {
     this.weapon = weaponOf(S);
     this.weaponEq = EQUIPMENT[S.equipment.weapon] || {};
     this.relic = EQUIPMENT[S.equipment.relic] || {};
-    this.seal = EQUIPMENT[S.equipment.seal] || {};
+    this.seal = { ...(EQUIPMENT[S.equipment.seal] || {}) };
+    if (S.run?.perfectFoco) this.seal.perfectFoco = (this.seal.perfectFoco || 0) + S.run.perfectFoco;
+    this.dmgScale = this.cfg.scale?.dmg || 1;
     S.techProgress = S.techProgress || {};
     S.forged = S.forged || [];
     this.vfx = new VFX(G);
@@ -70,8 +72,9 @@ export class BattleScene {
 
   spawn(id, x) {
     const S = this.G.state, def = ENEMIES[id];
-    const hpMul = def.boss || def.miniboss ? 1 : (this.d.ai >= 2 ? 1.15 : 1);
-    const e = { id, def, hp: Math.round(def.hp * hpMul), max: Math.round(def.hp * hpMul), posture: def.posture || 30, postureMax: def.posture || 30,
+    const sc = this.cfg.scale?.hp || 1;
+    const hpMul = (def.boss || def.miniboss ? 1 : (this.d.ai >= 2 ? 1.15 : 1)) * sc;
+    const e = { id, def, hp: Math.round(def.hp * hpMul), max: Math.round(def.hp * hpMul), posture: Math.round((def.posture || 30) * (1 + (sc - 1) * 0.5)), postureMax: Math.round((def.posture || 30) * (1 + (sc - 1) * 0.5)),
       x, y: GROUND - (def.fly ? 18 : 0), ox: 0, oy: 0, anim: new Anim(def.anim), flash: 0, intent: null, queue: [], status: {}, alpha: 1, i: this.enemies.length, guarding: false };
     if (def.wet) addStatus(e, 'humedo', 1, 99);
     this.enemies.push(e);
@@ -957,7 +960,7 @@ export class BattleScene {
       this.vfx.parryRing(this.player.x + 12, this.player.y - 28);
       G.renderer.freeze(perfect ? 0.12 : 0.06);
       this.popup(this.player.x, this.player.y - 56, perfect ? 'Parada perfecta' : 'Parada', 'miss');
-      if (!perfect) this.takeHit(e, m, Math.round((m.dmg || e.def.atk) * 0.3), false);
+      if (!perfect) this.takeHit(e, m, Math.round((m.dmg || e.def.atk) * this.dmgScale * 0.3), false);
       const big = e.def.boss || e.def.miniboss;
       e.posture -= e.postureMax * (perfect ? (big ? 0.24 : 0.4) : (big ? 0.08 : 0.15));
       if (e.posture <= 0 && !has(e, 'quiebre') && e.hp > 0) this.breakPosture(e);
@@ -965,7 +968,7 @@ export class BattleScene {
     } else {
       if (outcome === 'wrongparry') this.popup(this.player.x + 10, this.player.y - 76, 'Imparable', 'miss', 'esquívalo');
       if (outcome === 'wrongdodge') this.popup(this.player.x + 10, this.player.y - 76, 'Barrido', 'miss', 'páralo');
-      let dmg = Math.round((m.dmg || e.def.atk) * this.d.damage * (outcome === 'fail' ? 1 + 0.15 * this.d.penalty : 1));
+      let dmg = Math.round((m.dmg || e.def.atk) * this.dmgScale * this.d.damage * (outcome === 'fail' ? 1 + 0.15 * this.d.penalty : 1));
       this.takeHit(e, m, dmg, true);
       if (this.player.guard && this.oath.guardCounter && e.hp > 0) { await sleep(200); this.hitEnemy(e, null, { flat: Math.round((m.dmg || 10) * this.oath.guardCounter), label: 'Represalia' }); }
     }
@@ -983,6 +986,7 @@ export class BattleScene {
       if (ab && this.player.shieldEl && e.hp > 0) this.resolveElement(e, this.player.shieldEl, {});
     }
     p.hp = Math.max(0, p.hp - dmg);
+    if (p.hp <= 0 && this.cfg.lastStand && this.cfg.lastStand(this)) p.hp = 1;
     this.player.flash = 0.2;
     this.player.anim.set('hero.hurt', { restart: true, onEnd: () => this.player.anim.set('hero.idle') });
     G.audio.play('hit', { vol: 0.8, rate: 0.8 });
@@ -998,7 +1002,7 @@ export class BattleScene {
   }
 
   knownConcepts() { return this.G.state.codex.filter(c => GENERATORS[c]); }
-  timeMult() { return this.d.time * (1 + (this.oath.time || 0) + (this.relic.time || 0) + (this.seal.time || 0)); }
+  timeMult() { return this.d.time * (1 + (this.oath.time || 0) + (this.relic.time || 0) + (this.seal.time || 0) + (this.G.state.run?.time || 0)); }
 
   async reactionWindow(e, m) {
     const G = this.G, S = G.state;
@@ -1007,6 +1011,7 @@ export class BattleScene {
     let ch;
     if (this.boss && this.boss.challenge) ch = this.boss.challenge(this, e, m, flavor);
     if (!ch && this.cfg.challenge) ch = this.cfg.challenge(this, e, m, flavor);
+    if (!ch && this.cfg.borrowChallenge && BOSSES[e.id]?.challenge) ch = BOSSES[e.id].challenge(this, e, m, flavor);
     if (!ch) {
       // en las mazmorras, dos de cada tres ventanas usan los conceptos de la zona
       const zone = (this.cfg.concepts || []).filter(c => GENERATORS[c]);
@@ -1033,6 +1038,8 @@ export class BattleScene {
     S.stats.challenges++;
     if (this.cfg.onReaction) this.cfg.onReaction(ch, res);
     this.lastReactionOk = !!res.ok;
+    if (this.cfg.spiral && S.run) S.run.stats.code++;
+    if (res.ok && this.cfg.onCodeOk) await this.cfg.onCodeOk(this, e);
     if (res.ok) {
       this.log.reactionsOk++;
       return res.time < limit * 0.45 && res.runs <= 1 ? 'perfect' : 'dodge';
@@ -1075,7 +1082,9 @@ export class BattleScene {
     let ecos = 0, xp = 0;
     for (const e of this.enemies) { ecos += e.def.ecos; xp += e.def.xp; }
     const bonus = 1 + this.log.perfects * 0.05;
-    ecos = Math.round(ecos * bonus);
+    const rm = this.cfg.rewardMul ? this.cfg.rewardMul(this) : { ecos: 1, xp: 1 }, rs = this.cfg.scale?.reward || 1;
+    ecos = Math.round(ecos * bonus * rs * rm.ecos); xp = Math.round(xp * rs * rm.xp);
+    if (S.run) S.run.stats.ecos += ecos;
     G.game.gainEcos(ecos);
     const ups = G.game.gainXp(xp);
     S.history.unshift({ when: Date.now(), enemies: this.cfg.enemies, result: 'win', rounds: this.round, perfects: this.log.perfects, reactions: `${this.log.reactionsOk}/${this.log.reactions}` });

@@ -56,7 +56,7 @@ export class Game {
     saveGame(this.S);
   }
   currentObjective() {
-    for (const o of OBJECTIVES) if (o.when(this.S)) return o.text;
+    for (const o of OBJECTIVES) if (o.when(this.S)) return typeof o.text === 'function' ? o.text(this.S) : o.text;
     return null;
   }
 
@@ -115,6 +115,8 @@ export class Game {
     } else if (result === 'flee') {
       await this.goto(cfg.areaId, cfg.x - cfg.face * 50, { face: cfg.face, silent: true });
     } else {
+      // La Espiral: la muerte termina la ascensión
+      if (S.mode === 'spiral') { const { spiralDeath } = await import('../modes/spiral.js'); return spiralDeath(this.G, cfg); }
       // muerte: los ecos quedan donde caíste; despiertas en el último farol
       S.stats.deaths++;
       if (S.player.ecos > 0) S.lostEcos = { area: cfg.areaId, x: cfg.x, amount: S.player.ecos };

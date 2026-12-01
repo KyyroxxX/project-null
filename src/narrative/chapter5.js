@@ -44,7 +44,7 @@ export async function chapter5End(scene) {
   const card = G.ui.add(el('div', 'ch-end', `<div><div class="k">Fin del</div><h1>Libro I</h1><div class="s">«La Declaración»</div>
     <div class="next">Conceptos aprendidos: <b>${S.codex.length}</b> · Maestría media: <b>${avg}</b> · Retos resueltos: <b>${S.stats.challenges}</b><br>
     Cinco capítulos. Un nombre declarado.<br>
-    La Espiral (<b>Modo Infinito</b>) despertará más adelante.</div>
+    La Espiral (<b>El Castillo Infinito</b>) ya está abierta en el menú principal.</div>
     <div class="credits">Arte: <b>ansimuz (GothicVania, CC0)</b> y los packs registrados en CREDITS.md · Música y sonido: autores y licencias en CREDITS.md<br>Gracias por jugar.</div>
     <div class="hint">Pulsa Enter para seguir explorando</div></div>`));
   requestAnimationFrame(() => card.classList.add('on'));
