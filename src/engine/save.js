@@ -6,7 +6,8 @@ export const DEFAULT_SETTINGS = {
   master: 0.9, music: 0.65, sfx: 0.85,
   textSpeed: 1,          // multiplicador de velocidad del texto
   reduceFx: false,       // menos sacudidas y destellos
-  fromScratch: true,     // el Grimorio empieza vacío: se escribe todo a mano
+  fromScratch: true,
+  tips: true,             // consejos contextuales     // el Grimorio empieza vacío: se escribe todo a mano
   difficulty: 'errante', // peregrino | errante | veterano | pesadilla | personalizado
   custom: { time: 1.2, damage: 1, hints: 1, penalty: 1 },
   seenIntro: false,

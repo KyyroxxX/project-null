@@ -4,6 +4,7 @@
 import { lantern, chest, note, enemy, npc } from '../common.js';
 import { glow } from '../../engine/renderer.js';
 import { blit, CUT } from '../paint.js';
+import { teach } from '../../narrative/tutorials.js';
 
 // ── Lista de secretos (para el mapa y el diario de descubrimientos) ──
 export const SECRETS = [
@@ -36,6 +37,7 @@ export function crackedWall(id, x, to, toX, opts = {}) {
       if (S.flags[flag] || S.flags['hinted_' + id] || Math.abs(scene.player.x - e.x) > 70) return;
       S.flags['hinted_' + id] = true;
       scene.G.ui.toast('Ordo', opts.hint || 'Ese muro suena hueco. Golpéalo.', { icon: 'eye', life: 4 });
+      teach(scene.G, 'secretos');
     },
     onBreak: (scene, e) => {
       const S = scene.G.state; if (S.flags[flag]) return;

@@ -11,6 +11,7 @@ import { ENEMIES } from '../combat/enemies.js';
 import { solve } from '../narrative/puzzles.js';
 import { makeChallenge, GENERATORS } from '../learning/challenges.js';
 import { pickConcept } from '../learning/mastery.js';
+import { teach } from '../narrative/tutorials.js';
 import { EQUIPMENT, lootPool, RARITY as GRAR } from '../combat/gear.js';
 
 // Botín de la Espiral: una pieza que aún no tienes, del rango que permite el piso (minRank sube la calidad mínima)
@@ -44,6 +45,7 @@ export const ESPIRAL = {
   get entities() { return CUR ? floorEntities(CUR) : []; },
   async onEnter(scene) {
     const S = scene.G.state;
+    setTimeout(() => teach(scene.G, 'espiral'), 3000);
     if (S.run.floor === 1 && !S.run.intro) {
       S.run.intro = true;
       await scene.wait(0.8);

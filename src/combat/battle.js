@@ -26,6 +26,7 @@ import { record, pickConcept } from '../learning/mastery.js';
 import { diff } from '../world/difficulty.js';
 import { keysHtml } from '../engine/bindings.js';
 import { gearStats } from './gear.js';
+import { teach, learnTip } from '../narrative/tutorials.js';
 
 const GROUND = 204, PX = 128;
 const KIND_LABEL = {
@@ -191,6 +192,7 @@ export class BattleScene {
       await this.banner(adv === 'player' ? 'Iniciativa' : adv === 'enemy' ? 'Emboscada' : 'Liturgia', adv === 'player' ? 'Golpeaste primero' : adv === 'enemy' ? 'Te alcanzaron por la espalda' : this.enemies.map(e => e.def.name).join(' · '), adv === 'enemy' ? 'red' : '');
     }
     if (!this.G.state.flags.tut_combate2) { this.G.state.flags.tut_combate2 = true; await this.tutorial(); }
+    learnTip(this.G, 'combate'); learnTip(this.G, 'defensa');
     this.chooseIntents();
     if (this.cfg.advantage === 'enemy') { await this.enemyPhase(); if (this.lost()) return this.lose(); if (this.won()) return this.win(); this.round++; this.chooseIntents(); }
     while (true) {
@@ -458,7 +460,7 @@ export class BattleScene {
     if (o.flat) base = o.flat;
     let mult = 1, tag = o.label || '', cls = '';
     const weak = el0 && e.def.weak.includes(el0), resist = el0 && e.def.resist.includes(el0);
-    if (weak && !o.flat) { mult = 1.5 + (this.gear.weakBonus || 0); tag = tag || 'Debilidad'; cls = 'weak'; S.bestiary[e.id].weaknessKnown = true; this.log.weak++; }
+    if (weak && !o.flat) { teach(this.G, 'elementos'); mult = 1.5 + (this.gear.weakBonus || 0); tag = tag || 'Debilidad'; cls = 'weak'; S.bestiary[e.id].weaknessKnown = true; this.log.weak++; }
     if (resist && !o.flat) { mult = 0.5; tag = 'Resiste'; cls = 'resist'; }
     if (has(e, 'quiebre')) { mult *= 1.5; tag = 'Remate'; cls = 'crit'; }
     if (has(e, 'ruptura')) mult *= 1.3;
@@ -494,6 +496,7 @@ export class BattleScene {
     return { dmg, weakHit: weak && !o.flat };
   }
   breakPosture(e) {
+    teach(this.G, 'postura');
     const G = this.G;
     e.posture = 0; e.guarding = false;
     addStatus(e, 'quiebre', 1, 1);
@@ -1039,6 +1042,7 @@ export class BattleScene {
     G.audio.muffle(true);
     this.log.reactions++;
     this.hideIntents = true; this.drawIntents();
+    teach(G, 'codigo');
     await this.banner('Ventana de reacción', m.name, 'cyan');
     const hintCost = Math.ceil(2 * (this.oath.hintCost ?? 1));
     const res = await openGrimoire(G, {

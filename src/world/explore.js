@@ -10,6 +10,7 @@ import { PAINTERS, paintFront, blit, CUT } from './paint.js';
 import { AREAS } from './areas.js';
 import { ENEMIES } from '../combat/enemies.js';
 import { sleep } from '../engine/scenes.js';
+import { teach } from '../narrative/tutorials.js';
 
 const SPEED = 92, INTERACT_R = 30;
 
@@ -159,6 +160,8 @@ export class ExploreScene {
     this.t += dt;
     S.playtime += dt;
     if (this.grace > 0) this.grace -= dt;
+    // consejos: solo cuando el jugador puede moverse (nunca encima de un diálogo)
+    if (!this.locked && !this.overlay && this.t > 2.5 && S.flags.ordo_met && !this.tipDone) { this.tipDone = true; teach(G, 'mover'); if (Object.keys(S.bestiary).length || S.area !== 'archive') teach(G, 'mapa'); if (S.stats.battles >= 3) teach(G, 'controles'); }
     if (this.dialogue.active) this.dialogue.update(dt);
     if (this.overlay) { this.overlay.update && this.overlay.update(dt); }
 
@@ -242,6 +245,7 @@ export class ExploreScene {
     const dx = p.x - e.x, dist = Math.abs(dx);
     const en = e.en;
     if (free && dist < (e.aggro || en.aggro || 110)) {
+      teach(this.G, 'iniciativa');
       e.dir = Math.sign(dx);
       e.x += e.dir * (en.chase || 42) * dt;
       e.alert = Math.min(1, (e.alert || 0) + dt * 3);

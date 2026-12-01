@@ -62,6 +62,7 @@ function rowsFor(cat, s) {
   ];
   if (cat === 'game') return [
     { grp: 'Grimorio' },
+    { k: 'tips', label: 'Consejos', type: 'bool', note: 'Explicaciones breves la primera vez que aparece cada sistema. Siempre se pueden releer en el Códice' },
     { k: 'fromScratch', label: 'Escribir desde cero', type: 'bool', note: 'El editor empieza vacío y escribes todo tú. Si lo desactivas, trae una plantilla con huecos' },
     { grp: 'Senda de dificultad' },
     { k: 'difficulty', label: 'Senda', type: 'enum', opts: diffKeys, fmt: v => DIFFICULTIES[v].name, note: DIFFICULTIES[s.difficulty].desc },

@@ -3,6 +3,7 @@ import { glow } from '../engine/renderer.js';
 import { drawFrame } from '../engine/assets.js';
 import { blit, CUT } from './paint.js';
 import { EQUIPMENT } from '../combat/items.js';
+import { teach } from '../narrative/tutorials.js';
 
 export function lantern(id, x, opts = {}) {
   return {
@@ -16,6 +17,7 @@ export function lantern(id, x, opts = {}) {
       scene.G.audio.play('fire', { vol: 0.3 });
       scene.G.particles.emit('ember', e.x, scene.area.ground - 52, 10, { vx: [-15, 15], vy: [-30, -10] });
       scene.G.ui.toast('Farol encendido', 'Si caes, despertarás aquí');
+      setTimeout(() => teach(scene.G, 'farol'), 1500);
     },
     interact: async (scene, e) => {
       const G = scene.G;
@@ -28,6 +30,7 @@ export function lantern(id, x, opts = {}) {
       // la Forja de Leyes arde en cada farol en cuanto conoces un elemento
       const { forgeAvailable, openForge } = await import('../combat/forgeUi.js');
       if (forgeAvailable(G.state)) {
+        teach(G, 'forja');
         const [c] = await scene.say([{ who: null, text: 'El farol arde tranquilo. En su llama se adivina un yunque.', choices: [{ label: 'Seguir mi camino', value: 'no' }, { label: 'Forja de Leyes', value: 'forja', note: 'Escribe tus propias técnicas en PHP' }] }]);
         if (c === 'forja') await openForge(scene);
       }
@@ -47,6 +50,7 @@ export function chest(id, x, contents, opts = {}) {
       for (const [item, n] of Object.entries(contents.items || {})) G.game.addItem(item, n);
       if (contents.ecos) { G.game.gainEcos(contents.ecos); G.ui.toast('Ecos', `+${contents.ecos}`); }
       if (contents.equip) { S.inventory[contents.equip] = 1; G.ui.toast('Equipo', contents.equipName, { life: 4 }); }
+      if ((contents.gear || []).length || contents.equip) setTimeout(() => teach(G, 'equipo'), 1500);
       for (const id of contents.gear || []) { if (!S.inventory[id] && !Object.values(S.equipment).includes(id)) { S.inventory[id] = 1; G.ui.toast('Equipo', EQUIPMENT[id].name, { life: 4, icon: 'it_' + id }); G.audio.play('gem', { vol: 0.5 }); } }
       if (opts.say) await scene.say(opts.say);
       scene.refreshHud();

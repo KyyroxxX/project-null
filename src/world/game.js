@@ -4,6 +4,7 @@ import { saveGame } from '../engine/save.js';
 import { OBJECTIVES } from '../narrative/objectives.js';
 import { ITEMS, EQUIPMENT } from '../combat/items.js';
 import { setHero } from '../engine/assets.js';
+import { teach } from '../narrative/tutorials.js';
 
 export async function startNewGame(G, look = 'espadachin') {
   G.state = newState(G.settings.difficulty);
@@ -76,17 +77,19 @@ export class Game {
       p.hp = p.hpMax; p.foco = p.focoMax;
       ups.push(p.level);
     }
+    if (ups.length) setTimeout(() => teach(this.G, 'nivel'), 1500);
     return ups;
   }
   addItem(id, n = 1) {
     const E = EQUIPMENT[id];
-    if (E) { if (this.S.inventory[id] || Object.values(this.S.equipment).includes(id)) return; this.S.inventory[id] = 1; this.G.ui.toast(E.rarity === 'legendario' ? 'Legendario' : 'Equipo', E.name, { icon: 'it_' + id, life: 4, cyan: E.rarity === 'legendario' }); this.G.audio.play('gem', { vol: 0.7 }); return; }
+    if (E) { if (this.S.inventory[id] || Object.values(this.S.equipment).includes(id)) return; this.S.inventory[id] = 1; setTimeout(() => teach(this.G, 'equipo'), 1200); this.G.ui.toast(E.rarity === 'legendario' ? 'Legendario' : 'Equipo', E.name, { icon: 'it_' + id, life: 4, cyan: E.rarity === 'legendario' }); this.G.audio.play('gem', { vol: 0.7 }); return; }
     this.S.inventory[id] = (this.S.inventory[id] || 0) + n; this.G.ui.toast('Obtenido', `${ITEMS[id]?.name || id}${n > 1 ? ' ×' + n : ''}`); this.G.audio.play('gem', { vol: 0.6 });
   }
   learn(tech, name) {
     if (this.S.techniques.includes(tech)) return;
     this.S.techniques.push(tech);
     this.G.ui.toast('Nueva técnica', name, { cyan: true, life: 4 });
+    setTimeout(() => teach(this.G, 'tecnicas'), 1200);
     this.G.audio.play('magic', { vol: 0.6 });
   }
   codex(id, title) {
@@ -119,6 +122,7 @@ export class Game {
   async afterBattle(cfg, result) {
     const S = this.S;
     if (result === 'win') {
+      setTimeout(() => teach(this.G, 'recursos'), 2500);
       await this.goto(cfg.areaId, cfg.x, { face: cfg.face, silent: true, after: cfg.afterWin });
     } else if (result === 'flee') {
       await this.goto(cfg.areaId, cfg.x - cfg.face * 50, { face: cfg.face, silent: true });
@@ -127,6 +131,7 @@ export class Game {
       if (S.mode === 'spiral') { const { spiralDeath } = await import('../modes/spiral.js'); return spiralDeath(this.G, cfg); }
       // muerte: los ecos quedan donde caíste; despiertas en el último farol
       S.stats.deaths++;
+      setTimeout(() => teach(this.G, 'muerte'), 2500);
       if (S.player.ecos > 0) S.lostEcos = { area: cfg.areaId, x: cfg.x, amount: S.player.ecos };
       S.player.ecos = 0;
       S.player.hp = S.player.hpMax; S.player.foco = S.player.focoMax;

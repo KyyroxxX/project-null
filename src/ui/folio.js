@@ -17,6 +17,7 @@ import { OATHS } from '../combat/oaths.js';
 import { XP_CURVE } from '../world/state.js';
 import { QUESTS, CHARACTERS, REGIONS as STORY_REGIONS, HEMI_REGIONS } from '../narrative/quests.js';
 import { SECRETS } from '../world/areas/secrets.js';
+import { tipsFor } from '../narrative/tutorials.js';
 import { AREAS } from '../world/areas.js';
 import { openGrimoire } from '../editor/grimoire.js';
 import { highlight } from '../editor/highlight.js';
@@ -540,7 +541,7 @@ const BUILDERS = {
 
   codex(G, host, h) {
     const S = G.state;
-    const CATS = [['lengua', 'Lengua', 'runestone'], ['personajes', 'Personajes', 'person'], ['bestiario', 'Bestiario', 'skull'], ['regiones', 'Regiones', 'castle']];
+    const CATS = [['lengua', 'Lengua', 'runestone'], ['personajes', 'Personajes', 'person'], ['bestiario', 'Bestiario', 'skull'], ['regiones', 'Regiones', 'castle'], ['consejos', 'Consejos', 'lantern']];
     let cat = 0, navc;
     function render() {
       host.innerHTML = `<div class="cdx"><div class="side"><div class="cats2">${CATS.map((c, i) => `<span class="${i === cat ? 'on' : ''}" data-i="${i}">${icon(c[2])}${c[1]}</span>`).join('')}</div><div class="entries"><ul class="np-list"></ul></div></div><div class="page np-parch"></div></div>`;
@@ -567,6 +568,7 @@ const BUILDERS = {
           <p style="margin-top:calc(var(--u)*3)">${E.moves.filter(m => m.w).map(m => `<code>${esc(m.id)}()</code>`).join(' ')}</p>`;
         portraitInto(page.querySelector('canvas'), E.anim, 'full');
       } }));
+      if (id === 'consejos') list = tipsFor(S).map(t => ({ label: t.title, ic: t.icon, show: () => { page.innerHTML = `<h3>${esc(t.title)}</h3><div class="mood">consejo</div><div class="np-div"></div><p>${t.body(G)}</p>`; } }));
       if (id === 'regiones') list = (G.state.mode === 'trial1' ? HEMI_REGIONS : STORY_REGIONS).filter(r => r.seen(S)).map(r => ({ label: r.name, ic: r.icon, show: () => { page.innerHTML = `<h3>${esc(r.name)}</h3><div class="mood">${esc(r.mood)}</div><div class="np-div"></div><p class="drop">${esc(r.text)}</p>`; } }));
       ul.innerHTML = list.map(x => `<li>${icon(x.ic)}${esc(x.label)}</li>`).join('');
       if (!list.length) { page.innerHTML = '<p>Aún no hay nada en esta sección.</p>'; navc = null; return; }
