@@ -42,19 +42,22 @@ const H = {
   },
   async win() {
     const b = s();
-    for (let i = 0; i < 60 && !b.menu; i++) await sl(150);
+    for (let i = 0; i < 60 && !b.menu; i++) { if (b.waitingConfirm) b.waitingConfirm(); if (s().dlg) await H.adv(); await sl(150); }
     b.enemies.forEach(e => { e.hp = Math.min(e.hp, 1); }); b.refresh();
     while (!b.won()) {
       for (let i = 0; i < 80 && !b.menu; i++) { if (document.querySelector('.grim')) await H.solveOpen(); await sl(150); }
       if (!b.menu) break;
-      b.menu.sel = b.menu.items.findIndex(x => x.value === 'golpe'); b.menu.choose(); await sl(300);
+      b.menu.sel = b.menu.items.findIndex(x => x.value === 'atk'); b.menu.choose(); await sl(300);
       if (b.targeting) b.targeting('confirm');
-      await sl(450); b.cueHandler && b.cueHandler(); await sl(1600);
+      for (let k = 0; k < 30 && !b.won(); k++) { await sl(120); if (b.keyHandler) b.keyHandler({ code: 'KeyJ' }); if (b.menu) break; }
+      await sl(1200);
     }
     for (let i = 0; i < 80 && !b.waitingConfirm; i++) { await sl(150); if (s().dlg) await H.adv(); if (document.querySelector('.grim')) await H.solveOpen(); }
     b.waitingConfirm && b.waitingConfirm(); await sl(2800);
     return H.st();
   },
+  // pulsa una tecla en la señal de tiempo activa (combate)
+  key(code) { const b = s(); if (b.keyHandler) { b.keyHandler({ code }); return true; } return false; },
   st() { const S = G.state; return JSON.stringify({ scene: s().constructor.name, area: S.area, hp: S.player.hp, lv: S.player.level, ecos: S.player.ecos, flags: Object.keys(S.flags).filter(k => S.flags[k]).length, codex: S.codex, inv: S.inventory }); },
 };
 window.H = H;
