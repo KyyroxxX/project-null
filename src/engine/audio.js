@@ -53,6 +53,12 @@ export class Audio {
     this.preloadSfx();
     if (this.pending) { const p = this.pending; this.pending = null; this.music(p.name, p.opts); }
   }
+  // Reanuda el audio si el navegador lo dejó suspendido y relanza la música que debería sonar
+  wake() {
+    if (!this.ctx) return;
+    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+    if (this.current && this.current.el.paused) this.current.el.play().catch(() => {});
+  }
   applyVolumes() {
     if (!this.ctx) return;
     const s = this.settings;

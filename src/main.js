@@ -29,10 +29,11 @@ async function boot() {
   G.scenes = new Scenes(G);
   G.time = 0;
 
-  // Desbloqueo de audio con el primer gesto
-  const unlock = () => { G.audio.unlock(); };
-  addEventListener('keydown', unlock, { once: false });
-  addEventListener('pointerdown', unlock, { once: false });
+  // Desbloqueo de audio: cada gesto lo intenta hasta que el navegador deja sonar
+  // (algunos navegadores ignoran el primero o vuelven a suspender el audio en un dominio nuevo)
+  const unlock = () => { G.audio.unlock(); G.audio.wake(); };
+  for (const ev of ['keydown', 'pointerdown', 'pointerup', 'click', 'touchend']) addEventListener(ev, unlock, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) G.audio.wake(); });
 
   // Pantalla de carga con personalidad: el Códice se lee a sí mismo
   let progress = 0;
