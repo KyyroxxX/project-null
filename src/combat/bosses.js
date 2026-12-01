@@ -265,6 +265,102 @@ export const BOSSES = {
     drawFront(b, c) { if (b.introDark) { c.fillStyle = `rgba(0,0,0,${b.introDark})`; c.fillRect(0, 0, W, H); } },
   },
 
+  // ═════════ CAPÍTULO III · LAS SALINAS MUDAS ═════════
+  loba_blanca: {
+    async intro(b) {
+      await say(b, [
+        'La loba es enorme y blanca como la costra de las salinas. Abre la boca para aullar y lo que sale son palabras secas que caen al suelo como granizo.',
+        'Ordo: Cuando aúlle, lee lo que escupe: texto roto que hay que arreglar o partir. Cuando se agazape, no pares: esquiva.',
+      ]);
+      await b.banner('La Loba Blanca', 'Sus aullidos son texto: arréglalo', 'red');
+    },
+    challenge(b, e, m, flavor) {
+      if (m.id === 'aullido') return makeChallenge(Math.random() < 0.5 ? 'cadenas' : 'explode', Math.random, { flavor });
+      return null;
+    },
+    async outro(b) { await say(b, ['La loba se tumba sobre la sal. Por un momento, muy bajito, se le oye un gemido. Un sonido de verdad.', 'Ordo: Le ha vuelto un poco de voz. Solo un poco. Pero ha vuelto.']); },
+  },
+
+  // La Santa de Sal · jefe del Capítulo III: un switch con alas. Cada ronda cambia de estado y de debilidad.
+  santa_sal: {
+    async intro(b) {
+      const G = b.G;
+      b.phase = 1;
+      G.audio.music(null, { fade: 0.3 });
+      b.introDark = 0.85;
+      await sleep(500);
+      G.renderer.flash('#e8ecff', 0.4);
+      await sleep(700);
+      b.introDark = 0.3;
+      await say(b, [
+        'Santa: Shhh.',
+        'Santa: Cada palabra es un error esperando a ocurrir. El Compilador lo vio. Yo solo recojo lo que sobra.',
+        'Ordo: Cambia de estado como un switch: *cristal*, *salmuera* o *velo*. Cada estado tiene su caso: golpes contra el cristal, rayo contra la salmuera, luz contra el velo. Mira qué case anuncia cada ronda.',
+        'Ordo: Y cuando intente cristalizarte la voz, *escribe*. Cada vez que hablas en PHP, le devuelves una voz que robó.',
+      ]);
+      b.introDark = 0;
+      G.audio.music('boss', { fade: 0.2, restart: true });
+      const cut = G.ui.add(el('div', 'cutin', `<div class="tx">La Santa de Sal<small>switch ($estado) { … }</small></div>`));
+      G.audio.play('roar', { vol: 0.6, rate: 1.4 }); await sleep(1200); cut.remove();
+      santaEstado(b, true);
+    },
+    moves(b, e) { return e.def.moves.filter(m => b.phase === 1 ? m.id !== 'voto' : true); },
+    challenge(b, e, m, flavor) {
+      const pool = b.phase === 1 ? ['cadenas', 'explode', 'switch'] : ['funciones', 'cadenas', 'explode', 'switch'];
+      return makeChallenge(pool[Math.floor(Math.random() * pool.length)], Math.random, { flavor: flavor + ` <i>case '${b.estado}':</i>` });
+    },
+    modifyDamage(b, e, dmg, el0) {
+      if (!el0) return dmg;
+      const W = { cristal: 'fisico', salmuera: 'rayo', velo: 'luz' }[b.estado];
+      if (el0 === W) return Math.round(dmg * 1.6);
+      if (b.estado === 'salmuera' && el0 === 'hielo') return Math.round(dmg * 1.2);
+      return Math.round(dmg * 0.6);
+    },
+    onDamage(b, e) { if (b.phase === 1 && e.hp / e.max <= 0.5 && e.hp > 0) { b.phase = 2; b.phasePending = 2; } },
+    async onRound(b) {
+      const G = b.G, e = b.enemies[0];
+      if (b.phasePending === 2) {
+        b.phasePending = 0;
+        G.renderer.flash('#fff', 0.5);
+        G.audio.music('boss2', { fade: 0.6, restart: true });
+        await say(b, [
+          'Santa: ¿Por qué insistes? Hablar duele. Equivocarse duele. Yo os quito el dolor.',
+          { who: 'Vey', text: 'Y la voz con él.' },
+          'Oriol: *(desde la entrada, con una voz rota que hacía años que no usaba)* …¡NO!',
+          'Ordo: ¡Ha hablado! Cada voz que le devuelves la debilita. Ahora sus cristales piden *funciones*. Y cuando haga el voto de silencio, esquiva la sentencia.',
+        ]);
+        await b.banner('Segundo coro', 'Cada estado, su caso', 'cyan');
+        e.queue = []; b.chooseIntents();
+      }
+      if (e && e.hp > 0) santaEstado(b);
+    },
+    async afterEnemyAttack(b, e, m, outcome) {
+      if (!['reaction', 'corrupt'].includes(m.kind) || !b.lastReactionOk || e.hp <= 0) return;
+      b.lastReactionOk = false;
+      const G = b.G;
+      await sleep(250);
+      const cut = G.ui.add(el('div', 'cutin', `<div class="tx">echo $voz;<small>una voz devuelta</small></div>`));
+      G.audio.play('unsheathe', { vol: 0.9 }); await sleep(1000); cut.remove();
+      G.renderer.flash('#fff3cf', 0.35);
+      b.fx('fx.spark', e.x, e.y - 40);
+      e.posture -= e.postureMax * 0.25;
+      b.hitEnemy(e, null, { flat: Math.round(e.max * 0.1), label: 'Voz devuelta' });
+    },
+    async outro(b) {
+      const G = b.G;
+      G.audio.music('choir', { fade: 1 });
+      await say(b, [
+        'La Santa se quiebra como una costra de sal pisada. De dentro salen voces: cientos, todas a la vez, desordenadas, riéndose, llorando, diciendo nombres.',
+        'Ordo: Eso, Vey, es el ruido más bonito que he oído en cuatrocientos años.',
+      ]);
+    },
+    drawBack(b, c) {
+      const col = { cristal: 'rgba(230,236,255,ALPHA)', salmuera: 'rgba(127,214,232,ALPHA)', velo: 'rgba(243,213,142,ALPHA)' }[b.estado] || 'rgba(230,236,255,ALPHA)';
+      glow(c, 380, 130, 230, col, 0.2 + Math.sin(b.t * 2) * 0.05);
+    },
+    drawFront(b, c) { if (b.introDark) { c.fillStyle = `rgba(0,0,0,${b.introDark})`; c.fillRect(0, 0, W, H); } },
+  },
+
   // ═════════ EL HEMICICLO DE LAS FORMAS (Desafío I) ═════════
   desbordado: {
     async intro(b) {
@@ -395,6 +491,15 @@ export const BOSSES = {
     drawFront(b, c) { if (b.introDark) { c.fillStyle = `rgba(0,0,0,${b.introDark})`; c.fillRect(0, 0, W, H); } },
   },
 };
+
+// La Santa de Sal cambia de estado cada ronda (como los case de un switch) y lo anuncia
+const SANTA_ESTADOS = { cristal: 'Débil a los golpes', salmuera: 'Débil al rayo', velo: 'Débil a la luz' };
+function santaEstado(b, first) {
+  const ks = Object.keys(SANTA_ESTADOS).filter(k => first || k !== b.estado);
+  b.estado = ks[Math.floor(Math.random() * ks.length)];
+  const e = b.enemies[0];
+  if (e) b.popup(e.x - 70, e.y - 110, `case '${b.estado}':`, 'status', SANTA_ESTADOS[b.estado]);
+}
 
 // El Veredicto: la Parte IV del examen, dentro del combate
 function veredicto(flavor) {

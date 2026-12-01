@@ -115,6 +115,25 @@ echo $vida;`,
 echo avanzar(50); // 51`,
     pitfalls: ['Usar <code>echo</code> dentro de la función cuando te piden devolver.', 'Olvidar el <code>return</code>: la función devuelve null.', 'Las variables de fuera no existen dentro: pásalas como parámetro.'],
   },
+  cadenas: {
+    name: 'Funciones de texto', lang: 'php', tier: 2,
+    codex: `PHP trae funciones para trabajar con texto: <code>strlen</code> cuenta letras, <code>strtoupper</code> y <code>strtolower</code> cambian mayúsculas, <code>ucfirst</code> pone en mayúscula la primera, <code>str_replace(buscar, poner, texto)</code> sustituye y <code>substr(texto, inicio, largo)</code> recorta. Ninguna cambia la variable original: <em>devuelven</em> un texto nuevo.`,
+    example: `$voz = "oriol";
+echo strtoupper($voz);            // ORIOL
+echo strlen($voz);                // 5
+echo ucfirst($voz);               // Oriol
+echo str_replace("o", "0", $voz); // 0ri0l`,
+    pitfalls: ['Llamar a la función y no guardar ni mostrar el resultado: <code>strtoupper($s);</code> solo no hace nada visible.', 'El orden de <code>str_replace</code>: primero lo que buscas, luego lo que pones, luego el texto.'],
+  },
+  explode: {
+    name: 'explode e implode', lang: 'php', tier: 2,
+    codex: `<code>explode(separador, texto)</code> parte un texto en un array por cada separador. <code>implode(pegamento, array)</code> hace lo contrario: une los elementos de un array en un solo texto. Entre los dos puedes recorrer, limpiar y volver a juntar.`,
+    example: `$pregon = "sal|agua|voz";
+$partes = explode("|", $pregon);  // ["sal", "agua", "voz"]
+echo count($partes);               // 3
+echo implode(", ", $partes);       // sal, agua, voz`,
+    pitfalls: ['Invertir los parámetros: el separador va primero en los dos.', 'Olvidar que explode devuelve un array: no se puede hacer echo directamente.'],
+  },
   clases: {
     name: 'Clases y objetos', lang: 'php', tier: 3,
     codex: `Una <em>clase</em> es un molde; un <em>objeto</em> es lo que sale del molde con <code>new</code>. Las propiedades guardan sus datos y los métodos son lo que sabe hacer. El <code>__construct</code> se ejecuta al crear el objeto. Dentro de la clase, el objeto se llama <code>$this</code>: su nombre es <code>$this-&gt;nombre</code>.`,
@@ -153,4 +172,4 @@ echo avanzar(50); // 51`,
   },
 };
 
-export const CONCEPT_ORDER = ['echo', 'variables', 'tipos', 'aritmetica', 'concat', 'comillas', 'constantes', 'booleanos', 'depurar', 'condicionales', 'arrays', 'multidim', 'switch', 'bucles', 'for', 'funciones', 'clases', 'setter', 'composicion', 'array_objetos', 'comparar_objetos', 'tipado'];
+export const CONCEPT_ORDER = ['echo', 'variables', 'tipos', 'aritmetica', 'concat', 'comillas', 'constantes', 'booleanos', 'depurar', 'condicionales', 'arrays', 'multidim', 'switch', 'bucles', 'for', 'funciones', 'cadenas', 'explode', 'clases', 'setter', 'composicion', 'array_objetos', 'comparar_objetos', 'tipado'];

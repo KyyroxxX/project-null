@@ -182,6 +182,45 @@ export const ENEMIES = {
       { id: 'campanada_eterna', name: 'Campanada eterna', dmg: 34, kind: 'letal', w: 0 },
     ],
   },
+  // ═════════ Capítulo III · Las Salinas Mudas ═════════
+  lobo_sal: {
+    name: 'Lobo de Sal', anim: 'en.wolf', hp: 32, atk: 9, def: 1, posture: 22, ecos: 16, xp: 18, weak: ['fuego'], resist: ['hielo'], fieldH: 30, fieldScale: 1.1, battleScale: 1.3, chase: 80, aggro: 150, swarm: true, faceRight: true, role: 'Rápido',
+    lore: 'Corren por las salinas sin hacer ruido. Aúllan, pero el aullido les sale como polvo blanco. Cazan en manada lo que todavía suena.',
+    moves: [{ id: 'mordida', name: 'Mordida doble', dmg: 6, kind: 'double', w: 3 }, { id: 'aullido_mudo', name: 'Aullido mudo', dmg: 12, kind: 'reaction', w: 1 }, { id: 'embate', name: 'Embate', dmg: 10, kind: 'barrido', w: 1 }],
+  },
+  craneo_sal: {
+    name: 'Cráneo de Sal', anim: 'en.skull.salt', hp: 52, atk: 11, def: 3, posture: 42, ecos: 24, xp: 26, weak: ['fuego', 'rayo'], resist: ['hielo'], fly: true, fieldH: 70, role: 'Defensivo', defensive: true,
+    lore: 'Calaveras votivas que se apagaron. La sal llenó el hueco donde ardía la llama. Ahora solo saben cerrarse y escupir cristales.',
+    moves: [
+      { id: 'cristales', name: 'Escupe cristales', dmg: 11, kind: 'normal', w: 3 },
+      { id: 'costra', name: 'Se encostra', kind: 'guard', w: 2 },
+      { id: 'salazon', name: 'Salazón', dmg: 9, kind: 'corrupt', w: 1 },
+    ],
+  },
+  loba_blanca: {
+    name: 'La Loba Blanca', anim: 'en.wolf', hp: 240, atk: 14, def: 4, posture: 130, ecos: 160, xp: 140, weak: ['fuego'], resist: ['hielo'], fieldH: 44, fieldScale: 1.7, battleScale: 2.4, faceRight: true, unique: true, miniboss: true, role: 'Alfa',
+    aura: 'rgba(230,236,255,ALPHA)',
+    lore: 'La primera en quedarse muda. Guía a la manada por las salinas y no deja pasar a nadie que todavía tenga voz. Cuando aúlla, el aire se llena de palabras secas.',
+    moves: [
+      { id: 'dentellada_b', name: 'Dentellada', dmg: 8, kind: 'double', w: 3 },
+      { id: 'barrido_b', name: 'Coletazo de sal', dmg: 15, kind: 'barrido', w: 2 },
+      { id: 'aullido', name: 'Aullido de palabras secas', dmg: 20, kind: 'reaction', w: 2 },
+      { id: 'agazapa', name: 'Se agazapa', kind: 'charge', w: 1, next: 'salto' },
+      { id: 'salto', name: 'Salto a la garganta', dmg: 26, kind: 'letal', w: 0 },
+    ],
+  },
+  santa_sal: {
+    name: 'La Santa de Sal', anim: 'en.angel', attackAnim: 'en.angel.atk', hp: 520, atk: 16, def: 5, posture: 190, ecos: 600, xp: 450, weak: [], resist: [], fly: true, fieldH: 96, battleScale: 1.7, unique: true, boss: true, role: 'Heraldo del Compilador Silencioso',
+    lore: 'Un ángel de sal enviado por el Compilador Silencioso. Cree que quien no habla no se equivoca, y por eso se lleva las voces. Cambia de estado como quien cambia de caso: cristal, salmuera o velo.',
+    moves: [
+      { id: 'ala_cristal', name: 'Ala de cristal', dmg: 15, kind: 'normal', w: 3 },
+      { id: 'marea', name: 'Marea salada', dmg: 14, kind: 'barrido', w: 2 },
+      { id: 'cristalizar', name: 'Cristaliza tu voz', dmg: 22, kind: 'reaction', w: 2 },
+      { id: 'velo_mudo', name: 'Velo mudo', dmg: 12, kind: 'corrupt', w: 1 },
+      { id: 'voto', name: 'Voto de silencio', kind: 'charge', w: 1, next: 'sentencia_muda' },
+      { id: 'sentencia_muda', name: 'Sentencia muda', dmg: 34, kind: 'letal', w: 0 },
+    ],
+  },
   muneco: {
     name: 'Muñeco de la Forja', anim: 'en.skeleton', hp: 9999, atk: 0, def: 0, posture: 60, ecos: 0, xp: 0, weak: [], resist: [], fieldH: 52, role: 'Banco de pruebas', dummy: true,
     lore: 'Un centinela vacío que los Escribas usaban para probar leyes nuevas.',

@@ -43,6 +43,17 @@ export const TOWN = {
       scene.G.game.autosave();
       return;
     }
+    if (S.flags.ch2_done && !S.flags.ch3_hook) {
+      S.flags.ch3_hook = true;
+      await scene.wait(1.2);
+      await scene.say([
+        'Por la calle pasa un hombre con el hábito lleno de polvo blanco. Intenta saludar a Maren; mueve la boca, pero no sale nada. Se marcha por el camino del norte, junto al cartel.',
+        'Ordo: ¿Has visto eso? Ni un sonido. Al norte están las Salinas. Dicen que allí la gente dejó de hablar, y no por timidez.',
+        'Ordo: Y, por cierto: Aldric no está en su sitio. Hacía cuarenta años que no se movía de esa esquina.',
+      ]);
+      scene.G.game.autosave();
+      return;
+    }
     if (S.flags.town_arrived) return;
     S.flags.town_arrived = true;
     await scene.wait(1.2);
@@ -141,6 +152,7 @@ export const TOWN = {
     // ── Hermano Aldric: el sacerdote del Compilador Silencioso ──
     npc('aldric', 890, 'npc.bearded.idle', async (scene) => {
       const G = scene.G, S = G.state;
+      if (S.flags.ch3_done) { await scene.say(['Aldric: He vuelto a mi esquina. Ya no rezo al Compilador. Ahora solo… hablo. Con quien pase. Es asombroso lo poco que me equivoco cuando escucho antes.']); return; }
       if (!S.flags.met_aldric) {
         S.flags.met_aldric = true;
         await scene.say([
@@ -173,7 +185,7 @@ export const TOWN = {
         return;
       }
       await scene.say(['Aldric: El Compilador te observa, viajero sin nombre. Eso debería tranquilizarte.']);
-    }),
+    }, { showIf: (S) => !(S.flags.ch2_done && !S.flags.ch3_done) }),
 
     // ── Tobin el Viejo: antiguo Registrador ──
     npc('tobin', 1180, 'npc.oldman.idle', async (scene) => {
@@ -216,6 +228,16 @@ export const TOWN = {
     }),
 
     chest('town_c1', 1460, { ecos: 60, items: { eter: 1 } }),
+
+    // ── El camino del norte, hacia las Salinas (Capítulo III) ──
+    {
+      type: 'door', id: 'camino_norte', x: 560, label: 'Camino de las Salinas', promptH: 56, showIf: (S) => S.flags.ch2_done,
+      interact: async (scene) => {
+        scene.G.audio.play('cloth', { vol: 0.5 });
+        scene.leaving = true; scene.locked++;
+        scene.G.game.goto('salinas', 60, { face: 1 });
+      },
+    },
 
     // ── La puerta de la Torre del Reloj (Capítulo II) ──
     {

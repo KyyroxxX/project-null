@@ -16,7 +16,7 @@ Toda la dirección visual del juego parte de la familia *GothicVania* de un mism
 
 | Recurso | Fuente | Licencia | Uso en el juego | Ubicación |
 |---|---|---|---|---|
-| GothicVania Patreon's Collection (héroe gótico, demonio, pesadilla, bestia infernal, fantasma, calavera de fuego, sabueso infernal, castillo gótico, castillo antiguo, horror gótico) | https://opengameart.org/content/gothicvania-patreons-collection | CC0 | Protagonista (Vey), jefe del Cap. 1, enemigos, Archivo Hundido, Fortaleza | `assets/art/hero`, `assets/art/bosses`, `assets/art/enemies`, `assets/art/env/castle`, `assets/art/env/keep`, `assets/art/env/horror` |
+| GothicVania Patreon's Collection (héroe gótico, demonio, pesadilla, bestia infernal, fantasma, calavera de fuego, sabueso infernal, castillo gótico, castillo antiguo, horror gótico, lobo) | https://opengameart.org/content/gothicvania-patreons-collection | CC0 | Protagonista (Vey), jefe del Cap. 1, enemigos, Archivo Hundido, Fortaleza, lobos de sal (Cap. III) | `assets/art/hero`, `assets/art/bosses`, `assets/art/enemies`, `assets/art/env/castle`, `assets/art/env/keep`, `assets/art/env/horror` |
 | GothicVania Town | https://opengameart.org/content/gothicvania-town | CC0 | Ciudad de Vigilia y sus habitantes | `assets/art/env/town`, `assets/art/npc` |
 | GothicVania Church Pack | https://opengameart.org/content/gothicvania-church-pack | CC0 | Protagonista «Monje del Cian», catedral, ángel, mago, necrófago ardiente, efectos | `assets/art/env/church`, `assets/art/enemies`, `assets/art/fx` |
 | GothicVania Cemetery Pack | https://opengameart.org/content/gothicvania-cemetery-pack | CC0 | Protagonista «Espadachín Violeta», cementerio, esqueletos, gato infernal | `assets/art/env/cemetery`, `assets/art/enemies` |

@@ -340,7 +340,7 @@ export function openGrimoire(G, task) {
       out.classList.toggle('ok', !result.error && verdict.ok); out.classList.toggle('no', !!result.error || !verdict.ok);
       if (outText) html += `<div class="res">${esc(outText.length > 1500 ? outText.slice(0, 1500) + '…' : outText)}</div>`;
       if (outText && HTML_TAG.test(outText)) html += `<div class="htmlview"><div class="hv-lab">Así lo vería el navegador</div>${safeHtml(outText.slice(0, 4000))}</div>`;
-      else if (!result.error) html += `<div class="res dim">(sin salida)</div>`;
+      if (!outText && !result.error) html += `<div class="res dim">(sin salida)</div>`;
       if (result.error) {
         errLine = result.error.line;
         html += `<div class="phperr">${esc(result.error.phpMessage)}</div>`;

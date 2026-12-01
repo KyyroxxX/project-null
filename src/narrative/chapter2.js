@@ -40,7 +40,7 @@ export async function chapter2End(scene) {
   const card = G.ui.add(el('div', 'ch-end', `<div><div class="k">Fin del</div><h1>Capítulo II</h1><div class="s">«El Bucle de Vigilia»</div>
     <div class="next">Conceptos del capítulo: <b>${known}/5</b> · Conceptos totales: <b>${S.codex.length}</b> · Retos resueltos: <b>${S.stats.challenges}</b><br>
     En Vigilia, por fin, es de noche.<br>
-    <i>Capítulo III — Las Salinas Mudas</i>: aún no escrito.</div>
+    <i>Capítulo III — Las Salinas Mudas</i>: toma el camino del norte desde Vigilia.</div>
     <div class="hint">Pulsa Enter para seguir explorando</div></div>`));
   requestAnimationFrame(() => card.classList.add('on'));
   await sleep(2500);

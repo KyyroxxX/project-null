@@ -35,6 +35,22 @@ export const QUESTS = [
     summary: 'Vigilia lleva cuarenta años a las siete menos diez. No es una maldición: es un while sin nada dentro que lo haga avanzar. Alguien lo escribió. Alguien tendrá que reescribirlo.',
   },
   {
+    id: 'main3', kind: 'principal', title: 'Las Salinas Mudas', giver: 'Oriol', region: 'Capítulo III',
+    started: (S) => S.flags.sal_in, done: (S) => S.flags.ch3_done,
+    steps: [
+      { text: 'Llegar a las Salinas por el camino del norte.', done: (S) => S.flags.sal_in },
+      { text: 'Limpiar la pizarra de Oriol.', done: (S) => S.flags.sal_mensaje },
+      { text: 'Ordenar los nombres de las lápidas.', done: (S) => S.flags.sal_lapida },
+      { text: 'Leer el último pregón.', done: (S) => S.flags.sal_pregon },
+      { text: 'Vencer a la Loba Blanca.', done: (S) => S.flags.loba_down },
+      { text: 'Abrir el cepillo de ofrendas de la Capilla.', done: (S) => S.flags.cap_ofrendas },
+      { text: 'Devolver los nombres del registro de voces.', done: (S) => S.flags.cap_voces },
+      { text: 'Escribir la función del atril.', done: (S) => S.flags.cap_atril },
+      { text: 'Vencer a la Santa de Sal.', done: (S) => S.flags.ch3_done },
+    ],
+    summary: 'Al norte de Vigilia nadie habla. Una Santa de alas de sal se llevó las voces «para que nadie se equivoque». Las palabras se han secado en el suelo, y alguien tendrá que limpiarlas, partirlas y volver a juntarlas.',
+  },
+  {
     id: 'maren', kind: 'secundaria', title: 'La silla vacía', giver: 'Maren', region: 'Vigilia',
     started: (S) => !!S.quests.maren, done: (S) => S.flags.maren_done,
     steps: [
@@ -65,6 +81,8 @@ export const CHARACTERS = [
     text: 'Se quedó en la Parte III del examen de Miguel y allí sigue, translúcida, esperando a atreverse. Perdió sus apuntes: tres páginas con todos sus errores. Dice que rendirse es la única forma segura de suspender, y lo odia porque es verdad.' },
   { id: 'imelda', name: 'Imelda Ossel', role: 'Maestra relojera de Vigilia', portrait: 'en.halo', met: (S) => S.flags.imelda_met,
     text: 'Paró el reloj de la ciudad para que su marido, Tomás, no muriera a las siete. Lleva cuarenta años a su lado, gastándose un poco cada vuelta. El código se lo dio «un hombre amable».' },
+  { id: 'oriol', name: 'Oriol', role: 'Pregonero de las Salinas', portrait: 'hero@monje.idle', met: (S) => S.flags.oriol_met,
+    text: 'Monje y pregonero. Lleva cuarenta años sin poder decir nada y escribe en una pizarra de sal que la sal le estropea. Cuando recupera la voz, lo primero que hace es anunciar el precio de la sal.' },
   { id: 'ordo', name: 'Ordo', role: 'El último índice del Archivo', portrait: 'ordo', met: (S) => S.flags.ordo_met,
     text: 'Una llama azul que flota y piensa demasiado. Fue el índice de todo el Archivo Hundido; ahora es el índice de casi nada, y lo lleva con un sarcasmo profesional. Sabe más de lo que dice.' },
   { id: 'maren', name: 'Maren', role: 'Posadera de Vigilia', portrait: 'npc.woman.idle', met: (S) => S.flags.met_maren,
@@ -97,5 +115,7 @@ export const REGIONS = [
   { id: 'forest', name: 'El Bosque de las Raíces', icon: 'forest', mood: 'Belleza inquietante', text: 'El Códice dejó aquí frases a medio escribir. Las raíces tienen letras; los animales, sílabas que faltan.', seen: (S) => S.flags.forest_arrived },
   { id: 'torre', name: 'La Torre del Reloj', icon: 'hourglass', mood: 'Cansancio · maquinaria', text: 'Una máquina entera esforzándose por no avanzar. Cada engranaje empuja al siguiente un pelo, y el siguiente le devuelve el empujón.', seen: (S) => S.flags.torre_in },
   { id: 'bucle', name: 'Vigilia, 18:50', icon: 'vortex', mood: 'Repetición · melancolía', text: 'La ciudad tal y como la ejecuta el reloj: la misma tarde, una vuelta tras otra.', seen: (S) => S.flags.bucle_in },
+  { id: 'salinas', name: 'Las Salinas Mudas', icon: 'moon', mood: 'Silencio · blancura', text: 'Una llanura de sal al norte de Vigilia. En las eras no se seca agua: se secan palabras.', seen: (S) => S.flags.sal_in },
+  { id: 'capilla', name: 'La Capilla de Sal', icon: 'candle', mood: 'Devoción · miedo', text: 'Columnas, bancos y vidrieras de sal. Un cartel ruega no hablar. Aquí guarda la Santa las voces que se lleva.', seen: (S) => S.flags.cap_in },
   { id: 'keep', name: 'La Fortaleza del Umbral', icon: 'castle', mood: 'Peligro · grandeza', text: 'Donde se decidía quién existía. Guarda la primera página del Registro, y algo la guarda a ella.', seen: (S) => S.flags.keep_arrived },
 ];

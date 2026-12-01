@@ -268,7 +268,52 @@ export function paintBucle(c, camX, t, area) {
   for (const l of area.lights || []) glow(c, l.x - camX, l.y, l.r || 46, broken ? 'rgba(191,241,251,ALPHA)' : 'rgba(255,190,110,ALPHA)', (l.a || 0.3) * flicker(t, l.x));
 }
 
-export const PAINTERS = { archive: paintArchive, town: paintTown, forest: paintForest, keep: paintKeep, hemiciclo: paintHemiciclo, torre: paintTorre, bucle: paintBucle };
+// ── Capítulo III ──
+// Las Salinas Mudas: el cementerio gótico blanqueado por la sal. Luna pálida, lápidas encostradas y el suelo como un espejo seco.
+const SALT = 'grayscale(1) brightness(2.6) contrast(0.7)';
+export function paintSalinas(c, camX, t, area) {
+  const sc = H / 224;
+  c.fillStyle = '#c9ccd6'; c.fillRect(0, 0, W, H);
+  c.save(); c.filter = SALT;
+  drawParallax(c, img('env.cem.moon'), camX, 0.02, 0, { scale: sc });
+  drawParallax(c, img('env.cem.mountains'), camX, 0.12, 0, { scale: sc });
+  drawParallax(c, img('env.cem.graveyard'), camX, 0.3, 12, { scale: sc });
+  c.restore();
+  c.fillStyle = 'rgba(214,222,238,.28)'; c.fillRect(0, 0, W, area.ground);
+  // bruma blanca sobre el horizonte
+  const g = c.createLinearGradient(0, area.ground - 90, 0, area.ground);
+  g.addColorStop(0, 'rgba(235,238,245,0)'); g.addColorStop(1, 'rgba(235,238,245,.55)');
+  c.fillStyle = g; c.fillRect(0, area.ground - 90, W, 90);
+  // lápidas, árboles secos y estatuas, también encostrados de sal
+  c.save(); c.filter = 'grayscale(0.85) brightness(2.1) contrast(0.85)';
+  for (const p of area.props || []) prop(c, p.k, p.x, area.ground + 4 + (p.dy || 0), camX, p.f ?? 1, { flip: p.flip });
+  c.restore();
+  // el suelo: costra de sal con grietas hexagonales y destellos
+  c.fillStyle = '#dfe2ea'; c.fillRect(0, area.ground, W, H - area.ground);
+  c.fillStyle = '#f4f5f9'; c.fillRect(0, area.ground, W, 2);
+  c.strokeStyle = 'rgba(120,128,150,.35)'; c.lineWidth = 1; c.beginPath();
+  for (let k = Math.floor(camX / 26) - 1; k < Math.floor(camX / 26) + W / 26 + 2; k++) {
+    const x = Math.round(k * 26 - camX), y0 = area.ground + 6 + (k % 2) * 7;
+    c.moveTo(x, y0); c.lineTo(x + 13, y0 + 4); c.lineTo(x + 26, y0); c.moveTo(x + 13, y0 + 4); c.lineTo(x + 13, y0 + 16);
+  }
+  c.stroke();
+  for (let i = 0; i < 26; i++) {
+    const wx = ((i * 173) % 1400) + Math.floor(camX / 1400) * 1400, sx = Math.round(wx - camX);
+    const a = Math.max(0, Math.sin(t * 2 + i * 1.9)) * 0.9;
+    if (sx < -4 || sx > W + 4 || a < 0.2) continue;
+    c.fillStyle = `rgba(255,255,255,${a})`; c.fillRect(sx, area.ground + 4 + (i * 7) % 28, 1, 1);
+  }
+  // charcos de salmuera que reflejan el cielo
+  for (const px of area.pools || []) {
+    const x = Math.round(px - camX);
+    if (x < -80 || x > W + 80) continue;
+    c.fillStyle = 'rgba(150,170,200,.35)'; c.beginPath(); c.ellipse(x, area.ground + 14, 46, 5, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x - 20, area.ground + 12, 14, 1);
+  }
+  for (const l of area.lights || []) glow(c, l.x - camX, l.y, l.r || 50, l.c || 'rgba(200,220,255,ALPHA)', (l.a || 0.25) * flicker(t, l.x));
+}
+
+export const PAINTERS = { archive: paintArchive, town: paintTown, forest: paintForest, keep: paintKeep, hemiciclo: paintHemiciclo, torre: paintTorre, bucle: paintBucle, salinas: paintSalinas };
 
 // Capa delantera opcional (niebla, viñeta, primer plano)
 export function paintFront(c, camX, t, area) {

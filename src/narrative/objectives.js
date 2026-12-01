@@ -38,5 +38,16 @@ export const OBJECTIVES = [
   { when: F('bucle_rutinas'), text: 'Lee el tablón de rutinas' },
   { when: F('bucle_roto'), text: 'Reescribe el bucle en la esfera' },
   { when: F('hora_down'), text: 'Derrota a la Hora Detenida' },
-  { when: () => true, text: 'Fin del Capítulo II' },
+  // ── Capítulo III · Las Salinas Mudas ──
+  { when: F('sal_in'), text: 'Toma el camino del norte, junto al cartel de Vigilia' },
+  { when: F('sal_mensaje'), text: 'Entiende lo que escribe el pregonero' },
+  { when: F('sal_lapida'), text: 'Ordena los nombres de las lápidas' },
+  { when: F('sal_pregon'), text: 'Lee el último pregón' },
+  { when: F('loba_down'), text: 'Vence a la Loba Blanca' },
+  { when: F('cap_in'), text: 'Entra en la Capilla de Sal' },
+  { when: F('cap_ofrendas'), text: 'Abre el cepillo de ofrendas' },
+  { when: F('cap_voces'), text: 'Lee el registro de voces' },
+  { when: F('cap_atril'), text: 'Escribe en el atril de la Santa' },
+  { when: F('santa_down'), text: 'Derrota a la Santa de Sal' },
+  { when: () => true, text: 'Fin del Capítulo III' },
 ];

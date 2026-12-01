@@ -173,7 +173,7 @@ const SECTIONS = [
   { id: 'settings', name: 'Ajustes', icon: 'settings', kick: 'el Códice se adapta' },
 ];
 
-export const ITEM_ICON = { tonico: 'potion', eter: 'vial', pluma_rota: 'quill', llave_nave: 'key', campanilla: 'bell', hoja_ceniza: 'sword', hoja_copista: 'quill', hoja_umbral: 'sword', reliquia_reloj: 'hourglass', reliquia_ojo: 'eye', sello_hierro: 'wax', sello_eco: 'runestone', daga_raiz: 'feather', espadon_campana: 'gauntlet', sello_examinador: 'crown', reliquia_apuntes: 'scroll', contrapeso: 'hourglass', llave_relojero: 'key' };
+export const ITEM_ICON = { tonico: 'potion', eter: 'vial', pluma_rota: 'quill', llave_nave: 'key', campanilla: 'bell', hoja_ceniza: 'sword', hoja_copista: 'quill', hoja_umbral: 'sword', reliquia_reloj: 'hourglass', reliquia_ojo: 'eye', sello_hierro: 'wax', sello_eco: 'runestone', daga_raiz: 'feather', espadon_campana: 'gauntlet', sello_examinador: 'crown', reliquia_apuntes: 'scroll', contrapeso: 'hourglass', llave_relojero: 'key', pizarra_sal: 'scroll' };
 const OATH_ICON = { compilador: 'flame', centinela: 'shield', oraculo: 'eye' };
 const SLOT_NAME = { weapon: 'Arma', relic: 'Reliquia', seal: 'Sello' };
 function rarityOf(id) {
@@ -401,8 +401,8 @@ const BUILDERS = {
     const S = G.state;
     const TRIAL = S.mode === 'trial1';
     const REGIONS = TRIAL ? HEMI_REGIONS : STORY_REGIONS;
-    const POS = TRIAL ? Object.fromEntries(HEMI_REGIONS.map(r => [r.id, r.pos])) : { archive: [.16, .58], town: [.40, .40], forest: [.62, .64], keep: [.84, .38], torre: [.42, .16], bucle: [.24, .24] };
-    const FUT = TRIAL ? [] : [{ name: 'Las Salinas Mudas', at: [.66, .16] }, { name: 'La Espiral', at: [.90, .80] }];
+    const POS = TRIAL ? Object.fromEntries(HEMI_REGIONS.map(r => [r.id, r.pos])) : { archive: [.16, .58], town: [.40, .40], forest: [.62, .64], keep: [.84, .38], torre: [.42, .16], bucle: [.24, .24], salinas: [.64, .18], capilla: [.82, .12] };
+    const FUT = TRIAL ? [] : [{ name: 'Los Moldes', at: [.92, .30] }, { name: 'La Espiral', at: [.90, .80] }];
     host.innerHTML = `<div class="mapw"><div class="sheet np-parch"><canvas></canvas><div class="ttl">${TRIAL ? 'El Hemiciclo de las Formas<small>plano de Miguel</small>' : 'El Reino Caído<small>tal como Ordo lo recuerda</small>'}</div><div class="compass">${icon('compass')}</div></div><div class="page np-parch"></div></div>`;
     const sheet = host.querySelector('.sheet'), cv = sheet.querySelector('canvas'), page = host.querySelector('.page');
     const pins = REGIONS.map(r => { const seen = r.seen(S); const d = el('div', 'pin' + (seen ? '' : ' unk'), `${icon(seen ? r.icon : 'cobweb')}<span class="nm">${esc(seen ? r.name : 'Sin explorar')}</span>`); d.style.left = POS[r.id][0] * 100 + '%'; d.style.top = POS[r.id][1] * 100 + '%'; sheet.appendChild(d); return d; });
@@ -421,6 +421,7 @@ const BUILDERS = {
         const order = ['archive', 'town', 'forest', 'keep'];
         // la Torre sale de Vigilia y el bucle sale de la Torre
         if (S.flags.torre_in) { const [tx, ty] = POS.town, [rx, ry] = POS.torre; c.moveTo(tx * w, ty * hh); c.lineTo(rx * w, ry * hh); if (S.flags.bucle_in) { const [bx, by] = POS.bucle; c.lineTo(bx * w, by * hh); } }
+        if (S.flags.sal_in) { const [tx, ty] = POS.town, [sx, sy] = POS.salinas; c.moveTo(tx * w, ty * hh); c.quadraticCurveTo((tx + sx) / 2 * w, Math.min(ty, sy) * hh - hh * 0.08, sx * w, sy * hh); if (S.flags.cap_in) { const [cx2, cy2] = POS.capilla; c.lineTo(cx2 * w, cy2 * hh); } }
         order.forEach((id, i) => { const [x, y] = POS[id]; const X = x * w, Y = y * hh; if (!i) c.moveTo(X, Y); else { const [px, py] = POS[order[i - 1]]; c.quadraticCurveTo((px * w + X) / 2, Math.min(py * hh, Y) - hh * 0.12, X, Y); } });
       }
       c.stroke(); c.setLineDash([]);
