@@ -491,8 +491,21 @@ export const HEMI_REGISTRO = base({
       '_Al margen, otra tinta, mucho después: «No supo explicarme por qué devolvía el objeto. Lo devolvía porque así estaba en mis apuntes.»_',
     ]),
     chest('r_c1', 960, { items: { tonico: 2 }, ecos: 150 }),
-    enemy('r_hounds', 1100, 'sabueso', { group: ['sabueso', 'sabueso'], range: 60 }),
-    note('r_ida', 1250, 'Registro de alumnos · I', ['_«Ida. Parte I: 3/3. Parte II: 2/3. Parte III: —. No entregó.»_', 'Ordo: «No entregó». No dice suspendió. Dice que no entregó.']),
+    // ── Práctica 1 (complementario): la liga, la clasificación y el calendario ──
+    altar('r_liga', 1020, 'El tablón de la liga', async (scene) => {
+      await scene.say(['Un tablón con resultados de un torneo antiguo. Miguel lo usaba en sus prácticas: «+3 por victoria, +1 por empate. Y luego ordena la tabla.»']);
+      const r1 = await basicPuzzle(scene, 'r_puntos', 'puntos', { kicker: 'Complementario · Puntos' });
+      if (!r1.ok) return;
+      const r2 = await basicPuzzle(scene, 'r_usort', 'usort', { kicker: 'Complementario · Clasificación' });
+      if (r2.ok) { scene.G.game.gainEcos(120); scene.G.ui.toast('Práctica 1', 'Liga y clasificación · +120 ecos', { icon: 'scroll' }); }
+    }, (S) => S.flags.hp_r_puntos && S.flags.hp_r_usort),
+    altar('r_calendario', 1180, 'El calendario del torneo', async (scene) => {
+      await scene.say(['Ruedas con nombres de equipos. Una se queda quieta; las demás giran. _«Que todos se crucen con todos.»_']);
+      const r = await basicPuzzle(scene, 'r_cal', 'calendario', { kicker: 'Complementario · Calendario' });
+      if (r.ok) { scene.G.game.addItem('eter', 2); }
+    }, (S) => S.flags.hp_r_cal),
+    enemy('r_hounds', 1290, 'sabueso', { group: ['sabueso', 'sabueso'], range: 60 }),
+    note('r_ida', 1360, 'Registro de alumnos · I', ['_«Ida. Parte I: 3/3. Parte II: 2/3. Parte III: —. No entregó.»_', 'Ordo: «No entregó». No dice suspendió. Dice que no entregó.']),
     atajo('r_atajo', 1430, sealNeeded('registro')),
   ],
 });

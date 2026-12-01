@@ -75,9 +75,9 @@ Estado: **implementado y probado** salvo donde se indica. «Banco» = `src/trial
 | T18 tipado + `===` + contador | Registro · Yunque 6 (sello) | Tribunal fase III, **El Veredicto** (contarAprobadas) | paso `tipado` / tipado | tipado | ✔ · ✔ · ✔ (2 p) | Probado |
 | T19 ampliación (objeto como parámetro) | Tribunal · Yunque 7 (abre al jefe) | — | paso `ampliacion` | composicion | — · — · ✔ (superada / no) | Probado |
 | T20 interpolación `{$obj->a->b}` | Forja · Yunque 3 (obligatoria) | ventanas `composicion` | paso `composicion` / composicion | composicion | ✔ · ✔ · ✔ | Probado |
-| T21 puntos +3/+1 | — | — | EXTRA.puntos | — | — · — · — | Ejercicio en el banco, **sin sala** |
-| T22 usort | — | — | EXTRA.usort | — | — · — · — | Ejercicio en el banco, **sin sala** |
-| T23 calendario (array_pop/array_splice) | — | — | — | — | — | **Solo planificado** |
+| T21 puntos +3/+1 | Registro · Tablón de la liga (opcional) | — | EXTRA.puntos | condicionales | — · — · — | Probado (altar opcional) |
+| T22 usort | Registro · Tablón de la liga (opcional) | — | EXTRA.usort | array_objetos | — · — · — | Probado (altar opcional) |
+| T23 calendario (array_pop/array_splice) | Registro · Calendario del torneo (opcional) | — | EXTRA.calendario | arrays | — · — · — | Probado (altar opcional) |
 
 ### Cómo comprueba Miguel
 - Los fundamentos se ejecutan varias veces con otros valores (`$nota`, `$dia`, `$palabra`, `$puntos`…): imprimir el resultado a mano no pasa.

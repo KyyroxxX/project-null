@@ -76,6 +76,7 @@ for (const th of ['automata', 'jinete', 'barco', 'coche', 'cocinero']) {
 }
 for (const [id, gen] of Object.entries(EXTRA)) {
   const task = gen(seeded(1));
+  if (id === 'calendario') { const sol = task.starter.replace('█', '$ultimo = array_pop($resto);\n    array_splice($resto, 0, 0, [$ultimo]);'); t('extra calendario', judge(task, sol).ok, judge(task, sol).msg); t('calendario sin rotar falla', !judge(task, task.starter.replace('█', '')).ok); continue; }
   const sol = id === 'puntos' ? task.starter.replace('█', 'if ($propios > $ajenos) { $this->puntos += 3; } elseif ($propios == $ajenos) { $this->puntos += 1; }')
     : task.starter.replace('█', 'return $b->puntos - $a->puntos;') + 'foreach ($casas as $c) { echo $c->nombre . ": " . $c->puntos . "<br>"; }';
   t(`extra ${id}`, judge(task, sol).ok, judge(task, sol).msg);

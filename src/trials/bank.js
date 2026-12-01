@@ -439,6 +439,32 @@ export const EXTRA = {
   },
 };
 
+// T23 · calendario por rotación (Práctica 1, generarCalendario): se añade al objeto EXTRA
+EXTRA.calendario = (rng) => {
+  const pool = ['Alba', 'Ocaso', 'Faro', 'Bruma', 'Ceniza', 'Hierro'];
+  const eq = [...pool].sort(() => rng() - 0.5).slice(0, 4);
+  const fijo = eq[0];
+  let resto = eq.slice(1);
+  const exp = [];
+  for (let j = 1; j <= 3; j++) {
+    exp.push(`Jornada ${j}: ${fijo}-${resto[0]}, ${resto[1]}-${resto[2]}`);
+    resto = [resto[2], resto[0], resto[1]];
+  }
+  const starter = `$fijo = "${fijo}";\n$resto = [${eq.slice(1).map(x => `"${x}"`).join(', ')}];\nfor ($j = 1; $j <= 3; $j++) {\n    echo "Jornada $j: " . $fijo . "-" . $resto[0] . ", " . $resto[1] . "-" . $resto[2] . "<br>";\n    // rota: el último equipo pasa al principio\n    █\n}`;
+  return {
+    id: 'calendario', topic: 'T23', concepts: ['arrays', 'bucles'], title: 'El calendario del torneo', expectedTime: 200,
+    prompt: `Para que todos se enfrenten con todos, un equipo se queda fijo y los demás <em>rotan</em> cada jornada: el último del array pasa a ser el primero.<br>Completa la rotación con <code>array_pop</code> (saca el último) y <code>array_splice</code> (lo inserta en la posición 0). Debe salir:<pre>${exp.join('\n')}</pre>`,
+    starter,
+    check: (res, code) => {
+      if (res.error) return errMsg(res.error);
+      if (!/array_pop\s*\(/.test(code) || !/array_splice\s*\(/.test(code)) return { ok: false, msg: 'Usa array_pop y array_splice para rotar.' };
+      if (norm(res.output) !== exp.join('\n')) return { ok: false, msg: `La salida no coincide:${pre(norm(res.output))}` };
+      return { ok: true, msg: 'Todos se cruzan con todos.' };
+    },
+    hints: ['<code>$ultimo = array_pop($resto);</code> saca el último y lo guarda.', '<code>array_splice($array, 0, 0, [$valor]);</code> inserta en la posición 0 sin borrar nada.', '<code>$ultimo = array_pop($resto);\narray_splice($resto, 0, 0, [$ultimo]);</code>'],
+  };
+};
+
 // Lista plana de todos los temas para la Pizarra (diagnóstico)
 export const TOPIC_INFO = {
   T1: 'echo y HTML', T2: 'Constantes', T3: 'Concatenar y echo con comas', T4: 'Comillas y escapes', T5: 'Tipos de datos', T6: 'Arrays y foreach', T7: 'Arrays asociativos y anidados',
