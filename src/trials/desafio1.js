@@ -3,7 +3,7 @@
 import { solve } from '../narrative/puzzles.js';
 import { BASICS, EXTRA, buildSteps, stepTask, referenceSteps, THEMES, TOPIC_INFO, CONCEPT_OF_TOPIC } from './bank.js';
 import { makeChallenge, seeded } from '../learning/challenges.js';
-import { rec, level } from '../learning/mastery.js';
+import { rec, level, record } from '../learning/mastery.js';
 import { el, esc } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { CONCEPTS } from '../learning/concepts.js';
@@ -103,6 +103,8 @@ async function diagnostico(scene) {
     const ch = makeChallenge(c, Math.random, { flavor: '' });
     const res = await solve(scene, { ...ch, kicker: `Diagnóstico · ${Object.keys(results).length + 1}/${EXAM_CONCEPTS.length}`, hints: ch.hints.slice(0, 1) });
     results[c] = res.ok ? (res.hintsUsed ? 'pista' : 'ok') : 'no';
+    // cerrar una pregunta del diagnóstico es decir «no lo sé»: cuenta como hueco
+    if (res.closed) record(S, ch.concepts, { ok: false, expectedTime: ch.expectedTime });
     if (res.closed && Object.values(results).filter(v => v === 'no').length >= 6) {
       const [go] = await scene.say([{ who: 'Miguel', text: 'Llevas seis huecos. ¿Seguimos o lo dejamos aquí y miramos el informe?', choices: [{ label: 'Seguir', value: 'y' }, { label: 'Ver el informe', value: 'n' }] }]);
       if (go === 'n') break;
@@ -217,7 +219,7 @@ export function informe(scene) {
     const ov = el('div', 'doc-ovl');
     ov.innerHTML = `<div class="panel np-stone" style="max-width:calc(var(--u)*340)"><div class="np-h1">Informe del Examinador</div><div class="np-kick">${sellos(S)}/6 sellos · ${best ? 'mejor simulacro ' + best.toFixed(1) : 'sin simulacros'}</div><div class="np-div"></div>
       <div class="pz-scroll"><table class="pz-tab">${rows.map(r => `<tr class="${r.st}"><td>${r.t}</td><td>${esc(r.name)}</td><td>${r.done ? icon('sparkles', 'pz-done') : ''}</td><td>${r.diag ? (r.diag === 'ok' ? 'acierto' : r.diag === 'pista' ? 'con pista' : 'fallo') : ''}</td><td class="n"><span class="pz-bar"><i style="width:${r.sc ?? 0}%"></i></span>${r.sc === null ? '—' : r.sc}</td></tr>`).join('')}</table></div>
-      <p class="pz-note">${weak.length ? `<b>Miguel:</b> Repasa ${weak.slice(0, 4).map(esc).join(', ')}${weak.length > 4 ? '…' : ''}. La Práctica dirigida empieza por ahí.` : rows.filter(r => r.st === 'sin').length > 4 ? '<b>Miguel:</b> Todavía no sé casi nada de ti. Haz el diagnóstico: quince preguntas y sabremos dónde mirar.' : '<b>Miguel:</b> No veo agujeros. Haz un simulacro: es lo único que se parece de verdad al examen.'}</p>
+      <p class="pz-note">${weak.length ? `<b>Miguel:</b> Repasa ${weak.slice(0, 4).map(esc).join(', ')}${weak.length > 4 ? '…' : '.'} La Práctica dirigida empieza por ahí.` : rows.filter(r => r.st === 'sin').length > 4 ? '<b>Miguel:</b> Todavía no sé casi nada de ti. Haz el diagnóstico: quince preguntas y sabremos dónde mirar.' : '<b>Miguel:</b> No veo agujeros. Haz un simulacro: es lo único que se parece de verdad al examen.'}</p>
       <div class="np-hints hint"><span><span class="np-key">Enter</span> Cerrar</span></div></div>`;
     injectCss(); G.ui.add(ov);
     const off = G.input.onKey((e) => { if (['Escape', 'Enter', 'Space'].includes(e.code)) { off(); ov.remove(); G.input.clear(); resolve(); } });

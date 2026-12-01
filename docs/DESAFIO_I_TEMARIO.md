@@ -51,4 +51,36 @@ Fuente: 9 documentos aportados (Ejercicios 1–7, Práctica 1 y Ejercicio Pre-Ex
 - `foreach` mal escrito (`foreach ($this->carreras as $c)` frente a `foreach ($c in $this->carreras)`).
 
 ## Matriz contenido → experiencia en la mazmorra
-(Se completará al diseñar la mazmorra. Cada contenido tendrá: explicación de Miguel u Ordo, ejercicio de aprendizaje, uso en exploración, uso en combate, reto de dominio y presencia en la evaluación final.)
+Estado: **implementado y probado** salvo donde se indica. «Banco» = `src/trials/bank.js` (ejercicio completo con arnés de pruebas); «Rápido» = `src/learning/quick.js` (ventana de combate de 10–35 s); «Códice» = entrada en `src/learning/concepts.js`.
+
+| # | Exploración (sala · objeto) | Combate | Banco / Rápido | Códice | Pizarra (diag · práctica · simulacro) | Estado |
+|---|---|---|---|---|---|---|
+| T1 echo + HTML | Galería · Placa de bronce | ventanas `echo` | html / — | echo | ✔ · ✔ · — | Probado |
+| T2 const | Galería · Puerta de lo inmutable | ventanas `constantes` | constantes / (generadores previos) | constantes | ✔ · ✔ · — | Test automático; en partida solo abierto |
+| T3 concatenar, echo con comas | Galería · Puerta (echo con comas obligatorio) | ventanas `concat` | constantes / — | concat | — · ✔ · — | Test automático; en partida solo abierto |
+| T4 comillas y escapes | Galería · Espejo | ventanas `comillas` | comillas / — | comillas | ✔ · ✔ · — | Test automático; en partida solo abierto |
+| T5 tipos (y `25,4`) | Galería · Altar de los tipos (sello) | ventanas `tipos` | tipos / — | tipos | ✔ · ✔ · — | Probado |
+| T6 arrays + foreach índice | Matrices · Establo numerado | Índice Roto, ventanas `arrays` | arrays / arrays ×2 | arrays | ✔ · ✔ · — | Probado |
+| T7 asociativos + foreach anidado | Matrices · Jaulas (desactivan la trampa) | ventanas `multidim` | multidim / multidim | multidim | ✔ · ✔ · — | Probado |
+| T8 tres niveles + print_r en `<pre>` | Matrices · Estandarte (abre al minijefe) | Índice Desbordado («Matriz desordenada») | tresniveles / — | multidim | — · ✔ · — | Probado |
+| T9 if / elseif / else | Claustro · Estatua del veredicto | ventanas `condicionales` | condicional / (previos) | condicionales | ✔ · ✔ · — | Probado |
+| T10 switch agrupado | Claustro · Calendario (desactiva las cuchillas) | Centinela del Caso | switch / switch (falta un break) | switch | ✔ · ✔ · — | Probado |
+| T11 while / do-while con cadenas | Claustro · Runa alternante | ventanas `bucles` | bucles / bucles | bucles | ✔ · ✔ · — | Probado |
+| T12 clase + constructor + new | Forja · Yunque 1 | Montura sin Jinete, Tribunal fase I | paso `clase` / clases ×2 | clases | ✔ · ✔ · ✔ (1,5 p) | Probado |
+| T13 setter condicional | Forja · Yunque 2 | Tribunal fase II | paso `setter` / setter | setter | ✔ · ✔ · ✔ (1 p) | Probado |
+| T14 composición | Forja · Yunque 3 | Montura, Tribunal fase I | paso `composicion` / composicion | composicion | ✔ · ✔ · ✔ (1,5 p) | Probado |
+| T15 array de objetos (`[] =`) | Registro · Yunque 5 | Tribunal fase II–III, Veredicto | paso `coleccion` / array_objetos | array_objetos | ✔ · ✔ · ✔ (3 p con T16) | Probado |
+| T16 recorrer y llamar métodos | Registro · Yunque 5 | Tribunal | paso `coleccion` | array_objetos | ✔ · ✔ · ✔ | Probado |
+| T17 devolver el objeto ganador | Forja · Yunque 4 (sello) | Tribunal fase II | paso `ganador` / comparar_objetos | comparar_objetos | ✔ · ✔ · ✔ (1 p) | Probado |
+| T18 tipado + `===` + contador | Registro · Yunque 6 (sello) | Tribunal fase III, **El Veredicto** (contarAprobadas) | paso `tipado` / tipado | tipado | ✔ · ✔ · ✔ (2 p) | Probado |
+| T19 ampliación (objeto como parámetro) | Tribunal · Yunque 7 (abre al jefe) | — | paso `ampliacion` | composicion | — · — · ✔ (superada / no) | Probado |
+| T20 interpolación `{$obj->a->b}` | Forja · Yunque 3 (obligatoria) | ventanas `composicion` | paso `composicion` / composicion | composicion | ✔ · ✔ · ✔ | Probado |
+| T21 puntos +3/+1 | — | — | EXTRA.puntos | — | — · — · — | Ejercicio en el banco, **sin sala** |
+| T22 usort | — | — | EXTRA.usort | — | — · — · — | Ejercicio en el banco, **sin sala** |
+| T23 calendario (array_pop/array_splice) | — | — | — | — | — | **Solo planificado** |
+
+### Cómo comprueba Miguel
+- Los fundamentos se ejecutan varias veces con otros valores (`$nota`, `$dia`, `$palabra`, `$puntos`…): imprimir el resultado a mano no pasa.
+- Las clases se comprueban con un **arnés**: tras el código del jugador se crean objetos nuevos («Prueba», «Uno», «Dos»…) y se verifica el comportamiento (constructor, setter en sus tres casos, identidad `===`, empates con `>=`, array que empieza vacío, `return` del objeto).
+- Errores clásicos con mensaje propio: `$this->$nombre`, `foreach ($x in …)`, `echo $objeto`, devolver el nombre en vez del objeto, `==` en vez de `===`, `>` en el empate, array sin inicializar, olvidar actualizar los `new` al ampliar un constructor.
+- `tests/bank.js` valida 406 casos: cada ejercicio acepta la solución de referencia y rechaza los errores típicos, en los tres temas (autómatas, jinetes, barcos).
