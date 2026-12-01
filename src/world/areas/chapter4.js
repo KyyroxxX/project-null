@@ -139,7 +139,7 @@ export const MOLDES = {
         scene.G.ui.toast('Sello', 'Sello del Moldeador · equípalo desde el Folio (Tab)', { life: 4.5 });
       } }),
     gate('mol_paso', 1800, (S) => S.flags.gato_down),
-    chest('mol_c1', 1880, { items: { tonico: 2, eter: 1 }, ecos: 180 }),
+    chest('mol_c1', 1880, { items: { tonico: 2, eter: 1 }, ecos: 180, gear: ['guanteletes_fundidor', 'brazales_vigia', 'colgante_gema'] }),
   ],
 };
 

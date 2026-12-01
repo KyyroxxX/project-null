@@ -56,7 +56,8 @@ Modificaciones: recorte en tiras de animación, escalado entero, tintes y luces 
 ## Iconografía · game-icons.net · CC-BY 3.0 (atribución obligatoria)
 
 Iconos de la interfaz (HUD, Folio, inventario, avisos, menús). Fuente: https://game-icons.net · repositorio https://github.com/game-icons/icons · licencia https://creativecommons.org/licenses/by/3.0/
-Autores de los iconos usados: **Lorc**, **Delapouite**, **Carl Olsen**, **Skoll** y **sbed**.
+Autores de los iconos usados: **Lorc**, **Delapouite**, **Carl Olsen**, **Skoll**, **sbed** y **Willdabeast**.
+Iconos de objetos (62, uno por pieza de equipo, consumible y objeto clave): originales en `assets/icons/items/`, lista objeto → icono en `tools/item-icons.txt`, módulo generado con `node tools/build-item-icons.mjs` en `src/ui/itemIcons.js`. Descargados el 2026-12-02 de https://github.com/game-icons/icons (rama master).
 Modificaciones: se elimina el fondo negro de cada SVG y se pintan con el color del contexto (`currentColor`). Originales en `assets/icons/`; módulo generado en `src/ui/icons.js`.
 
 ## Tipografía · SIL Open Font License 1.1

@@ -25,6 +25,7 @@ import { makeChallenge, GENERATORS } from '../learning/challenges.js';
 import { record, pickConcept } from '../learning/mastery.js';
 import { diff } from '../world/difficulty.js';
 import { keysHtml } from '../engine/bindings.js';
+import { gearStats } from './gear.js';
 
 const GROUND = 204, PX = 128;
 const KIND_LABEL = {
@@ -47,15 +48,15 @@ export class BattleScene {
     syncUnlocks(S);
     this.oath = OATHS[S.player.oath]?.mods || {};
     this.weapon = weaponOf(S);
-    this.weaponEq = EQUIPMENT[S.equipment.weapon] || {};
-    this.relic = EQUIPMENT[S.equipment.relic] || {};
-    this.seal = { ...(EQUIPMENT[S.equipment.seal] || {}) };
-    if (S.run?.perfectFoco) this.seal.perfectFoco = (this.seal.perfectFoco || 0) + S.run.perfectFoco;
+    this.weaponEq = EQUIPMENT[this.weapon.id] || {};
+    // todo lo equipado (diez ranuras + conjuntos + Leyes de la Espiral) sumado en un solo objeto
+    this.gear = gearStats(S);
+    this.relic = this.gear; this.seal = this.gear;
     this.dmgScale = this.cfg.scale?.dmg || 1;
     S.techProgress = S.techProgress || {};
     S.forged = S.forged || [];
     this.vfx = new VFX(G);
-    this.player = { x: PX, y: GROUND, ox: 0, oy: 0, anim: new Anim('hero.idle'), flash: 0, shield: 0, guard: false, status: {}, alpha: 1, hp: 1, max: 1 };
+    this.player = { x: PX, y: GROUND, ox: 0, oy: 0, anim: new Anim('hero.idle'), flash: 0, shield: this.gear.startShield || 0, guard: false, status: {}, alpha: 1, hp: 1, max: 1 };
     this.enemies = [];
     const n = this.cfg.enemies.length;
     const xs = n === 1 ? [370] : n === 2 ? [340, 430] : [318, 392, 462];
@@ -408,7 +409,7 @@ export class BattleScene {
       if (fin.shock) this.vfx.shockwave(target.x, GROUND, '#f0d898', 160);
       for (const t of targets) {
         this.vfx.slash(t.x, this.head(t), { ...fam.trail, color: '#fff3cf', heavy: true, width: fam.trail.width + 2, arc: fam.trail.arc * 1.3 });
-        this.hitEnemy(t, this.weapon.element || null, { power: fam.heavy * fin.mul, posture: fin.posture || 10, crit: true, label: fin.name });
+        this.hitEnemy(t, this.weapon.element || null, { power: fam.heavy * fin.mul, posture: fin.posture || 10, crit: true, pierceGuard: !!fin.pierce, label: fin.name });
         if (fin.status && t.hp > 0) { addStatus(t, fin.status, 1); this.popup(t.x, this.head(t) - 18, STATUSES[fin.status].name, 'status'); }
       }
       this.gainCompas(1);
@@ -438,9 +439,11 @@ export class BattleScene {
     const qm = q === 'perfect' ? 1.2 : q === 'torpe' ? 0.7 : 1;
     const marked = !heavy && has(t, 'marca');
     if (marked) clearStatus(t, 'marca');
+    const reach = i === 0 && fam.firstBonus ? 1 + fam.firstBonus : 1;
+    const luck = Math.random() < (this.gear.crit || 0);
     return this.hitEnemy(t, this.weapon.element || null, {
-      power: (heavy ? fam.heavy : fam.light) * qm, posture: heavy ? fam.postureH : fam.postureL, heavy: heavy && (fam.heavyShatter || true),
-      crit: q === 'perfect' || marked, stacks: fam.stacksPerHit || 1, label: q === 'torpe' ? 'Torpe' : '',
+      power: (heavy ? fam.heavy : fam.light) * qm * reach, posture: heavy ? fam.postureH : fam.postureL, heavy: heavy && (fam.heavyShatter || true),
+      pierceGuard: heavy && !!fam.guardBreak, crit: q === 'perfect' || marked || luck, stacks: heavy && fam.elementalHeavy ? 2 : (fam.stacksPerHit || 1), label: q === 'torpe' ? 'Torpe' : '',
     });
   }
 
@@ -449,13 +452,13 @@ export class BattleScene {
     const G = this.G, S = G.state, p = S.player;
     if (e.hp <= 0) return { dmg: 0 };
     const el0 = o.flat ? element : (element || 'fisico');
-    let base = (p.atk + (this.weapon.atk || 0)) * (o.power || 1);
+    let base = (p.atk + (this.gear.atk || 0)) * (o.power || 1);
     if (o.code) base *= 1 + (this.oath.codeDmg || 0);
     if (o.crit) base *= 1.3;
     if (o.flat) base = o.flat;
     let mult = 1, tag = o.label || '', cls = '';
     const weak = el0 && e.def.weak.includes(el0), resist = el0 && e.def.resist.includes(el0);
-    if (weak && !o.flat) { mult = 1.5 + (this.weapon.weakBonus || 0); tag = tag || 'Debilidad'; cls = 'weak'; S.bestiary[e.id].weaknessKnown = true; this.log.weak++; }
+    if (weak && !o.flat) { mult = 1.5 + (this.gear.weakBonus || 0); tag = tag || 'Debilidad'; cls = 'weak'; S.bestiary[e.id].weaknessKnown = true; this.log.weak++; }
     if (resist && !o.flat) { mult = 0.5; tag = 'Resiste'; cls = 'resist'; }
     if (has(e, 'quiebre')) { mult *= 1.5; tag = 'Remate'; cls = 'crit'; }
     if (has(e, 'ruptura')) mult *= 1.3;
@@ -479,7 +482,7 @@ export class BattleScene {
     // postura
     if (o.posture && e.hp > 0 && !has(e, 'quiebre')) {
       const pm = (e.guarding ? (e.def.defensive ? 1.5 : 1.2) : 1) * (o.heavy ? 1.2 : 1);
-      e.posture -= o.posture * pm;
+      e.posture -= o.posture * pm * (1 + (this.gear.postureBonus || 0));
       if (e.posture <= 0) this.breakPosture(e);
     }
     // elemento
@@ -521,7 +524,7 @@ export class BattleScene {
         if (f.id === 'ejecucion') { this.vfx.flare(e.x, this.head(e), '#a585d6', 40); }
         if (f.id === 'miasma') { for (const o of this.alive()) if (o !== e) this.vfx.bolt(e.x, this.head(e), o.x, this.head(o), '#c4f06b'); }
         if (f.flat) this.hitEnemy(e, null, { flat: f.flat, silent: true, label: R.name, noElement: true });
-        if (f.dmgMul && e.hp > 0) this.hitEnemy(e, null, { flat: Math.round((this.G.state.player.atk + (this.weapon.atk || 0)) * (f.dmgMul - 1) + 4), silent: true, label: R.name, noElement: true });
+        if (f.dmgMul && e.hp > 0) this.hitEnemy(e, null, { flat: Math.round((this.G.state.player.atk + (this.gear.atk || 0)) * (f.dmgMul - 1) + 4), silent: true, label: R.name, noElement: true });
         if (f.posture && e.hp > 0) { e.posture -= f.posture; if (e.posture <= 0 && !has(e, 'quiebre')) this.breakPosture(e); }
         if (f.chain) for (const o of f.chain) { if (o.hp <= 0) continue; this.vfx.bolt(e.x, this.head(e), o.x, this.head(o), '#f3e66b'); this.hitEnemy(o, null, { flat: f.flat || 6, silent: true, label: 'Descarga', noElement: true }); }
       }
@@ -543,7 +546,7 @@ export class BattleScene {
     for (const f of S.forged || []) out.push({ id: f.id, def: f, inscribed: true, forged: true });
     return out;
   }
-  techCost(def) { return Math.max(1, (def.cost || 0) + (this.weapon.focoCost || 0) + (def.potenciar ? 1 : 0)); }
+  techCost(def) { return Math.max(1, (def.cost || 0) + (this.gear.focoCost || 0) + (def.potenciar ? 1 : 0)); }
   techMenu() {
     return new Promise((resolve) => {
       const S = this.G.state, p = S.player;
@@ -828,7 +831,7 @@ export class BattleScene {
       this.fx('fx.lightning', e.x, e.y + 4);
       this.vfx.shockwave(e.x, GROUND, '#f3d58e', 70);
       G.audio.play('crit', { vol: 0.8 });
-      this.hitEnemy(e, null, { flat: Math.round((S.player.atk + (this.weapon.atk || 0)) * 2.6 + 10), posture: 30, pierceGuard: true, label: 'Sentencia' });
+      this.hitEnemy(e, null, { flat: Math.round((S.player.atk + (this.gear.atk || 0)) * 2.6 + 10), posture: 30, pierceGuard: true, label: 'Sentencia' });
       await sleep(200);
     }
     return {};
@@ -956,6 +959,7 @@ export class BattleScene {
         await counter(0.6, 'Contraataque');
       }
     } else if (outcome === 'parry' || outcome === 'pparry') {
+      if (this.gear.riposte && e.hp > 0) setTimeout(() => { if (e.hp > 0) { this.hitEnemy(e, null, { flat: this.gear.riposte, label: 'Contraataque' }); this.refresh(); } }, 220);
       this.log.parries++;
       const perfect = outcome === 'pparry';
       G.audio.play('crit', { vol: 0.8, rate: perfect ? 1.2 : 1 });
@@ -980,6 +984,8 @@ export class BattleScene {
   }
   takeHit(e, m, dmg, full) {
     const G = this.G, S = G.state, p = S.player;
+    const el = m && (m.el || (m.kind === 'corrupt' ? 'null' : null));
+    if (el && this.gear.resist[el]) dmg = Math.round(dmg * this.gear.resist[el]);
     dmg = Math.max(1, dmg - Math.round((p.def + (this.seal.def || 0) + (this.oath.def || 0)) * 0.5));
     if (this.player.guard) dmg = Math.ceil(dmg / 2);
     if (this.player.shield) {
@@ -1008,7 +1014,7 @@ export class BattleScene {
   cueKeys(map) { const out = {}; for (const [action, v] of Object.entries(map)) for (const c of this.G.input.codes(action)) out[c] = v; return out; }
 
   knownConcepts() { return this.G.state.codex.filter(c => GENERATORS[c]); }
-  timeMult() { return this.d.time * (1 + (this.oath.time || 0) + (this.relic.time || 0) + (this.seal.time || 0) + (this.G.state.run?.time || 0)); }
+  timeMult() { return this.d.time * (1 + (this.oath.time || 0) + (this.gear.time || 0) + (this.G.state.run?.time || 0)); }
 
   async reactionWindow(e, m) {
     const G = this.G, S = G.state;
@@ -1049,6 +1055,8 @@ export class BattleScene {
     this.lastReactionOk = !!res.ok;
     if (this.cfg.spiral && S.run) S.run.stats.code++;
     if (res.ok && this.cfg.onCodeOk) await this.cfg.onCodeOk(this, e);
+    if (res.ok && this.gear.codeHeal) { const h = Math.ceil(S.player.hpMax * this.gear.codeHeal); S.player.hp = Math.min(S.player.hpMax, S.player.hp + h); this.popup(this.player.x, this.player.y - 60, '+' + h, 'heal'); }
+    if (res.ok && this.gear.codeStrike && e && e.hp > 0) this.hitEnemy(e, null, { flat: this.gear.codeStrike, label: 'Código' });
     if (res.ok) {
       this.log.reactionsOk++;
       return res.time < limit * 0.45 && res.runs <= 1 ? 'perfect' : 'dodge';
@@ -1092,7 +1100,8 @@ export class BattleScene {
     for (const e of this.enemies) { ecos += e.def.ecos; xp += e.def.xp; }
     const bonus = 1 + this.log.perfects * 0.05;
     const rm = this.cfg.rewardMul ? this.cfg.rewardMul(this) : { ecos: 1, xp: 1 }, rs = this.cfg.scale?.reward || 1;
-    ecos = Math.round(ecos * bonus * rs * rm.ecos); xp = Math.round(xp * rs * rm.xp);
+    ecos = Math.round(ecos * bonus * rs * rm.ecos * (1 + (this.gear.ecosBonus || 0))); xp = Math.round(xp * rs * rm.xp * (1 + (this.gear.xpBonus || 0)));
+    if (this.gear.winHeal) S.player.hp = Math.min(S.player.hpMax, S.player.hp + Math.ceil(S.player.hpMax * this.gear.winHeal));
     if (S.run) S.run.stats.ecos += ecos;
     G.game.gainEcos(ecos);
     const ups = G.game.gainXp(xp);

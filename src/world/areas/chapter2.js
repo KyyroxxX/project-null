@@ -169,7 +169,7 @@ export const TORRE = {
         scene.G.ui.toast('Sello', 'Contrapeso del Péndulo · equípalo desde el Folio (Tab)', { life: 4.5 });
       } }),
     gate('torre_bronce', 1760, (S) => S.flags.pendulo_down),
-    chest('torre_c1', 1860, { items: { tonico: 2, eter: 1 }, ecos: 120 }),
+    chest('torre_c1', 1860, { items: { tonico: 2, eter: 1 }, ecos: 120, gear: ['espada_vigia', 'yelmo_vigia'] }),
     note('lore_esfera', 1980, 'La esfera por dentro', [
       'Detrás de la esfera del reloj, el código del gran mecanismo está grabado en el bronce:',
       '`$hora = "18:50";`\n`while ($hora == "18:50") {`\n`    vivir();`\n`}`',
@@ -330,6 +330,6 @@ export const BUCLE = {
         }
       },
     },
-    chest('bucle_c1', 1380, { items: { eter: 2 }, ecos: 140 }),
+    chest('bucle_c1', 1380, { items: { eter: 2 }, ecos: 140, gear: ['coraza_vigia', 'lanza_farolero', 'baculo_creciente'] }),
   ],
 };

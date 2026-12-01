@@ -90,7 +90,7 @@ export const CAMINO = {
     }, (S) => S.flags.cam_primero),
 
     lantern('cam_2', 1420),
-    chest('cam_c1', 1520, { items: { tonico: 3, eter: 2 }, ecos: 250 }),
+    chest('cam_c1', 1520, { items: { tonico: 3, eter: 2 }, ecos: 250, gear: ['pica_escarcha', 'grebas_vigia', 'botas_ceniza', 'colgante_llave'] }),
     enemy('sareth', 1720, 'sareth', { range: 30, unique: true, boss: true, music: 'boss',
       battle: {
         concepts: ['tipado', 'comparar_objetos'],

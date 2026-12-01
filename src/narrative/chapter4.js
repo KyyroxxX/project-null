@@ -29,6 +29,7 @@ export async function chapter4End(scene) {
     'Detrás de los hornos, donde antes solo había roca, el calor ha abierto una escalera que sube a la montaña.',
   ]);
   S.flags.ch4_done = true;
+  G.game.addItem('egida_grifo');
   G.game.addItem('tonico', 2); G.game.addItem('eter', 2);
   G.game.autosave();
   const st = document.createElement('style'); st.textContent = END_CSS; G.ui.add(st);

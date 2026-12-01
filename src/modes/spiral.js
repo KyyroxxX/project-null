@@ -11,6 +11,15 @@ import { ENEMIES } from '../combat/enemies.js';
 import { solve } from '../narrative/puzzles.js';
 import { makeChallenge, GENERATORS } from '../learning/challenges.js';
 import { pickConcept } from '../learning/mastery.js';
+import { EQUIPMENT, lootPool, RARITY as GRAR } from '../combat/gear.js';
+
+// Botín de la Espiral: una pieza que aún no tienes, del rango que permite el piso (minRank sube la calidad mínima)
+export function rollGear(S, rng, minRank = 0) {
+  const own = (id) => S.inventory[id] || Object.values(S.equipment).includes(id);
+  let pool = lootPool(S.run.floor).filter(id => !own(id) && (GRAR[EQUIPMENT[id].rarity]?.rank ?? 0) >= minRank);
+  if (!pool.length) pool = lootPool(S.run.floor).filter(id => !own(id));
+  return pool.length ? pool[Math.floor(rng() * pool.length)] : null;
+}
 import { newState } from '../world/state.js';
 import { ROOMS, LAWS, bandOf, lapOf, scaleFor, encounterFor, doorsFor, offerLaws, grantLaw, hasLaw, newRun, advance, recordDeath, shopFor, rngFor, SAFE_GUARDIANS } from './spiralRun.js';
 
@@ -115,6 +124,10 @@ async function onCodeOk(b, e) {
 async function afterFight(scene, type) {
   const G = scene.G, S = G.state;
   if (hasLaw(S, 'vigor')) { S.player.hp = Math.min(S.player.hpMax, S.player.hp + Math.ceil(S.player.hpMax * 0.15)); }
+  if (type === 'guardian' || (type === 'elite' && rngFor(S.run, S.run.floor, 7)() < 0.45)) {
+    const id = rollGear(S, rngFor(S.run, S.run.floor, 8), type === 'guardian' ? 1 : 0);
+    if (id) G.game.addItem(id);
+  }
   if (type === 'elite' || type === 'guardian') await chooseLaw(scene, type === 'guardian' ? 'El guardián deja caer tres Leyes. Solo puedes llevarte una.' : 'Del enemigo quedan tres Leyes escritas en el aire. Elige una.');
   if (type === 'guardian') { S.player.hp = S.player.hpMax; S.player.foco = S.player.focoMax; G.ui.toast('Tramo superado', 'Vida y foco restaurados'); }
   scene.refreshHud();
@@ -144,6 +157,7 @@ function treasure(f) {
       const ecos = 40 + f * 12;
       G.game.gainEcos(ecos); S.run.stats.ecos += ecos; G.ui.toast('Ecos', '+' + ecos);
       G.game.addItem(rng() < 0.5 ? 'tonico' : 'eter', 1);
+      if (rng() < 0.6) { const id = rollGear(S, rng); if (id) G.game.addItem(id); }
       if (rng() < 0.25) await chooseLaw(scene, 'En el fondo del cofre hay tres Leyes enrolladas.');
       scene.refreshHud();
     },
@@ -213,7 +227,8 @@ function merchant(f) {
       const G = scene.G, S = G.state;
       await scene.say(['Mercader: Ecos por cosas. Las cosas no suben contigo si caes. Los ecos tampoco. Así que gástalos.']);
       for (;;) {
-        const shop = shopFor(f).filter(o => !(o.id === 'ley' && S.run.taken.ley));
+        const piece = S.run.taken.pieza ? null : (S.run.offer = S.run.offer || rollGear(S, rngFor(S.run, f, 9), 1));
+        const shop = [...shopFor(f).filter(o => !(o.id === 'ley' && S.run.taken.ley)), ...(piece && EQUIPMENT[piece] ? [{ id: 'pieza', label: EQUIPMENT[piece].name, price: 90 + f * 8 + (GRAR[EQUIPMENT[piece].rarity].rank) * 70 }] : [])];
         const [v] = await scene.say([{ who: null, text: `Tienes ${S.player.ecos} ecos.`, choices: [...shop.map(o => ({ label: `${o.label} · ${o.price}`, value: o.id, note: S.player.ecos < o.price ? 'No te llega' : '' })), { label: 'Nada más', value: 'no' }] }]);
         const o = shop.find(x => x.id === v);
         if (!o) break;
@@ -221,6 +236,7 @@ function merchant(f) {
         S.player.ecos -= o.price; G.audio.play('coins', { vol: 0.6 });
         if (o.id === 'tonico' || o.id === 'eter') G.game.addItem(o.id, 1);
         else if (o.id === 'cura') { S.player.hp = Math.min(S.player.hpMax, S.player.hp + Math.ceil(S.player.hpMax * 0.4)); G.ui.toast('Remiendo', 'Vida restaurada'); }
+        else if (o.id === 'pieza') { S.run.taken.pieza = true; G.game.addItem(S.run.offer); }
         else if (o.id === 'ley') { S.run.taken.ley = true; const ids = offerLaws(S, rngFor(S.run, f, 6), 1); if (ids[0]) { grantLaw(S, ids[0]); G.ui.toast('Ley de la Espiral', LAWS[ids[0]].name, { cyan: true, life: 4 }); } }
         scene.refreshHud();
       }

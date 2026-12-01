@@ -29,6 +29,7 @@ export async function chapter3End(scene) {
     'Detrás del altar, donde antes había sal compacta, se ha abierto una grieta. Al otro lado se ven luces de ciudad.',
   ]);
   S.flags.ch3_done = true;
+  G.game.addItem('baculo_archivo'); G.game.addItem('anillo_calavera');
   G.game.addItem('tonico', 2); G.game.addItem('eter', 1);
   G.game.autosave();
   const st = document.createElement('style'); st.textContent = END_CSS; G.ui.add(st);

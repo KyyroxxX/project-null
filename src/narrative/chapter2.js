@@ -32,6 +32,7 @@ export async function chapter2End(scene) {
     'Ordo: Odio cuando habla como un ingeniero.',
   ]);
   S.flags.ch2_done = true;
+  G.game.addItem('vara_lunar');
   S.inventory.llave_relojero = 1;
   G.game.addItem('tonico', 2);
   G.game.autosave();

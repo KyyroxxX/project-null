@@ -37,6 +37,7 @@ export async function chapter5End(scene) {
     '`$nombre = "Vey"; // declarado`',
   ]);
   S.flags.ch5_done = true; S.flags.libro1_done = true;
+  G.game.addItem('espada_declarada'); G.game.addItem('corona_compilador');
   G.game.autosave();
   const st = document.createElement('style'); st.textContent = END_CSS + CSS; G.ui.add(st);
   const m = Object.values(S.mastery || {});

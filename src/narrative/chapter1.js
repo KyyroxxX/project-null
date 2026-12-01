@@ -39,6 +39,7 @@ export async function chapterEnd(scene) {
     'Ordo: Bueno. Eso ha sido inquietante. Vamos a fingir que no ha pasado y a buscar a alguien que nos explique qué demonios eres.',
   ]);
   S.flags.ch1_done = true;
+  G.game.addItem('hoja_umbral');
   G.game.autosave();
   // lámina final
   const st = document.createElement('style'); st.textContent = END_CSS; G.ui.add(st);

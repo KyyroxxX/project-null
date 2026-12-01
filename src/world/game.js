@@ -2,7 +2,7 @@
 import { newState, XP_CURVE } from './state.js';
 import { saveGame } from '../engine/save.js';
 import { OBJECTIVES } from '../narrative/objectives.js';
-import { ITEMS } from '../combat/items.js';
+import { ITEMS, EQUIPMENT } from '../combat/items.js';
 import { setHero } from '../engine/assets.js';
 
 export async function startNewGame(G, look = 'espadachin') {
@@ -78,7 +78,11 @@ export class Game {
     }
     return ups;
   }
-  addItem(id, n = 1) { this.S.inventory[id] = (this.S.inventory[id] || 0) + n; this.G.ui.toast('Obtenido', `${ITEMS[id]?.name || id}${n > 1 ? ' ×' + n : ''}`); this.G.audio.play('gem', { vol: 0.6 }); }
+  addItem(id, n = 1) {
+    const E = EQUIPMENT[id];
+    if (E) { if (this.S.inventory[id] || Object.values(this.S.equipment).includes(id)) return; this.S.inventory[id] = 1; this.G.ui.toast(E.rarity === 'legendario' ? 'Legendario' : 'Equipo', E.name, { icon: 'it_' + id, life: 4, cyan: E.rarity === 'legendario' }); this.G.audio.play('gem', { vol: 0.7 }); return; }
+    this.S.inventory[id] = (this.S.inventory[id] || 0) + n; this.G.ui.toast('Obtenido', `${ITEMS[id]?.name || id}${n > 1 ? ' ×' + n : ''}`); this.G.audio.play('gem', { vol: 0.6 });
+  }
   learn(tech, name) {
     if (this.S.techniques.includes(tech)) return;
     this.S.techniques.push(tech);

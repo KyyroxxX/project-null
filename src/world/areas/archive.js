@@ -239,7 +239,7 @@ export const ARCHIVE = {
       await scene.say([lines[k], 'Ordo: Pulsa Tab cuando quieras revisar tu Juramento, tus técnicas y todo lo que has aprendido. Lo apunto todo. Es lo único que sé hacer.']);
       G.game.autosave();
     } }),
-    chest('archive_c1', 1170, { items: { tonico: 2, eter: 1 } }),
+    chest('archive_c1', 1170, { items: { tonico: 2, eter: 1 }, gear: ['escudo_redondo', 'jubon_cuero'] }, { say: ['Ordo: Un escudo de tablas y un jubón. Póntelos en el Folio (I): todo lo que llevas encima cuenta en combate.'] }),
 
     // ── La Balanza del Umbral: aritmética ──
     {

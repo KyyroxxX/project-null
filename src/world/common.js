@@ -2,6 +2,7 @@
 import { glow } from '../engine/renderer.js';
 import { drawFrame } from '../engine/assets.js';
 import { blit, CUT } from './paint.js';
+import { EQUIPMENT } from '../combat/items.js';
 
 export function lantern(id, x, opts = {}) {
   return {
@@ -46,6 +47,7 @@ export function chest(id, x, contents, opts = {}) {
       for (const [item, n] of Object.entries(contents.items || {})) G.game.addItem(item, n);
       if (contents.ecos) { G.game.gainEcos(contents.ecos); G.ui.toast('Ecos', `+${contents.ecos}`); }
       if (contents.equip) { S.inventory[contents.equip] = 1; G.ui.toast('Equipo', contents.equipName, { life: 4 }); }
+      for (const id of contents.gear || []) { if (!S.inventory[id] && !Object.values(S.equipment).includes(id)) { S.inventory[id] = 1; G.ui.toast('Equipo', EQUIPMENT[id].name, { life: 4, icon: 'it_' + id }); G.audio.play('gem', { vol: 0.5 }); } }
       if (opts.say) await scene.say(opts.say);
       scene.refreshHud();
     },

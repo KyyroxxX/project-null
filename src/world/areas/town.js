@@ -227,7 +227,7 @@ export const TOWN = {
       await scene.say(['Tobin: La primera página. En blanco. Siempre me pregunté quién debía estar ahí. Ahora te miro y creo que ya lo sé.']);
     }),
 
-    chest('town_c1', 1460, { ecos: 60, items: { eter: 1 } }),
+    chest('town_c1', 1460, { ecos: 60, items: { eter: 1 }, gear: ['hacha_vigilia', 'guantes_copista'] }),
 
     // ── El camino del norte, hacia las Salinas (Capítulo III) ──
     {

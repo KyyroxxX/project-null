@@ -107,7 +107,7 @@ export function newRun(seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>>
     stats: { wins: 0, code: 0, codeOk: 0, ecos: 0 }, started: Date.now() };
 }
 export function advance(run, type) {
-  run.floor++; run.room = type; run.cleared = !ROOMS[type].fight; run.taken = {};
+  run.floor++; run.room = type; run.cleared = !ROOMS[type].fight; run.taken = {}; run.offer = null;
 }
 
 // Récord: lo único que sobrevive a la muerte

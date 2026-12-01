@@ -17,7 +17,7 @@ export function newState(difficulty) {
     flags: {},
     quests: {},                            // id → { stage, done }
     inventory: { tonico: 2 },              // id → cantidad
-    equipment: { weapon: 'hoja_ceniza', relic: null, seal: null },
+    equipment: { weapon: 'hoja_ceniza', shield: null, head: null, chest: null, hands: null, feet: null, ring: null, amulet: null, relic: null, seal: null },
     techniques: ['tajo'],                  // técnicas conocidas
     inscribed: [],                         // técnicas dominadas (lanzamiento instantáneo)
     codex: [],                             // entradas de conocimiento desbloqueadas

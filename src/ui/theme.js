@@ -94,7 +94,7 @@ const CSS = (v) => `
   --ivory: #e9dfc6; --ivory-2: #cfc2a0; --ink: #2a1d12; --ink-2: #5a4128; --rubric: #8e2c1f;
   --gold: #c9a45c; --gold-hi: #f0d898; --gold-dim: #7a6236; --bronze: #8a6a3a; --silver: #a9a9b3;
   --blood: #a3332b; --blood-hi: #e0675a; --cyan: #7fd6e8; --amber: #e8b04a; --sage: #8fb38a; --null: #8f6bb8;
-  --r-common: #8d8a82; --r-rare: #5e8fc4; --r-relic: #c9a45c; --r-key: #9a7cc4;
+  --r-common: #8d8a82; --r-rare: #5e8fc4; --r-relic: #a585d6; --r-legend: #e0a83a; --r-key: #6fb8a6;
   --grain: ${v.grain}; --grain-hi: ${v.grainHi}; --parch: ${v.parch};
   --frame-gold: ${v.frameGold}; --frame-iron: ${v.frameIron}; --frame-ink: ${v.frameInk}; --thin-gold: ${v.thinGold}; --thin-ink: ${v.thinInk};
   --divider: ${v.divider}; --divider-ink: ${v.dividerInk};

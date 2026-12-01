@@ -54,7 +54,7 @@ export const KEEP = {
       } }),
     barrier('copista_gate', 1380, (S) => S.flags.copista_down),
 
-    chest('keep_c1', 1460, { items: { tonico: 2, eter: 2 } }),
+    chest('keep_c1', 1460, { items: { tonico: 2, eter: 2 }, gear: ['capucha_verdugo', 'anillo_hierro', 'botas_camino', 'reliquia_ojo'] }),
     lantern('keep_3', 1600, { after: async (scene) => {
       const S = scene.G.state;
       if (S.flags.boss_warned) return;

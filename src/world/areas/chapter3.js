@@ -135,7 +135,7 @@ export const SALINAS = {
         scene.G.ui.toast('Reliquia', 'Pizarra de Sal · las ventanas de código duran más', { life: 4.5 });
       } }),
     gate('sal_paso', 2020, (S) => S.flags.loba_down),
-    chest('sal_c1', 2120, { items: { tonico: 2 }, ecos: 150 }),
+    chest('sal_c1', 2120, { items: { tonico: 2 }, ecos: 150, gear: ['sable_salino', 'cota_sal', 'anillo_escarcha'] }),
     note('lore_capilla', 2220, 'Camino de la Capilla', [
       'Un poste con una flecha de madera. Alguien ha tachado el nombre y escrito encima, en sal: _«Capilla del Silencio. Se ruega no hablar.»_',
       'Ordo: Se ruega. Qué educada es la tiranía cuando quiere.',

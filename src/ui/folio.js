@@ -8,6 +8,10 @@ import { CONCEPTS, CONCEPT_ORDER } from '../learning/concepts.js';
 import { level } from '../learning/mastery.js';
 import { TECHNIQUES, INSCRIBE_AT } from '../combat/techniques.js';
 import { ITEMS, EQUIPMENT } from '../combat/items.js';
+import { SLOTS, SLOT_NAME, SLOT_GROUP, RARITY as GR, SETS, STAT_ROWS, gearStats, equip, unequip, setCount, resistText, rarityOf as gearRarity } from '../combat/gear.js';
+import { FAMILIES } from '../combat/weapons.js';
+import { ELEMENTS } from '../combat/elements.js';
+import { ICONS } from './icons.js';
 import { ENEMIES } from '../combat/enemies.js';
 import { OATHS } from '../combat/oaths.js';
 import { XP_CURVE } from '../world/state.js';
@@ -86,7 +90,23 @@ const CSS = `
 .cell .eq { position:absolute; left: calc(var(--u)*1.6); top: calc(var(--u)*1.2); width: calc(var(--u)*2.6); height: calc(var(--u)*2.6); transform: rotate(45deg); background: var(--gold-hi); box-shadow: 0 0 calc(var(--u)*2) var(--gold); }
 .cell.sel { transform: scale(1.08); box-shadow: inset 0 0 0 1px var(--gold-hi), 0 0 calc(var(--u)*6) rgba(201,164,92,.35); z-index:1; }
 .cell.empty { cursor: default; opacity:.45; }
-.cell.r-common { --rc: var(--r-common); } .cell.r-rare { --rc: var(--r-rare); } .cell.r-relic { --rc: var(--r-relic); } .cell.r-key { --rc: var(--r-key); }
+.cell.r-comun { --rc: var(--r-common); } .cell.r-forjado { --rc: var(--r-rare); } .cell.r-reliquia { --rc: var(--r-relic); } .cell.r-legendario { --rc: var(--r-legend); } .cell.r-clave { --rc: var(--r-key); }
+.cell.r-legendario::after { content:''; position:absolute; inset:0; pointer-events:none; box-shadow: inset 0 0 calc(var(--u)*5) rgba(224,168,58,.35); animation: breathe 2.6s infinite; }
+.inv .tools { display:flex; justify-content:space-between; align-items:center; margin-bottom: calc(var(--u)*4); gap: calc(var(--u)*4); }
+.inv .tools .flt { margin:0; flex-wrap:wrap; }
+.inv .sort { font-family: var(--sc); letter-spacing:.12em; font-size: calc(var(--u)*4); color: #8b826f; cursor: var(--cursor-active); white-space:nowrap; }
+.inv .sort b { color: var(--gold-hi); font-weight:400; }
+.det .fam { text-align:center; font-size: calc(var(--u)*4.6); color: #a39a85; font-style: italic; }
+.det .fx { font-size: calc(var(--u)*5.2); color: var(--ivory); line-height:1.4; }
+.det .lore { font-size: calc(var(--u)*4.8); color: #9b927e; border-left: 2px solid rgba(201,164,92,.3); padding-left: calc(var(--u)*3); }
+.det .setb { font-size: calc(var(--u)*4.6); color: #8b826f; } .det .setb .on { color: var(--sage); } .det .setb b { color: var(--gold-hi); font-weight:400; font-family: var(--sc); letter-spacing:.1em; }
+.det .vs { font-family: var(--sc); letter-spacing:.14em; font-size: calc(var(--u)*3.8); color: #8b826f; }
+.det .st .neg { color: var(--blood-hi); }
+.eqrow.ten { grid-template-columns: repeat(5, 1fr); gap: calc(var(--u)*2); }
+.eqrow.ten .eqs { padding: calc(var(--u)*2) calc(var(--u)*2.4); gap: calc(var(--u)*2); cursor: var(--cursor-active); }
+.eqrow.ten .eqs:hover { box-shadow: inset 0 0 0 1px var(--gold); }
+.eqrow.ten .gem { width: calc(var(--u)*13); height: calc(var(--u)*13); } .eqrow.ten .gem .ico { font-size: calc(var(--u)*7); }
+.eqrow.ten .v { font-size: calc(var(--u)*3.9); line-height:1.15; } .eqrow.ten .k { font-size: calc(var(--u)*3.3); }
 .cell.r-rare .ico { color: #b9cfe8; } .cell.r-relic .ico { color: var(--gold-hi); } .cell.r-key .ico { color: #cdb9ea; }
 .det { padding: calc(var(--u)*7) calc(var(--u)*8); display:flex; flex-direction:column; gap: calc(var(--u)*2); min-height:0; overflow:auto; }
 .det .big { align-self:center; width: calc(var(--u)*40); height: calc(var(--u)*40); flex:none; display:grid; place-items:center; border-radius:50%; background: radial-gradient(circle, rgba(201,164,92,.2), transparent 65%); box-shadow: inset 0 0 0 1px rgba(201,164,92,.35); }
@@ -175,12 +195,11 @@ const SECTIONS = [
 
 export const ITEM_ICON = { tonico: 'potion', eter: 'vial', pluma_rota: 'quill', llave_nave: 'key', campanilla: 'bell', hoja_ceniza: 'sword', hoja_copista: 'quill', hoja_umbral: 'sword', reliquia_reloj: 'hourglass', reliquia_ojo: 'eye', sello_hierro: 'wax', sello_eco: 'runestone', daga_raiz: 'feather', espadon_campana: 'gauntlet', sello_examinador: 'crown', reliquia_apuntes: 'scroll', contrapeso: 'hourglass', llave_relojero: 'key', pizarra_sal: 'scroll', sello_moldeador: 'wax', memoria_sareth: 'scroll' };
 const OATH_ICON = { compilador: 'flame', centinela: 'shield', oraculo: 'eye' };
-const SLOT_NAME = { weapon: 'Arma', relic: 'Reliquia', seal: 'Sello' };
-function rarityOf(id) {
-  if (EQUIPMENT[id]) return EQUIPMENT[id].slot === 'relic' ? 'relic' : 'rare';
-  return ITEMS[id]?.kind === 'key' ? 'key' : 'common';
-}
-const RARITY = { common: ['Común', 'var(--r-common)'], rare: ['Forjado', 'var(--r-rare)'], relic: ['Reliquia', 'var(--r-relic)'], key: ['Objeto clave', 'var(--r-key)'] };
+// rareza unificada (equipo, consumibles y objetos clave)
+const RAR = { ...GR, clave: { name: 'Objeto clave', color: 'var(--r-key)', rank: -1 } };
+export const iconOf = (id) => ICONS['it_' + id] ? 'it_' + id : (ITEM_ICON[id] || 'gem');
+function rarityOf(id) { return gearRarity(id, ITEMS); }
+const RARITY = Object.fromEntries(Object.entries(RAR).map(([k, r]) => [k, [r.name, r.color]]));
 
 export function openFolio(G, onClose, startAt = 0) {
   css();
@@ -192,6 +211,7 @@ export function openFolio(G, onClose, startAt = 0) {
     <div class="ft"><div class="np-hints"></div><div class="acts"><button class="np-btn save">${icon('lantern')}Guardar</button><button class="np-btn ghost quit">${icon('returnarrow')}Título</button></div></div></div>`;
   G.ui.add(ov);
   const body = ov.querySelector('.body'), hints = ov.querySelector('.np-hints');
+  let invFilter = null;
   let sec = typeof startAt === 'string' ? Math.max(0, SECTIONS.findIndex(s => s.id === startAt)) : startAt, ctl = null, closed = false;
   const SHORT = { inventory: 'inv', character: 'char', skills: 'cons', map: 'map', journal: 'journal' };
   ov.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => go(+t.dataset.i)));
@@ -206,7 +226,8 @@ export function openFolio(G, onClose, startAt = 0) {
     ov.querySelector('.hd .np-h1').textContent = s.name;
     ov.querySelector('.hd .np-kick').textContent = s.kick;
     body.innerHTML = ''; body.style.height = ''; body.style.animation = 'none'; void body.offsetWidth; body.style.animation = '';
-    ctl = BUILDERS[s.id](G, body, { setHints, rerender: render, sandbox });
+    ctl = BUILDERS[s.id](G, body, { setHints, rerender: render, sandbox, invFilter, goInv: (f) => { invFilter = f; go(SECTIONS.findIndex(x => x.id === 'inv')); } });
+    invFilter = null;
   }
   async function sandbox(C) {
     ctl = { busy: true };
@@ -253,7 +274,7 @@ function loopCanvas(cv, fn) { const t0 = performance.now(); const loop = () => {
 const BUILDERS = {
   char(G, host, h) {
     const S = G.state, p = S.player, o = OATHS[p.oath];
-    const Wp = EQUIPMENT[S.equipment.weapon], Sl = EQUIPMENT[S.equipment.seal];
+    const g = gearStats(S);
     const k = Math.min(1, p.xp / XP_CURVE(p.level));
     const mk = Object.values(S.mastery);
     const avg = mk.length ? Math.round(mk.reduce((a, m) => a + m.score, 0) / mk.length) : 0;
@@ -262,62 +283,98 @@ const BUILDERS = {
         <div class="pc"></div><div class="ped"></div><div class="nm">${esc(p.name)}</div><div class="ti">el Indocumentado</div>
         <div class="oath np-thin">${icon(OATH_ICON[p.oath] || 'runestone')}<div><b>${o ? esc(o.name) : 'Sin juramento'}</b><small>${o ? esc(o.motto) : 'Aún no has prestado juramento'}</small></div></div></div>
       <div class="right">
-        <div class="attrs">${attr('hp', 'heart', 'Vida', p.hpMax)}${attr('fo', 'foco', 'Foco', p.focoMax)}${attr('', 'sword', 'Ataque', p.atk + (Wp?.atk || 0), Wp?.atk ? `+${Wp.atk}` : '')}${attr('', 'shield', 'Defensa', p.def + (Sl?.def || 0), Sl?.def ? `+${Sl.def}` : '')}${attr('ec', 'ecos', 'Ecos', p.ecos)}${attr('', 'skull', 'Caídas', S.stats.deaths)}</div>
-        <div class="eqrow">${['weapon', 'relic', 'seal'].map(sl => { const id = S.equipment[sl]; const E = EQUIPMENT[id]; return `<div class="eqs np-iron"><div class="gem" style="--rc:${E ? RARITY[rarityOf(id)][1] : 'var(--gold-dim)'}">${icon(E ? ITEM_ICON[id] : 'crossmark')}</div><div><div class="k">${SLOT_NAME[sl]}</div><div class="v">${E ? esc(E.name) : '—'}</div></div></div>`; }).join('')}</div>
+        <div class="attrs">${attr('hp', 'heart', 'Vida', p.hpMax)}${attr('fo', 'foco', 'Foco', p.focoMax)}${attr('', 'sword', 'Ataque', p.atk + g.atk, g.atk ? `${g.atk > 0 ? '+' : ''}${g.atk}` : '')}${attr('', 'shield', 'Defensa', p.def + g.def, g.def ? `${g.def > 0 ? '+' : ''}${g.def}` : '')}${attr('ec', 'ecos', 'Ecos', p.ecos)}${attr('', 'skull', 'Caídas', S.stats.deaths)}</div>
+        <div class="eqrow ten">${SLOTS.map(sl => { const id = S.equipment[sl]; const E = EQUIPMENT[id]; return `<div class="eqs np-iron" data-slot="${sl}" title="${E ? esc(E.name) : 'Vacío'}"><div class="gem" style="--rc:${E ? RARITY[rarityOf(id)][1] : 'var(--gold-dim)'}">${icon(E ? iconOf(id) : 'crossmark')}</div><div><div class="k">${SLOT_NAME[sl]}</div><div class="v">${E ? esc(E.name) : '—'}</div></div></div>`; }).join('')}</div>
         <div class="mbars np-iron"><div class="np-kick" style="margin-bottom:calc(var(--u)*2)">la Lengua de los Fundadores · maestría media ${avg}</div>
           ${CONCEPT_ORDER.filter(c => S.mastery[c]).slice(0, 6).map(c => { const m = S.mastery[c]; return `<div class="mbar2"><span>${esc(CONCEPTS[c].name)}</span><div class="np-bar"><div class="fill" style="transform:scaleX(${m.score / 100})"></div></div><span class="lv">${level(m.score)}</span></div>`; }).join('') || '<p style="color:#8b826f;font-style:italic">Todavía no has tocado la Lengua.</p>'}</div>
         <div class="np-hints" style="color:#8b826f;flex-wrap:wrap">${icon('hourglass')} ${Math.floor(S.playtime / 3600)} h ${Math.floor(S.playtime / 60) % 60} min · ${S.stats.wins} combates ganados · ${S.stats.challenges} retos resueltos · ${S.stats.perfects} ejecuciones perfectas</div>
       </div></div>`;
     host.querySelector('.pc').appendChild(livePortrait('hero.idle', 110, { mode: 'full' }));
+    // clic en una ranura: abre el inventario en su categoría
+    host.querySelectorAll('.eqs[data-slot]').forEach(x => x.addEventListener('click', () => h.goInv && h.goInv(SLOT_GROUP[x.dataset.slot])));
     h.setHints([['Q E', 'Sección'], ['Esc', 'Cerrar']]);
     return {};
   },
 
   inv(G, host, h) {
     const S = G.state;
-    const FILTERS = [['all', 'Todo'], ['eq', 'Equipo'], ['use', 'Consumibles'], ['key', 'Clave']];
-    let flt = 0, navc;
+    const FILTERS = [['all', 'Todo'], ['armas', 'Armas'], ['armadura', 'Armadura'], ['accesorios', 'Accesorios'], ['use', 'Consumibles'], ['key', 'Clave']];
+    const SORTS = [['rar', 'rareza'], ['slot', 'tipo'], ['name', 'nombre']];
+    let flt = Math.max(0, FILTERS.findIndex(f => f[0] === h.invFilter)), sort = 0, navc;
+    const nameOf = (id) => (EQUIPMENT[id] || ITEMS[id])?.name || id;
     const all = () => {
       const ids = [...new Set([...Object.keys(S.inventory).filter(k => S.inventory[k] > 0), ...Object.values(S.equipment).filter(Boolean)])].filter(id => ITEMS[id] || EQUIPMENT[id]);
       const f = FILTERS[flt][0];
-      return ids.filter(id => f === 'all' || (f === 'eq' && EQUIPMENT[id]) || (f === 'use' && ITEMS[id]?.kind === 'use') || (f === 'key' && ITEMS[id]?.kind === 'key'));
+      const list = ids.filter(id => f === 'all' || (EQUIPMENT[id] && SLOT_GROUP[EQUIPMENT[id].slot] === f) || (f === 'use' && ITEMS[id]?.kind === 'use') || (f === 'key' && ITEMS[id]?.kind === 'key'));
+      const slotIdx = (id) => EQUIPMENT[id] ? SLOTS.indexOf(EQUIPMENT[id].slot) : ITEMS[id]?.kind === 'use' ? 20 : 30;
+      const by = SORTS[sort][0];
+      return list.sort((a, b) => by === 'name' ? nameOf(a).localeCompare(nameOf(b), 'es')
+        : by === 'slot' ? (slotIdx(a) - slotIdx(b)) || nameOf(a).localeCompare(nameOf(b), 'es')
+        : (RAR[rarityOf(b)].rank - RAR[rarityOf(a)].rank) || (slotIdx(a) - slotIdx(b)));
     };
     function render(keep = 0) {
       const list = all();
       const cells = Math.max(28, Math.ceil(list.length / 7) * 7);
-      host.innerHTML = `<div class="inv"><div><div class="flt">${FILTERS.map((f, i) => `<span class="${i === flt ? 'on' : ''}" data-i="${i}">${f[1]}</span>`).join('')}</div>
-        <div class="grid">${Array.from({ length: cells }, (_, i) => { const id = list[i]; if (!id) return `<div class="cell empty"></div>`; const eq = Object.values(S.equipment).includes(id); const n = ITEMS[id] ? S.inventory[id] : 0; return `<div class="cell r-${rarityOf(id)}" data-id="${id}">${icon(ITEM_ICON[id] || 'gem')}${n > 1 ? `<span class="n">${n}</span>` : ''}${eq ? '<span class="eq"></span>' : ''}</div>`; }).join('')}</div></div>
+      host.innerHTML = `<div class="inv"><div><div class="tools"><div class="flt">${FILTERS.map((f, i) => `<span class="${i === flt ? 'on' : ''}" data-i="${i}">${f[1]}</span>`).join('')}</div><div class="sort">Orden: <b>${SORTS[sort][1]}</b></div></div>
+        <div class="grid">${Array.from({ length: cells }, (_, i) => { const id = list[i]; if (!id) return `<div class="cell empty"></div>`; const eq = Object.values(S.equipment).includes(id); const n = ITEMS[id] ? S.inventory[id] : 0; return `<div class="cell r-${rarityOf(id)}" data-id="${id}" title="${esc(nameOf(id))}">${icon(iconOf(id))}${n > 1 ? `<span class="n">${n}</span>` : ''}${eq ? '<span class="eq"></span>' : ''}</div>`; }).join('')}</div></div>
         <div class="det np-stone"></div></div>`;
       host.querySelectorAll('.flt span').forEach(sp => sp.addEventListener('click', () => { flt = +sp.dataset.i; G.audio.play('ui_page', { vol: 0.3 }); render(); }));
+      host.querySelector('.sort').addEventListener('click', () => { sort = (sort + 1) % SORTS.length; G.audio.play('ui_page', { vol: 0.3 }); render(); });
       const det = host.querySelector('.det');
       const filled = [...host.querySelectorAll('.cell:not(.empty)')];
       if (!filled.length) { det.innerHTML = '<p style="text-align:center;margin:auto">Nada en esta sección.</p>'; navc = null; return; }
       navc = nav(G, filled, (i) => detail(det, filled[i].dataset.id), { cols: 7, start: Math.min(keep, filled.length - 1) });
       filled.forEach(c => c.addEventListener('dblclick', () => act(c.dataset.id)));
     }
+    // comparación: valor de la pieza frente a lo que ya llevas en esa ranura
+    function statsHtml(E, cur) {
+      let rows = '';
+      for (const [k, lbl, fmt, suf = '', lowerBetter] of STAT_ROWS) {
+        const a = E[k] || 0, b = cur ? (cur[k] || 0) : 0;
+        if (!a && !b) continue;
+        const d = a - b, good = lowerBetter ? d < 0 : d > 0;
+        const val = a ? `${a > 0 && !lowerBetter ? '+' : ''}${fmt(a)}${suf}` : '—';
+        rows += `<span>${lbl}</span><b class="${a < 0 && !lowerBetter ? 'neg' : ''}">${val}${cur && d ? ` <small class="${good ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'}${Math.abs(fmt(d))}${suf}</small>` : ''}</b>`;
+      }
+      const ra = resistText(E.resist), rb = cur ? resistText(cur.resist) : '';
+      if (ra || rb) rows += `<span>Resistencia</span><b>${ra || '—'}</b>`;
+      return rows ? `<div class="st">${rows}</div>` : '';
+    }
     function detail(det, id) {
       const E = EQUIPMENT[id], I = ITEMS[id];
-      const r = RARITY[rarityOf(id)];
-      let stats = '', acts = '';
+      const r = RAR[rarityOf(id)];
+      let body = '', acts = '';
       if (E) {
-        const cur = EQUIPMENT[S.equipment[E.slot]] || {};
-        const row = (lbl, a, b, suf = '') => { if (!a && !b) return ''; const d = (a || 0) - (b || 0); return `<span>${lbl}</span><b class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${a ? (a > 0 ? '+' : '') + a + suf : '—'}${d ? ` (${d > 0 ? '▲' : '▼'}${Math.abs(d)}${suf})` : ''}</b>`; };
-        stats = `<div class="st">${row('Ataque', E.atk, cur.atk)}${row('Defensa', E.def, cur.def)}${row('Tiempo de reacción', E.time ? Math.round(E.time * 100) : 0, cur.time ? Math.round(cur.time * 100) : 0, '%')}${row('Coste de técnicas', E.focoCost, cur.focoCost)}${row('Daño a debilidades', E.weakBonus ? Math.round(E.weakBonus * 100) : 0, cur.weakBonus ? Math.round(cur.weakBonus * 100) : 0, '%')}</div>`;
-        const on = S.equipment[E.slot] === id;
-        acts = `<button class="np-btn ${on ? 'off' : ''} act">${icon(on ? 'wax' : 'gauntlet')}${on ? 'Equipado' : 'Equipar'}</button>`;
+        const curId = S.equipment[E.slot], on = curId === id;
+        const cur = !on && curId ? EQUIPMENT[curId] : null;
+        const fam = E.slot === 'weapon' ? FAMILIES[E.family] : null;
+        const el = E.element ? ELEMENTS[E.element] : null;
+        body += fam ? `<div class="fam">${esc(fam.name)}${el ? ` · <span style="color:${el.color}">${esc(el.name)}</span>` : ''} · ${esc(fam.desc)}</div>` : '';
+        body += `<div class="fx">${esc(E.desc)}</div>`;
+        body += cur ? `<div class="vs">comparado con ${esc(cur.name)}</div>` : (!on && !curId ? `<div class="vs">ranura vacía</div>` : '');
+        body += statsHtml(E, cur);
+        if (E.set) {
+          const SE = SETS[E.set], n = setCount(S, E.set);
+          body += `<div class="setb"><b>Conjunto · ${esc(SE.name)} (${n}/${SE.pieces.length})</b><br>${SE.bonus.map(b => `<span class="${n >= b.n ? 'on' : ''}">${b.n} piezas: ${esc(b.text)}</span>`).join('<br>')}</div>`;
+        }
+        if (E.lore) body += `<p class="lore">${esc(E.lore)}</p>`;
+        acts = on ? (E.slot === 'weapon' ? `<button class="np-btn off act">${icon('wax')}Equipado</button>` : `<button class="np-btn ghost act">${icon('returnarrow')}Quitar</button>`)
+          : `<button class="np-btn act">${icon('gauntlet')}Equipar</button>`;
       } else if (I?.kind === 'use') {
-        stats = `<div class="st">${I.heal ? `<span>Restaura vida</span><b class="up">+${I.heal}</b>` : ''}${I.foco ? `<span>Restaura foco</span><b class="up">+${I.foco}</b>` : ''}<span>En la bolsa</span><b>${S.inventory[id]}</b></div>`;
+        body = `<p>${esc(I.desc)}</p><div class="st">${I.heal ? `<span>Restaura vida</span><b class="up">+${I.heal}</b>` : ''}${I.foco ? `<span>Restaura foco</span><b class="up">+${I.foco}</b>` : ''}<span>En la bolsa</span><b>${S.inventory[id]}</b></div>`;
         acts = `<button class="np-btn act">${icon('potion')}Usar</button>`;
-      }
-      det.innerHTML = `<div class="big">${icon(ITEM_ICON[id] || 'gem')}</div><div class="nm">${esc((E || I).name)}</div><div class="rar" style="color:${r[1]}">${r[0]}${E ? ' · ' + SLOT_NAME[E.slot] : ''}</div><div class="np-div"></div><p>${esc((E || I).desc)}</p>${stats}<div class="acts">${acts}</div>`;
+      } else body = `<p>${esc(I.desc)}</p>`;
+      det.innerHTML = `<div class="big" style="box-shadow: inset 0 0 0 1px ${r.color}">${icon(iconOf(id))}</div><div class="nm">${esc((E || I).name)}</div><div class="rar" style="color:${r.color}">${r.name}${E ? ' · ' + SLOT_NAME[E.slot] : ''}</div><div class="np-div"></div>${body}<div class="acts">${acts}</div>`;
       const b = det.querySelector('.act');
       if (b) b.addEventListener('click', () => act(id));
     }
     function act(id) {
       const E = EQUIPMENT[id], I = ITEMS[id], p = S.player;
       const keep = navc ? navc.i : 0;
-      if (E) { if (S.equipment[E.slot] === id) return; S.equipment[E.slot] = id; G.audio.play('unsheathe', { vol: 0.6 }); G.ui.toast('Equipado', E.name, { icon: ITEM_ICON[id] }); }
-      else if (I?.kind === 'use') {
+      if (E) {
+        if (S.equipment[E.slot] === id) { if (!unequip(S, E.slot)) { G.audio.play('ui_deny', { vol: 0.4 }); return; } G.audio.play('cloth', { vol: 0.5 }); G.ui.toast('Quitado', E.name, { icon: iconOf(id) }); }
+        else { equip(S, id); G.audio.play('unsheathe', { vol: 0.6 }); G.ui.toast('Equipado', E.name, { icon: iconOf(id) }); }
+      } else if (I?.kind === 'use') {
         const useless = (!I.heal || p.hp >= p.hpMax) && (!I.foco || p.foco >= p.focoMax);
         if (useless) { G.audio.play('ui_deny'); return; }
         if (I.heal) p.hp = Math.min(p.hpMax, p.hp + I.heal); if (I.foco) p.foco = Math.min(p.focoMax, p.foco + I.foco);
@@ -326,9 +383,10 @@ const BUILDERS = {
       render(keep);
     }
     render();
-    h.setHints([['← → ↑ ↓', 'Elegir'], ['Enter', 'Usar · Equipar'], ['F', 'Filtro'], ['Esc', 'Cerrar']]);
+    h.setHints([['← → ↑ ↓', 'Elegir'], ['Enter', 'Usar · Equipar · Quitar'], ['F', 'Categoría'], ['O', 'Orden'], ['Esc', 'Cerrar']]);
     return { key(e) {
       if (e.code === 'KeyF') { flt = (flt + 1) % FILTERS.length; G.audio.play('ui_page', { vol: 0.3 }); render(); return; }
+      if (e.code === 'KeyO') { sort = (sort + 1) % SORTS.length; G.audio.play('ui_page', { vol: 0.3 }); render(); return; }
       if (e.code === 'Enter' && navc) { const c = host.querySelectorAll('.cell:not(.empty)')[navc.i]; if (c) act(c.dataset.id); return; }
       navc && navc.key(e);
     } };

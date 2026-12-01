@@ -129,6 +129,6 @@ $activo   → un booleano: verdadero</pre>Recuerda: los decimales llevan punto y
       },
     },
     enemy('wisps1', 1650, 'espectroMenor', { group: ['espectroMenor', 'espectroMenor'], range: 40 }),
-    chest('forest_c1', 1760, { items: { tonico: 1 }, ecos: 80 }),
+    chest('forest_c1', 1760, { items: { tonico: 1 }, ecos: 80, gear: ['hacha_bruma', 'collar_plumas'] }),
   ],
 };

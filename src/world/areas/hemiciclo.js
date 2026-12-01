@@ -352,7 +352,7 @@ export const HEMI_MATRICES = base({
     }, (S) => S.flags.hp_m_multi),
     trap('m_losas', 460, 600, (S) => S.flags.hp_m_multi, 'Losas del índice', 'Resuelve las jaulas para desactivarlas'),
     enemy('m_grupo', 720, 'indice_roto', { group: ['indice_roto', 'sabueso', 'indice_roto'], range: 50 }),
-    chest('m_c1', 840, { items: { tonico: 2 }, ecos: 90 }),
+    chest('m_c1', 840, { items: { tonico: 2 }, ecos: 90, gear: ['escudo_campana'] }),
     apunte('apunte_2', 920),
     altar('estandarte', 1060, 'El estandarte de las escuadras', async (scene) => {
       await scene.say(['Dos estandartes cuelgan rotos: escuadra, titulares, suplentes, dorsales. Miguel lo llamaba «el ejercicio de los tres corchetes».']);
@@ -446,7 +446,7 @@ export const HEMI_FORJA = base({
       await selloAlert(scene, 'forja');
       await scene.say(['Miguel: Devuelve el objeto. No su nombre. El objeto. Eso que acabas de hacer es la mitad de la Parte II y toda la Parte IV, aunque aún no lo sepas.', 'Miguel: Tu código se queda aquí, en la Forja. El Registro lo continuará.']);
     } }),
-    chest('f_c1', 1260, { items: { tonico: 2, eter: 1 }, ecos: 120 }),
+    chest('f_c1', 1260, { items: { tonico: 2, eter: 1 }, ecos: 120, gear: ['anillo_brasa', 'yelmo_astado'] }),
     note('f_lore', 1350, 'Molde agrietado', ['Un molde de piedra partido en dos. Por dentro, grabado: _class Escriba { public $nombre; }_', 'Ordo: Una clase con una sola propiedad. Los Escribas se definían por su nombre. Por eso NULL empezó por ahí.']),
     atajo('f_atajo', 1650, sealNeeded('forja')),
   ],
@@ -490,7 +490,7 @@ export const HEMI_REGISTRO = base({
       '_«Sareth. Parte I: 3/3. Parte II: 3/3. Parte III: 2/2. Parte IV: 2/2. Nota: 10.»_',
       '_Al margen, otra tinta, mucho después: «No supo explicarme por qué devolvía el objeto. Lo devolvía porque así estaba en mis apuntes.»_',
     ]),
-    chest('r_c1', 960, { items: { tonico: 2 }, ecos: 150 }),
+    chest('r_c1', 960, { items: { tonico: 2 }, ecos: 150, gear: ['mascara_registrador', 'cuchilla_indice'] }),
     // ── Práctica 1 (complementario): la liga, la clasificación y el calendario ──
     altar('r_liga', 1020, 'El tablón de la liga', async (scene) => {
       await scene.say(['Un tablón con resultados de un torneo antiguo. Miguel lo usaba en sus prácticas: «+3 por victoria, +1 por empate. Y luego ordena la tabla.»']);
@@ -563,6 +563,7 @@ async function conclusion(scene) {
     'Miguel: No te acostumbres. La Segunda Prueba duerme todavía; cuando despierte, te buscaré. Hasta entonces, la pizarra sigue aquí. Úsala. Un examen se aprueba la semana anterior, no la mañana del examen.',
   ]);
   S.inventory.sello_examinador = 1;
+  if (!S.inventory.guja_tribunal) { S.inventory.guja_tribunal = 1; G.ui.toast('Legendario', 'Guja del Tribunal', { icon: 'it_guja_tribunal', life: 5, cyan: true }); }
   G.ui.toast('Sello del Examinador', 'Ventanas de código +15% y cada perfecto devuelve foco', { life: 6, icon: 'crown' });
   S.flags.trial1_done = true;
   tr.done = Date.now();
