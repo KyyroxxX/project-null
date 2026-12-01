@@ -25,11 +25,11 @@ const errMsg = (e) => ({ ok: false, msg: e.message + (e.explanation ? ' — ' + 
 
 // ── Temas: misma estructura del examen, distinto disfraz. Entrenan la transferencia, no la memoria. ──
 export const THEMES = {
-  automata: { A: 'Automata', a: 'automata', As: 'autómatas', B: 'Duelo', b: 'duelo', Bs: 'duelos', C: 'Torneo', c: 'torneo', D: 'Arena', d: 'arena', prop: 'fuerza', propD: 'desgaste', unit: 'de fuerza',
+  automata: { A: 'Automata', a: 'automata', As: 'autómatas', B: 'Duelo', b: 'duelo', Bs: 'duelos', C: 'Torneo', c: 'torneo', D: 'Arena', d: 'arena', prop: 'fuerza', propD: 'desgaste', unit: 'de fuerza', un: 'Un', primer: 'Primer', segundo: 'Segundo',
     names: ['Custodio', 'Bastión', 'Cerrojo', 'Atalaya', 'Yunque', 'Heraldo'], places: ['Arena de Sal', 'Foso Gris', 'Patio de Bronce'] },
-  jinete: { A: 'Jinete', a: 'jinete', As: 'jinetes', B: 'Justa', b: 'justa', Bs: 'justas', C: 'Torneo', c: 'torneo', D: 'Pista', d: 'pista', prop: 'velocidad', propD: 'barro', unit: 'leguas por hora',
+  jinete: { A: 'Jinete', a: 'jinete', As: 'jinetes', B: 'Justa', b: 'justa', Bs: 'justas', C: 'Torneo', c: 'torneo', D: 'Pista', d: 'pista', prop: 'velocidad', propD: 'barro', unit: 'leguas por hora', un: 'Una', primer: 'Primera', segundo: 'Segunda',
     names: ['Aldric', 'Maren', 'Ilse', 'Tomás', 'Brena', 'Osric'], places: ['Pista del Alba', 'Lodazal', 'Camino Real'] },
-  barco: { A: 'Barco', a: 'barco', As: 'barcos', B: 'Regata', b: 'regata', Bs: 'regatas', C: 'Liga', c: 'liga', D: 'Corriente', d: 'corriente', prop: 'nudos', propD: 'oleaje', unit: 'nudos',
+  barco: { A: 'Barco', a: 'barco', As: 'barcos', B: 'Regata', b: 'regata', Bs: 'regatas', C: 'Liga', c: 'liga', D: 'Corriente', d: 'corriente', prop: 'nudos', propD: 'oleaje', unit: 'nudos', un: 'Una', primer: 'Primera', segundo: 'Segunda',
     names: ['Gaviota', 'Ancla Negra', 'Marea', 'Sirena', 'Albatros', 'Bruma'], places: ['Estrecho', 'Bahía Muerta', 'Cabo Norte'] },
 };
 export const themeOf = (id) => THEMES[id] || THEMES.automata;
@@ -298,14 +298,14 @@ export function buildSteps(themeId = 'automata') {
 
   // 3 · Composición (T14) — Parte 1/2: una clase que guarda dos objetos
   steps.push({
-    id: 'composicion', topic: 'T14', part: 1, concepts: ['composicion'], title: `Un ${b} entre dos`, expectedTime: 200,
-    prompt: `Declara la clase <code>${B}</code> con <code>$nombre</code>, <code>$${a}1</code> y <code>$${a}2</code> (dos <em>objetos</em> ${A}). Su constructor recibe los tres: <code>__construct($nombre, ${A} $${a}1, ${A} $${a}2)</code>.<br>Crea <code>$${b}1 = new ${B}("Primer ${b}", $${a}1, $${a}2);</code> y muestra con <em>interpolación</em> <code>"{$${b}1-&gt;${a}1-&gt;nombre}"</code>:<pre>Primer ${b}: ${n0} contra ${n1}</pre>`,
+    id: 'composicion', topic: 'T14', part: 1, concepts: ['composicion'], title: `${T.un} ${b} entre dos`, expectedTime: 200,
+    prompt: `Declara la clase <code>${B}</code> con <code>$nombre</code>, <code>$${a}1</code> y <code>$${a}2</code> (dos <em>objetos</em> ${A}). Su constructor recibe los tres: <code>__construct($nombre, ${A} $${a}1, ${A} $${a}2)</code>.<br>Crea <code>$${b}1 = new ${B}("${T.primer} ${b}", $${a}1, $${a}2);</code> y muestra con <em>interpolación</em> <code>"{$${b}1-&gt;${a}1-&gt;nombre}"</code>:<pre>${T.primer} ${b}: ${n0} contra ${n1}</pre>`,
     starter: (code) => code + `\nclass ${B} {\n    public $nombre;\n    public $${a}1;\n    public $${a}2;\n\n    public function __construct($nombre, ${A} $${a}1, ${A} $${a}2) {\n        █\n    }\n}\n`,
     harness: `$__a = new ${A}("Uno", 10); $__b = new ${A}("Dos", 20);\n$__d = new ${B}("D", $__a, $__b);\necho ($__d->${a}1 === $__a ? "ok" : "no") . ($__d->${a}2 === $__b ? "ok" : "no") . $__d->nombre;`,
     verify: (u, h, code) => {
       if (h.trim() !== 'okokD') return `El constructor de ${B} debe guardar el nombre y los dos objetos tal cual ($this->${a}1 = $${a}1;).`;
       if (!/"[^"]*\{\$[a-z_0-9]+->[a-z_0-9]+->nombre\}[^"]*"/i.test(code)) return `Muestra la línea con interpolación: "{$${b}1->${a}1->nombre}".`;
-      if (!norm(u).split('\n').includes(`Primer ${b}: ${n0} contra ${n1}`)) return `Falta la línea «Primer ${b}: ${n0} contra ${n1}».`;
+      if (!norm(u).split('\n').includes(`${T.primer} ${b}: ${n0} contra ${n1}`)) return `Falta la línea «${T.primer} ${b}: ${n0} contra ${n1}».`;
       return null;
     },
     hints: [`Un objeto se guarda igual que un número: <code>$this-&gt;${a}1 = $${a}1;</code>`, `Interpolación de propiedades encadenadas: <code>echo "{$${b}1-&gt;nombre}: {$${b}1-&gt;${a}1-&gt;nombre} contra {$${b}1-&gt;${a}2-&gt;nombre}&lt;br&gt;";</code>`, `Error frecuente: <code>"$${b}1-&gt;${a}1-&gt;nombre"</code> sin llaves no funciona con dos flechas.`],
@@ -316,7 +316,7 @@ export function buildSteps(themeId = 'automata') {
     id: 'ganador', topic: 'T17', part: 2, concepts: ['comparar_objetos'], title: 'El que prevalece', expectedTime: 200,
     prompt: `Añade a <code>${B}</code> el método <code>calcularGanador()</code>: compara la <code>${prop}</code> de los dos ${T.As} y <em>devuelve el objeto</em> ganador (no su nombre). En caso de empate gana <code>$${a}1</code>.<br>Muestra: <pre>Gana ${n0}</pre>usando <code>$${b}1-&gt;calcularGanador()-&gt;nombre</code>.`,
     starter: (code) => code.replace(new RegExp(`(class ${B} \\{[\\s\\S]*?public function __construct[\\s\\S]*?\\n    \\}\\n)`), `$1\n    public function calcularGanador() {\n        █\n    }\n`),
-    harness: `$__a = new ${A}("Uno", 10); $__b = new ${A}("Dos", 20); $__c = new ${A}("Tres", 10);\n$__d1 = new ${B}("D", $__a, $__b); $__d2 = new ${B}("E", $__b, $__a); $__d3 = new ${B}("F", $__a, $__c);\n$__g = $__d1->calcularGanador();\necho ($__g === $__b ? "1" : "0") . ($__d2->calcularGanador() === $__b ? "1" : "0") . ($__d3->calcularGanador() === $__a ? "1" : "0") . (is_object($__g) ? "o" : "x");`,
+    harness: `$__a = new ${A}("Uno", 10); $__b = new ${A}("Dos", 20); $__c = new ${A}("Tres", 10);\n$__d1 = new ${B}("D", $__a, $__b); $__d2 = new ${B}("E", $__b, $__a); $__d3 = new ${B}("F", $__a, $__c);\n$__g = $__d1->calcularGanador();\necho ($__g === $__b ? "1" : "0") . ($__d2->calcularGanador() === $__b ? "1" : "0") . ($__d3->calcularGanador() === $__a ? "1" : "0") . (is_object($__g) && is_object($__d2->calcularGanador()) && is_object($__d3->calcularGanador()) ? "o" : "x");`,
     verify: (u, h) => {
       const r = h.trim();
       if (r.endsWith('x')) return 'calcularGanador() debe devolver el objeto ($this->' + a + '1), no su nombre ni su ' + prop + '.';
@@ -339,7 +339,7 @@ export function buildSteps(themeId = 'automata') {
       if (cnt.trim() !== '02') return `$${T.Bs} debe empezar vacío y agregar${B}() debe añadir al array (count pasó de ${cnt[0]} a ${cnt.slice(1)}).`;
       const ls = norm(rest).split('\n');
       if (ls.length < 2 || !ls[0].includes('D1: Uno vs Dos · gana Dos') || !ls[1].includes('D2: Dos vs Uno · gana Dos')) return `mostrar${T.Bs[0].toUpperCase() + T.Bs.slice(1)}() debe mostrar cada ${b} con el formato pedido. Con ${b}s de prueba salió:${pre(norm(rest))}`;
-      if (!norm(u).includes(`Primer ${b}: ${n0} vs ${n1} · gana ${n0}`) || !norm(u).includes(`${n2}`)) return `Tu ${T.c} debe mostrar sus dos ${T.Bs}.`;
+      if (!norm(u).includes(`${T.primer} ${b}: ${n0} vs ${n1} · gana ${n0}`) || !norm(u).includes(`${n2}`)) return `Tu ${T.c} debe mostrar sus dos ${T.Bs}.`;
       return null;
     },
     hints: [`Llamar a otro método del mismo objeto: <code>$this-&gt;mostrar${B}($${b});</code>`, `<code>public function mostrar${B}(${B} $${b}) {\n    echo "{$${b}-&gt;nombre}: {$${b}-&gt;${a}1-&gt;nombre} vs {$${b}-&gt;${a}2-&gt;nombre} · gana {$${b}-&gt;calcularGanador()-&gt;nombre}&lt;br&gt;";\n}</code>`, `<code>foreach ($this-&gt;${T.Bs} as $${b}) {\n    $this-&gt;mostrar${B}($${b});\n}</code>`, 'Error frecuente: olvidar <code>= []</code> o escribir <code>$this-&gt;$' + T.Bs + '</code>.'],
@@ -388,6 +388,10 @@ export function stepTask(step, prevCode, opts = {}) {
     kicker: opts.kicker || `Parte ${step.part === 5 ? 'Ampliación' : step.part}`, title: step.title, concepts: step.concepts, expectedTime: step.expectedTime,
     prompt: step.prompt + (opts.extra || ''), starter, hints: step.hints, maxSteps: 60000,
     check: (res, code) => {
+      // errores clásicos del examen, con nombre propio
+      const dollar = /\$this->\$(\w+)/.exec(code);
+      if (dollar) return { ok: false, msg: `Escribes $this->$${dollar[1]}: sobra el segundo $. Es $this->${dollar[1]}.` };
+      if (/foreach\s*\(\s*\$\w+\s+in\s+/.test(code)) return { ok: false, msg: 'En PHP se escribe foreach ($array as $elemento), no "in".' };
       const w = runWith(code, step.harness);
       if (w.error && !w.reachedHarness) return errMsg(w.error);
       if (w.error) return { ok: false, msg: 'Tu código funciona solo, pero falla con otros objetos: ' + w.error.message + (w.error.explanation ? ' — ' + w.error.explanation : '') };
@@ -453,14 +457,14 @@ export function referenceSteps(themeId) {
   const main2 = main1 + `$${a}1->set${P}(100);\n$${a}1->set${P}(150);\n`;
   s.push(classA2 + main2);
   let classB = `class ${B} {\n    public $nombre;\n    public $${a}1;\n    public $${a}2;\n    public function __construct($nombre, ${A} $${a}1, ${A} $${a}2) {\n        $this->nombre = $nombre;\n        $this->${a}1 = $${a}1;\n        $this->${a}2 = $${a}2;\n    }\n}\n`;
-  const main3 = main2 + `$${b}1 = new ${B}("Primer ${b}", $${a}1, $${a}2);\necho "{$${b}1->nombre}: {$${b}1->${a}1->nombre} contra {$${b}1->${a}2->nombre}<br>";\n`;
+  const main3 = main2 + `$${b}1 = new ${B}("${T.primer} ${b}", $${a}1, $${a}2);\necho "{$${b}1->nombre}: {$${b}1->${a}1->nombre} contra {$${b}1->${a}2->nombre}<br>";\n`;
   s.push(classA2 + classB + main3);
   const gan = `    public function calcularGanador() {\n        if ($this->${a}1->${prop} >= $this->${a}2->${prop}) {\n            return $this->${a}1;\n        }\n        return $this->${a}2;\n    }\n`;
   const classB2 = classB.replace(/\n}\n$/, '\n' + gan + '}\n');
   const main4 = main3 + `echo "Gana " . $${b}1->calcularGanador()->nombre . "<br>";\n`;
   s.push(classA2 + classB2 + main4);
   const classC = `class ${C} {\n    public $nombre;\n    public $${Bs} = [];\n    public function __construct($nombre) {\n        $this->nombre = $nombre;\n    }\n    public function agregar${B}(${B} $${b}) {\n        $this->${Bs}[] = $${b};\n    }\n    public function mostrar${B}(${B} $${b}) {\n        echo "{$${b}->nombre}: {$${b}->${a}1->nombre} vs {$${b}->${a}2->nombre} · gana {$${b}->calcularGanador()->nombre}<br>";\n    }\n    public function mostrar${BsU}() {\n        foreach ($this->${Bs} as $${b}) {\n            $this->mostrar${B}($${b});\n        }\n    }\n}\n`;
-  const main5 = main4 + `$${T.c} = new ${C}("Gran ${T.c}");\n$${T.c}->agregar${B}($${b}1);\n$${a}3 = new ${A}("${n2}", 140);\n$${T.c}->agregar${B}(new ${B}("Segundo ${b}", $${a}3, $${a}2));\n$${T.c}->mostrar${BsU}();\n`;
+  const main5 = main4 + `$${T.c} = new ${C}("Gran ${T.c}");\n$${T.c}->agregar${B}($${b}1);\n$${a}3 = new ${A}("${n2}", 140);\n$${T.c}->agregar${B}(new ${B}("${T.segundo} ${b}", $${a}3, $${a}2));\n$${T.c}->mostrar${BsU}();\n`;
   s.push(classA2 + classB2 + classC + main5);
   const cnt = `    public function contarVictorias(${A} $${a}) {\n        $n = 0;\n        foreach ($this->${Bs} as $${b}) {\n            if ($${b}->calcularGanador() === $${a}) {\n                $n++;\n            }\n        }\n        return $n;\n    }\n`;
   const classC2 = classC.replace(/\n}\n$/, '\n' + cnt + '}\n');
@@ -471,7 +475,7 @@ export function referenceSteps(themeId) {
   const classA3 = classA2.replace(/\n}\n$/, '\n' + calc + '}\n');
   const classB3 = classB2.replace(`, ${A} $${a}2) {`, `, ${A} $${a}2, ${D} $${d}) {\n        $this->${d} = $${d};`).replace(`public $${a}2;`, `public $${a}2;\n    public $${d};`)
     .replace(`$this->${a}1->${prop} >= $this->${a}2->${prop}`, `$this->${a}1->calcular${P}En${D}($this->${d}) >= $this->${a}2->calcular${P}En${D}($this->${d})`);
-  const main7 = main6.replace(/new (\w+)\("(Primer|Segundo) ([^"]+)", ([^)]+)\)/g, `new $1("$2 $3", $4, $${d}1)`);
+  const main7 = main6.replace(/new (\w+)\("(Primera?|Segunda?|Primer|Segundo) ([^"]+)", ([^)]+)\)/g, `new $1("$2 $3", $4, $${d}1)`);
   s.push(classD + classA3 + classB3 + classC2 + `$${d}1 = new ${D}("${T.places[0]}", 5);\n` + main7);
   return s;
 }

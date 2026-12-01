@@ -85,7 +85,7 @@ export const ENEMIES = {
   },
   // ── El Hemiciclo de las Formas (Desafío I) ──
   instancia: {
-    name: 'Instancia Huérfana', anim: 'en.halo', hp: 38, atk: 9, def: 1, posture: 28, ecos: 16, xp: 18, weak: ['luz'], resist: ['sombra'], fly: true, fieldH: 62, role: 'Sin clase',
+    name: 'Instancia Huérfana', anim: 'en.halo', hp: 64, atk: 9, def: 1, posture: 28, ecos: 16, xp: 18, weak: ['luz'], resist: ['sombra'], fly: true, fieldH: 62, role: 'Sin clase',
     lore: 'Un objeto cuya clase se borró. Conserva sus propiedades, pero ya no sabe para qué servían. Repite el último método que le llamaron.',
     moves: [
       { id: 'repetir', name: 'Método repetido', dmg: 10, kind: 'double', w: 2 },
@@ -94,12 +94,12 @@ export const ENEMIES = {
     ],
   },
   indice_roto: {
-    name: 'Índice Roto', anim: 'en.wisp', hp: 20, atk: 7, def: 0, posture: 14, ecos: 8, xp: 9, weak: ['luz', 'fuego'], resist: [], fly: true, fieldH: 44, swarm: true, role: 'Enjambre',
+    name: 'Índice Roto', anim: 'en.wisp', hp: 30, atk: 7, def: 0, posture: 14, ecos: 8, xp: 9, weak: ['luz', 'fuego'], resist: [], fly: true, fieldH: 44, swarm: true, role: 'Enjambre',
     lore: 'Posiciones de un array que alguien vació sin cuidado. Vuelan en grupo buscando el valor que les quitaron.',
     moves: [{ id: 'fuera_rango', name: 'Fuera de rango', dmg: 7, kind: 'normal', w: 3 }, { id: 'offset', name: 'Desplazamiento', dmg: 9, kind: 'barrido', w: 1 }, { id: 'indefinido', name: 'Índice indefinido', dmg: 10, kind: 'reaction', w: 1 }],
   },
   desbordado: {
-    name: 'El Índice Desbordado', anim: 'en.gato', hp: 170, atk: 13, def: 3, posture: 90, ecos: 140, xp: 120, weak: ['hielo'], resist: ['fuego'], fieldH: 52, unique: true, miniboss: true, role: 'Guardián de las Matrices',
+    name: 'El Índice Desbordado', anim: 'en.gato', hp: 250, atk: 13, def: 3, posture: 90, ecos: 140, xp: 120, weak: ['hielo'], resist: ['fuego'], fieldH: 52, unique: true, miniboss: true, role: 'Guardián de las Matrices',
     lore: 'Un gato infernal que se comió un array de tres niveles y ahora lo vomita en el orden equivocado. Salta dos veces; cuando se agacha, su zarpazo no se puede parar.',
     moves: [
       { id: 'doble_salto', name: 'Doble salto', dmg: 11, kind: 'double', w: 3 },
@@ -110,7 +110,7 @@ export const ENEMIES = {
     ],
   },
   centinela_caso: {
-    name: 'El Centinela del Caso', anim: 'en.skeleton', hp: 190, atk: 14, def: 5, posture: 120, ecos: 150, xp: 130, weak: ['luz'], resist: ['veneno', 'sombra'], fieldH: 52, unique: true, miniboss: true, role: 'Guardián del Claustro',
+    name: 'El Centinela del Caso', anim: 'en.skeleton', hp: 280, atk: 14, def: 5, posture: 120, ecos: 150, xp: 130, weak: ['luz'], resist: ['veneno', 'sombra'], fieldH: 52, unique: true, miniboss: true, role: 'Guardián del Claustro',
     lore: 'Vigilaba el calendario del Hemiciclo: cada día, una puerta. NULL le quitó los break y ahora atraviesa todos los casos a la vez.',
     moves: [
       { id: 'caso', name: 'Caída entre casos', dmg: 13, kind: 'normal', w: 3 },
@@ -121,7 +121,7 @@ export const ENEMIES = {
     ],
   },
   montura: {
-    name: 'La Montura sin Jinete', anim: 'boss.nightmare.idle', hp: 220, atk: 15, def: 4, posture: 130, ecos: 180, xp: 160, weak: ['sombra', 'hielo'], resist: ['fuego'], fieldH: 86, unique: true, miniboss: true, role: 'Instancia sin clase', fieldScale: 0.8, battleScale: 0.9,
+    name: 'La Montura sin Jinete', anim: 'boss.nightmare.idle', hp: 300, atk: 15, def: 4, posture: 130, ecos: 180, xp: 160, weak: ['sombra', 'hielo'], resist: ['fuego'], fieldH: 86, unique: true, miniboss: true, role: 'Instancia sin clase', fieldScale: 0.8, battleScale: 0.9,
     lore: 'Una instancia de la Forma «Corcel» que sobrevivió a su clase. Tiene cascos, crin de fuego y velocidad, pero nadie sabe ya qué es. Galopa en círculos buscando un constructor.',
     moves: [
       { id: 'coz', name: 'Coz', dmg: 14, kind: 'normal', w: 3, el: 'fuego' },
@@ -132,7 +132,7 @@ export const ENEMIES = {
     ],
   },
   tribunal: {
-    name: 'El Tribunal de las Formas', anim: 'boss.beast.idle', attackAnim: 'boss.beast.breath', hp: 460, atk: 16, def: 5, posture: 200, ecos: 600, xp: 450, weak: [], resist: [], fieldH: 64, unique: true, boss: true, role: 'La Prueba Primera', fieldScale: 2, battleScale: 2.3,
+    name: 'El Tribunal de las Formas', anim: 'boss.beast.idle', attackAnim: 'boss.beast.breath', hp: 640, atk: 16, def: 5, posture: 200, ecos: 600, xp: 450, weak: [], resist: [], fieldH: 64, unique: true, boss: true, role: 'La Prueba Primera', fieldScale: 2, battleScale: 2.3,
     lore: 'Miguel lo construyó con las cuatro partes de su examen. No juzga lo que sabes decir: juzga lo que sabes construir. Si tus formas no se sostienen, te devuelve tus propios errores.',
     moves: [
       { id: 'parte1', name: 'Exige una Forma', dmg: 22, kind: 'reaction', w: 3 },

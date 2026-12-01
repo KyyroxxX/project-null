@@ -2,7 +2,7 @@
 // La cadena es una secuencia de golpes L (ligero, J) y P (pesado, K) que el jugador decide en tiempo real.
 export const FAMILIES = {
   espada: {
-    name: 'Espada', icon: 'sword', maxChain: 3, cue: 0.55, light: 1, heavy: 1.6, postureL: 8, postureH: 18,
+    name: 'Espada', icon: 'sword', maxChain: 3, cue: 0.55, light: 0.55, heavy: 0.9, postureL: 8, postureH: 18,
     trail: { width: 3, arc: 1.0, color: '#e8e0cc' }, sfx: 'slash',
     desc: 'Equilibrio entre daño, ritmo y postura.',
     finishers: [
@@ -11,7 +11,7 @@ export const FAMILIES = {
     ],
   },
   daga: {
-    name: 'Daga', icon: 'feather', maxChain: 5, cue: 0.4, light: 0.55, heavy: 0.9, postureL: 3, postureH: 8, stacksPerHit: 2,
+    name: 'Daga', icon: 'feather', maxChain: 5, cue: 0.4, light: 0.32, heavy: 0.55, postureL: 3, postureH: 8, stacksPerHit: 2,
     trail: { width: 1.5, arc: 0.6, color: '#d6d0ff' }, sfx: 'slash',
     desc: 'Golpes rapidísimos. Acumula estados como nadie, pero apenas rompe la postura.',
     finishers: [
@@ -20,7 +20,7 @@ export const FAMILIES = {
     ],
   },
   espadon: {
-    name: 'Espadón', icon: 'gauntlet', maxChain: 2, cue: 0.75, light: 1.5, heavy: 2.6, postureL: 16, postureH: 34, heavyShatter: true,
+    name: 'Espadón', icon: 'gauntlet', maxChain: 2, cue: 0.75, light: 0.85, heavy: 1.3, postureL: 16, postureH: 34, heavyShatter: true,
     trail: { width: 6, arc: 1.4, color: '#f0d898' }, sfx: 'heavy',
     desc: 'Lento y devastador. Rompe posturas y fractura lo congelado.',
     finishers: [

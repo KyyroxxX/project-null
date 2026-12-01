@@ -431,7 +431,7 @@ export class BattleScene {
     G.audio.play(heavy ? (fam.sfx === 'heavy' ? 'heavy' : 'blade') : 'slash', { vol: 0.7, rate: heavy ? 0.85 : 1 + i * 0.05 });
     const color = this.weapon.element ? ELEMENTS[this.weapon.element].color : fam.trail.color;
     this.vfx.slash(t.x - 6, this.head(t), { ...fam.trail, color, heavy, dir: i % 2 ? -1 : 1, element: this.weapon.element, width: fam.trail.width * (heavy ? 1.6 : 1) });
-    const qm = q === 'perfect' ? 1.35 : q === 'torpe' ? 0.7 : 1;
+    const qm = q === 'perfect' ? 1.2 : q === 'torpe' ? 0.7 : 1;
     const marked = !heavy && has(t, 'marca');
     if (marked) clearStatus(t, 'marca');
     return this.hitEnemy(t, this.weapon.element || null, {
@@ -447,7 +447,7 @@ export class BattleScene {
     const el0 = o.flat ? element : (element || 'fisico');
     let base = (p.atk + (this.weapon.atk || 0)) * (o.power || 1);
     if (o.code) base *= 1 + (this.oath.codeDmg || 0);
-    if (o.crit) base *= 1.5;
+    if (o.crit) base *= 1.3;
     if (o.flat) base = o.flat;
     let mult = 1, tag = o.label || '', cls = '';
     const weak = el0 && e.def.weak.includes(el0), resist = el0 && e.def.resist.includes(el0);
@@ -691,7 +691,8 @@ export class BattleScene {
     if (!targets.length) return { weakHit };
     if (def.forged || def.hits > 1 || def.elements?.length > 1) await this.cutin(name, def.forged ? `class ${def.cls} extends Tecnica` : '', def.elements?.[0] === 'fuego' ? 'fire' : def.elements?.[0] === 'hielo' ? 'ice' : def.elements?.[0] === 'rayo' ? 'bolt' : def.elements?.[0] === 'sombra' ? 'shadow' : '');
     const hits = (def.hits || 1) + tb.extraHit;
-    let power = B.power * tb.power;
+    // las técnicas cuestan foco: pegan más que un golpe de la cadena
+    let power = B.power * tb.power * 1.8;
     if (def.word) power *= Math.min(12, Math.max(1, (ev.word || '').length)) / 4;
     const melee = !B.ranged;
     if (melee) await this.lunge(targets[0]);

@@ -75,6 +75,8 @@ export function explain(err) {
     case 'break_outside':
       return '"break" y "continue" solo pueden usarse dentro de un bucle o un switch.';
     case 'uncaught':
+      if (/Too few arguments/.test(err.message)) return 'Llamas a una función o a un constructor con menos argumentos de los que pide. Si has añadido un parámetro (por ejemplo, al ampliar un constructor), actualiza también cada new ...(...) que ya tenías.';
+      if (/Too many arguments|must be of type/.test(err.message)) return 'Un argumento no encaja con lo que pide la función: revisa cuántos pasas y de qué tipo (una clase tipada solo acepta objetos de esa clase).';
       return 'Se lanzó una excepción que nadie capturó con try/catch.';
     case 'match_unhandled':
       return 'Ningún brazo de match coincide con el valor y no hay "default".';
@@ -83,6 +85,7 @@ export function explain(err) {
     case 'interface_missing':
       return `La clase promete implementar ${d.iface} pero le falta el método ${d.method}().`;
     case 'type_error':
+      if (/could not be converted to string/.test(err.message)) return 'Intentas mostrar un objeto entero con echo o unirlo a un texto. Un objeto no es texto: muestra una de sus propiedades, por ejemplo $objeto->nombre.';
       return d.hint || 'Un valor no tiene el tipo que se esperaba.';
     default:
       return '';
