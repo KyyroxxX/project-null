@@ -388,7 +388,14 @@ export function buildSteps(themeId = 'automata') {
 // Convierte un paso en tarea del Grimorio sobre el código acumulado
 export function stepTask(step, prevCode, opts = {}) {
   const starter = typeof step.starter === 'function' ? step.starter(prevCode || '') : step.starter;
+  // desde cero: se conserva el código del jugador y lo nuevo se escribe a mano (la parte añadida sirve de referencia)
+  let scratchStarter, reference;
+  if (typeof step.starter === 'function') {
+    scratchStarter = prevCode || '';
+    if (starter.startsWith(scratchStarter)) reference = starter.slice(scratchStarter.length).replace('█', '…').trim() || null;
+  }
   return {
+    scratchStarter, reference,
     kicker: opts.kicker || `Parte ${step.part === 5 ? 'Ampliación' : step.part}`, title: step.title, concepts: step.concepts, expectedTime: step.expectedTime,
     prompt: step.prompt + (opts.extra || ''), starter, hints: step.hints, maxSteps: 60000,
     check: (res, code) => {

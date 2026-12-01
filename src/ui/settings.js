@@ -53,6 +53,8 @@ function rowsFor(cat, s) {
     { k: 'reduceFx', label: 'Reducir sacudidas y destellos', type: 'bool', note: 'Atenúa la cámara, los destellos y las vibraciones' },
   ];
   if (cat === 'game') return [
+    { grp: 'Grimorio' },
+    { k: 'fromScratch', label: 'Escribir desde cero', type: 'bool', note: 'El editor empieza vacío y escribes todo tú. Si lo desactivas, trae una plantilla con huecos' },
     { grp: 'Senda de dificultad' },
     { k: 'difficulty', label: 'Senda', type: 'enum', opts: diffKeys, fmt: v => DIFFICULTIES[v].name, note: DIFFICULTIES[s.difficulty].desc },
     ...(s.difficulty === 'personalizado' ? [

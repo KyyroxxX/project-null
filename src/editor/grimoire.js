@@ -31,6 +31,8 @@ const CSS = `
 .grim .brief .task em, .grim .brief .task strong { color: var(--rubric); }
 .grim .brief .task code, .grim .hints code { font-family: var(--mono); font-size: .84em; color: #1f5866; background: rgba(40,90,110,.12); padding: 0 calc(var(--u)*1); }
 .grim .brief .task pre { font-family: var(--mono); font-size: calc(var(--u)*4.5); background: #13121a; border-left: 2px solid var(--rubric); padding: calc(var(--u)*2.5) calc(var(--u)*3.5); color: #d9d2c0; white-space: pre-wrap; margin: calc(var(--u)*2) 0; }
+.grim .brief .task .ref-k { margin-top: calc(var(--u)*4); font-family: var(--sc); font-size: calc(var(--u)*3.4); letter-spacing: .14em; color: #7a5a3a; text-transform: uppercase; }
+.grim .brief .task pre.ref { border-left-style: dashed; opacity: .82; margin-top: calc(var(--u)*1); }
 .grim .brief .task b { color: var(--ink); }
 .grim .vars { margin-top: calc(var(--u)*3); padding: calc(var(--u)*2.5) calc(var(--u)*3.5); font-family: var(--mono); font-size: calc(var(--u)*4.2); color: #2a1d12; background: rgba(90,60,30,.12); box-shadow: inset 2px 0 0 rgba(90,60,30,.5); }
 .grim .vars span { color: #8e2c1f; }
@@ -119,6 +121,28 @@ function safeHtml(src) {
 
 export function openGrimoire(G, task) {
   injectCss();
+  // Escribir desde cero: las plantillas con huecos (█) no se rellenan. Si la plantilla tiene varias líneas,
+  // se muestra como estructura de referencia para escribirla a mano. El código a corregir o el que ya
+  // escribió el jugador (Desafío I) sí se queda en el editor.
+  // en combate (con reloj) una plantilla larga se queda: rellenar una línea dentro de una clase entera es justo; reescribirla en 20 s, no
+  const longTpl = (task.starter || '').split('\n').filter(l => l.trim()).length > 3;
+  const scratch = G.settings.fromScratch !== false && !task.keepStarter && !(task.timeLimit && longTpl);
+  let starter = task.starter || '', ref = null;
+  if (scratch && task.scratchStarter !== undefined) { starter = task.scratchStarter; ref = task.reference || null; }
+  else if (scratch && starter.includes('█')) {
+    const at = starter.indexOf('█'), before = starter.slice(0, at);
+    const ls = before.lastIndexOf('\n') + 1, le = starter.indexOf('\n', at);
+    const line = starter.slice(ls, le < 0 ? undefined : le);
+    const depth = (before.match(/\{/g) || []).length - (before.match(/\}/g) || []).length;
+    if (line.trim() === '█' && depth === 0) {
+      // el hueco está solo, fuera de cualquier bloque: lo de antes son datos del enunciado y se quedan
+      starter = (before.slice(0, ls) + (le < 0 ? '' : starter.slice(le + 1))).replace(/\s+$/, '') + '\n';
+    } else {
+      if (starter.split('\n').filter(l => l.trim()).length > 1) ref = starter.replace('█', '…');
+      starter = '';
+    }
+  }
+  task = { ...task, starter };
   return new Promise((resolve) => {
     const wrap = el('div', 'grim-wrap' + (task.combat ? ' combat' : ''));
     const box = el('div', 'grim np-stone');
@@ -128,7 +152,7 @@ export function openGrimoire(G, task) {
         <div class="keys"><span><span class="np-key">Ctrl</span><span class="np-key">⏎</span> ejecutar</span><span><span class="np-key">Ctrl</span><span class="np-key">H</span> pista</span>${task.allowClose === false ? '' : '<span><span class="np-key">Esc</span> cerrar</span>'}</div>
         ${task.timeLimit ? '<div class="timer"><i></i></div>' : ''}</div>
       <div class="brief np-parch">
-        <div class="task">${task.prompt || ''}</div>
+        <div class="task">${task.prompt || ''}${ref ? `<div class="ref-k">Estructura · escríbela tú</div><pre class="ref">${esc(ref)}</pre>` : ''}</div>
         ${task.showVars ? '<div class="vars"></div>' : ''}
         <div class="hints"></div>
       </div>

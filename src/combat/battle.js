@@ -1020,7 +1020,10 @@ export class BattleScene {
       ch = makeChallenge(concept, Math.random, { flavor });
     }
     if (has(this.player, 'corrupcion') && ch.starter) ch.starter = corruptCode(ch.starter);
-    const limit = Math.max(8, Math.round((ch.expectedTime || 15) * 1.6 * this.timeMult()));
+    // escribir desde cero lleva más tiempo que rellenar un hueco
+    const shortTpl = (ch.starter || '').includes('█') && (ch.starter || '').split('\n').filter(l => l.trim()).length <= 3;
+    const scratchMul = G.settings.fromScratch !== false && shortTpl ? 1.25 : 1;
+    const limit = Math.max(8, Math.round((ch.expectedTime || 15) * 1.6 * this.timeMult() * scratchMul));
     G.audio.muffle(true);
     this.log.reactions++;
     this.hideIntents = true; this.drawIntents();
