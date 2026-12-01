@@ -20,6 +20,7 @@ export async function startTrial(G, mode = 'trial1', fresh = true) {
   if (saved) return startFromSave(G, saved);
   const S = newState(G.settings.difficulty);
   S.mode = mode;
+  S.player.name = 'Vey'; S.flags.vey_nombrado = true;
   S.area = 'hemi_atrio'; S.x = 80; S.areaName = 'El Atrio del Hemiciclo';
   S.lantern = { area: 'hemi_atrio', x: 200 };
   Object.assign(S.player, { level: 4, hp: 84, hpMax: 84, foco: 29, focoMax: 29, atk: 14, def: 6 });
@@ -36,6 +37,9 @@ export async function startTrial(G, mode = 'trial1', fresh = true) {
 }
 export function startFromSave(G, save) {
   G.state = save;
+  if ((!save.mode || save.mode === 'story') && !save.flags.vey_nombrado) {
+    if (save.flags.ordo_met) save.flags.vey_nombrado = true; else save.player.name = '???';
+  }
   setHero();
   G.game = new Game(G);
   G.game.goto(save.area, save.x, { face: 1 });

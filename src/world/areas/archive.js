@@ -43,6 +43,10 @@ export const ARCHIVE = {
       'Ordo: Ahora soy el índice de casi nada. Pero índice, al fin y al cabo.',
       { who: 'Vey', text: 'No recuerdo nada.' },
       'Ordo: Mejor. Los que recuerdan suelen tener prisa por irse, y luego NULL los alcanza en el pasillo.',
+      'Ordo: Pero algo habrá que llamarte. No pienso pasarme el viaje diciendo «eh, tú».',
+      'Ordo: Los Escribas marcaban en el margen lo que aún no tenía valor: tres letras, *V. E. Y.* «Variable En Espera». Eres exactamente eso.',
+      { who: 'Vey', text: '…Vey.', onShow: () => { S.player.name = 'Vey'; S.flags.vey_nombrado = true; scene.refreshHud(); } },
+      'Ordo: Provisional. Hasta que tengas uno de verdad. Un nombre que nadie te ha dado no se puede borrar… pero tampoco se puede guardar.',
       'Ordo: Camina. _(Flechas o A/D para moverte, E para interactuar, J para atacar, Tab para el menú.)_ La salida está al este. Detrás de tres cosas que no se van a abrir solas.',
     ]);
     G.game.autosave();

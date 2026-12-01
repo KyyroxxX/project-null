@@ -73,7 +73,8 @@ export class Dialogue {
     this.box.classList.toggle('narr', !L.who);
     this.box.classList.remove('cyan', 'null'); if (STYLE[L.who]) this.box.classList.add(STYLE[L.who]);
     np.style.display = L.who ? '' : 'none';
-    if (L.who) np.innerHTML = `<b>${esc(L.who)}</b>${ROLE[L.who] ? `<small>${esc(ROLE[L.who])}</small>` : ''}`;
+    const shown = L.who === 'Vey' ? (this.G?.state?.player?.name || 'Vey') : L.who;
+    if (L.who) np.innerHTML = `<b>${esc(shown)}</b>${ROLE[L.who] ? `<small>${esc(ROLE[L.who])}</small>` : ''}`;
     this.full = markup(L.text);
     this.plainLen = L.text.replace(/[`*_]/g, '').length;
     this.shown = 0; this.typing = true; this.choiceMenu = null;

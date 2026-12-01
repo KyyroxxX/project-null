@@ -8,7 +8,7 @@ export function newState(difficulty) {
     difficulty,
     area: 'archive', x: 70, areaName: 'El Archivo Hundido',
     player: {
-      name: 'Vey', look: 'espadachin', level: 1, xp: 0,
+      name: '???', look: 'espadachin', level: 1, xp: 0,
       hp: 60, hpMax: 60, foco: 20, focoMax: 20,
       atk: 8, def: 3, ecos: 0, oath: null,
     },

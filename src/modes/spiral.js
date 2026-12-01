@@ -282,6 +282,7 @@ export function freshAscension(G, meta) {
   const S = baseFromStory();
   S.difficulty = G.settings.difficulty;
   S.mode = MODE;
+  S.player.name = 'Vey'; S.flags.vey_nombrado = true;
   S.flags.ordo_met = true;
   S.player.hp = S.player.hpMax; S.player.foco = S.player.focoMax; S.player.ecos = 0;
   S.inventory = { ...S.inventory, tonico: 2, eter: 1 };
