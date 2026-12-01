@@ -9,17 +9,25 @@ node server.js
 ```
 Abre http://localhost:5173. No hay dependencias que instalar.
 
-**Controles**: ←/→ o A/D moverse · E interactuar · J atacar en el mapa · Tab menú (Folio) · Espacio esquivar en combate · Enter confirmar · Esc volver.
+**Modos**: *Nueva partida / Continuar* (Historia, Capítulo I) · *Las Pruebas de Miguel* → **Desafío I: El Hemiciclo de las Formas** (todo el temario del primer examen de PHP, con su propio guardado).
+
+**Controles**: ←/→ o A/D moverse · E interactuar · J atacar en el mapa · Tab menú (Folio) · Enter confirmar · Esc volver.
+**En combate**: Atacar abre una cadena: J ligero / K pesado cuando el rombo se cierra (algunas secuencias son remates) · Espacio esquivar · F parar (rojo: solo esquivar; azul: solo parar).
 **En el Grimorio**: Ctrl+Enter ejecutar · Ctrl+H pista · Tab sangría o plantilla (`if`, `foreach`, `function`…) · Ctrl+/ comentar.
+**Forja de Leyes**: en cualquier farol, una vez conoces un elemento. Escribe una clase PHP que herede de `Tecnica` y se convierte en una técnica de combate.
 
 ## Pruebas
 
 ```
+npm test                  # todo lo siguiente
+node tests/syntax.js      # todos los módulos se analizan
 node tests/run.js         # intérprete PHP (68 casos)
-node tests/challenges.js  # retos de reacción contra sus soluciones
+node tests/challenges.js  # retos de reacción contra sus soluciones (155)
 node tests/depurar.js     # retos de depuración
+node tests/forge.js       # Forja de Leyes
+node tests/bank.js        # banco del Desafío I: soluciones y errores típicos (446)
 ```
 
 ## Estructura
 
-Ver `docs/DESIGN.md` (biblia de diseño), `docs/DESAFIO_I_TEMARIO.md` (análisis del examen) y `CREDITS.md` (procedencia y licencias de todos los recursos).
+Ver `docs/DESIGN.md` (biblia de diseño), `docs/COMBATE.md` (sistema de combate), `docs/DESAFIO_I_TEMARIO.md` (análisis del examen y matriz de cobertura) y `CREDITS.md` (procedencia y licencias de todos los recursos).
