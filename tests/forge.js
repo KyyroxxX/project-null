@@ -1,0 +1,17 @@
+import { compileTechnique, evalOnImpact, FORGE_TEMPLATE } from '../src/combat/forge.js';
+const U = { bases: ['tajo', 'proyectil', 'golpe_pesado'], elements: ['fuego', 'hielo', 'rayo'], maxHits: 3 };
+let bad = 0;
+const ok = (name, cond, extra) => { if (!cond) { bad++; console.log('✗', name, extra ?? ''); } };
+let r = compileTechnique(FORGE_TEMPLATE, U);
+ok('plantilla compila', r.ok, JSON.stringify(r.errors));
+ok('coste', r.def?.cost === 1 + 2 + 2 + 1, r.def?.cost);
+let v = evalOnImpact(r.def, { estados: ['escarcha'], vida: 5 }, 1); ok('detonar con escarcha', v.value === 'detonar', JSON.stringify(v));
+v = evalOnImpact(r.def, { estados: [], vida: 5 }, 1); ok('aplicar sin escarcha', v.value === 'aplicar', JSON.stringify(v));
+r = compileTechnique(FORGE_TEMPLATE.replace('"fuego"', '"veneno"'), U); ok('elemento no desbloqueado', !r.ok && /veneno/.test(r.errors[0].msg), JSON.stringify(r.errors));
+r = compileTechnique(FORGE_TEMPLATE.replace('$impactos = 2', '$impactos = 9'), U); ok('impactos fuera de rango', !r.ok, '');
+r = compileTechnique(FORGE_TEMPLATE.replace('return "aplicar";', 'return "explotar";'), U); ok('respuesta inválida', !r.ok && /explotar/.test(r.errors[0].msg), JSON.stringify(r.errors));
+r = compileTechnique(FORGE_TEMPLATE.replace('public $impactos = 2;', 'public $impactos = 2'), U); ok('error de sintaxis', !r.ok && r.phpError, JSON.stringify(r.errors));
+r = compileTechnique(`class Tormenta extends Tecnica {\n public $nombre = "Tormenta";\n public $base = "proyectil";\n public $elementos = ["rayo", "hielo"];\n public $objetivos = "todos";\n}`, U);
+ok('proyectil a todos', r.ok && r.def.targets === 'all' && r.def.cost === 2 + 4 + 2, JSON.stringify(r));
+r = compileTechnique(`class X extends Tecnica { public function alImpactar($o, $i) { while (true) {} } }`, U); ok('bucle infinito cortado', !r.ok, JSON.stringify(r.errors));
+console.log(bad ? bad + ' fallos' : 'forja: todas las pruebas pasan');

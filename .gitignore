@@ -1,0 +1,4 @@
+assets_src/raw/
+node_modules/
+*.log
+.claude/settings.local.json

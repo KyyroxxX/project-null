@@ -1,0 +1,29 @@
+// Persistencia en localStorage. Ajustes separados de la partida.
+const SAVE_KEY = 'projectnull.save.v1';
+const SETTINGS_KEY = 'projectnull.settings.v1';
+
+export const DEFAULT_SETTINGS = {
+  master: 0.9, music: 0.65, sfx: 0.85,
+  textSpeed: 1,          // multiplicador de velocidad del texto
+  reduceFx: false,       // menos sacudidas y destellos
+  difficulty: 'errante', // peregrino | errante | veterano | pesadilla | personalizado
+  custom: { time: 1.2, damage: 1, hints: 1, penalty: 1 },
+  seenIntro: false,
+};
+
+export function loadSettings() {
+  try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; }
+  catch { return { ...DEFAULT_SETTINGS }; }
+}
+export function saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }
+
+export function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
+export function loadGame() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.version === 1 ? s : null; }
+  catch { return null; }
+}
+export function saveGame(state) {
+  state.savedAt = Date.now();
+  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+}
+export function deleteGame() { localStorage.removeItem(SAVE_KEY); }

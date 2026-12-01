@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Candidatos a protagonista</title>
+<style>
+@font-face { font-family: 'Cinzel'; src: url('../assets/fonts/Cinzel.ttf'); }
+@font-face { font-family: 'Cormorant'; src: url('../assets/fonts/CormorantGaramond.ttf'); }
+body { margin:0; background:#0b0d17; color:#e8e0cc; font-family:'Cormorant',Georgia,serif; }
+h1 { font-family:'Cinzel',serif; font-weight:400; letter-spacing:.3em; text-align:center; color:#f3d58e; margin:28px 0 4px; font-size:26px; }
+p.lead { text-align:center; font-style:italic; color:#a9a08c; margin:0 0 24px; font-size:18px; }
+.grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap:18px; padding: 0 24px 30px; }
+.c { border:1px solid rgba(216,166,87,.45); background:linear-gradient(180deg,#16192e,#0b0d17); padding:14px 16px; }
+.c h2 { font-family:'Cinzel',serif; font-weight:400; letter-spacing:.15em; margin:0; color:#f3d58e; font-size:19px; }
+.c h2 span { color:#7fd6e8; margin-right:8px; }
+canvas { width:100%; image-rendering:pixelated; background: radial-gradient(ellipse at 50% 80%, #2a2440, #0d0f1a); margin:10px 0; display:block; }
+.c p { margin:4px 0; font-size:16px; line-height:1.35; }
+.c .lic { color:#6e6a62; font-size:14px; }
+</style></head><body>
+<h1>Elige a tu protagonista</h1>
+<p class="lead">Todos son de artistas reales y con licencia CC0. Cada fila muestra reposo, carrera y ataque, a la escala del juego.</p>
+<div class="grid" id="g"></div>
+<script>
+const R = '../assets_src/raw/';
+const seq = (dir, pre, n, suf = '.png', start = 1) => Array.from({ length: n }, (_, i) => R + dir + pre + (i + start) + suf);
+const C = [
+  { id: 'A', name: 'El Caballero de Ceniza', note: 'El actual: capa roja, pelo blanco, espada. Clásico de fantasía gótica.', lic: 'ansimuz · GothicVania Patreon Collection · CC0',
+    anims: [{ sheet: '../assets/art/hero/gothic-hero-idle.png', fw: 38, n: 4, fps: 6 }, { sheet: '../assets/art/hero/gothic-hero-run.png', fw: 66, n: 12, fps: 14 }, { sheet: '../assets/art/hero/gothic-hero-attack.png', fw: 96, n: 6, fps: 12 }], scale: 2 },
+  { id: 'B', name: 'El Monje del Cian', note: 'Pelea a puño y patada, y su energía es cian: el mismo color que el código en el juego. Encaja con un héroe cuya magia es programar.', lic: 'ansimuz · GothicVania Church Pack · CC0',
+    anims: [{ frames: seq('gothicvania_church_files/gothicvania church files/SPRITES/player/sprites/', 'idle', 4) }, { frames: seq('gothicvania_church_files/gothicvania church files/SPRITES/player/sprites/', 'walk', 6) }, { frames: seq('gothicvania_church_files/gothicvania church files/SPRITES/player/sprites/', 'punch', 6) }], fps: [6, 10, 12], scale: 2 },
+  { id: 'C', name: 'El Espadachín del Cementerio', note: 'Capa violeta y hoja larga, ataca con estocadas. Más sombrío y espectral que el actual.', lic: 'ansimuz · GothicVania Cemetery Pack · CC0',
+    anims: [{ frames: seq('gothicvania-cemetery-files_1/gothicvania-cemetery-files/PNG/Sprites/hero/hero-idle/', 'hero-idle-', 4) }, { frames: seq('gothicvania-cemetery-files_1/gothicvania-cemetery-files/PNG/Sprites/hero/hero-run/', 'hero-run-', 6) }, { frames: seq('gothicvania-cemetery-files_1/gothicvania-cemetery-files/PNG/Sprites/hero/hero-attack/', 'hero-attack-', 5) }], fps: [6, 12, 12], scale: 2 },
+  { id: 'D', name: 'El Cazador Encapuchado', note: 'Capa azul y capucha, ataca a distancia con ballesta. Misterioso, sin rostro: un viajero que no figura en ningún registro.', lic: 'ansimuz · GothicVania Swamp · CC0',
+    anims: [{ frames: seq('gothicvania_swamp_files/Gothicvania Swamp files/Sprites/Player/idle/', 'idle', 6) }, { frames: seq('gothicvania_swamp_files/Gothicvania Swamp files/Sprites/Player/run/', 'run', 14) }, { frames: seq('gothicvania_swamp_files/Gothicvania Swamp files/Sprites/Player/shoot/', 'shoot', 3) }], fps: [7, 16, 8], scale: 2 },
+  { id: 'E', name: 'El Caballero Real', note: 'Armadura completa, escudo y muchas animaciones (rodar, levantar escudo, canalizar la espada). Su arte es más pequeño que el del resto.', lic: 'PixiVan · Knight Hero Platformer Animation Pack · CC0',
+    anims: [{ sheet: R + 'knight_platformer/Knight Hero Platfomer/Combat Ready Idle.png', fw: 22, n: 5, fps: 6 }, { sheet: R + 'knight_platformer/Knight Hero Platfomer/Run.png', fw: 22, n: 6, fps: 12 }, { sheet: R + 'knight_platformer/Knight Hero Platfomer/Attack 1.png', fw: 40, n: 10, fps: 14 }], scale: 2 },
+];
+const g = document.getElementById('g');
+const load = (src) => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+(async () => {
+  for (const c of C) {
+    const card = document.createElement('div'); card.className = 'c';
+    card.innerHTML = `<h2><span>${c.id}</span>${c.name}</h2><canvas width="330" height="130"></canvas><p>${c.note}</p><p class="lic">${c.lic}</p>`;
+    g.appendChild(card);
+    for (const a of c.anims) {
+      if (a.sheet) { a.img = await load(a.sheet); a.fh = a.img.height; }
+      else { a.imgs = await Promise.all(a.frames.map(load)); a.n = a.imgs.length; a.fw = a.imgs[0].width; a.fh = a.imgs[0].height; }
+    }
+    c.anims.forEach((a, i) => { if (c.fps) a.fps = c.fps[i]; });
+    c.cv = card.querySelector('canvas'); c.ctx = c.cv.getContext('2d'); c.ctx.imageSmoothingEnabled = false;
+  }
+  const t0 = performance.now();
+  (function loop() {
+    const t = (performance.now() - t0) / 1000;
+    for (const c of C) {
+      if (!c.ctx) continue;
+      const x = c.ctx; x.clearRect(0, 0, 330, 130);
+      c.anims.forEach((a, i) => {
+        const f = Math.floor(t * a.fps) % a.n;
+        const cx = 55 + i * 110, base = 118, s = c.scale;
+        const w = a.fw * s, h = a.fh * s;
+        if (a.img) x.drawImage(a.img, f * a.fw, 0, a.fw, a.fh, Math.round(cx - w / 2), base - h, w, h);
+        else if (a.imgs[f]) x.drawImage(a.imgs[f], Math.round(cx - w / 2), base - h, w, h);
+      });
+      x.fillStyle = 'rgba(216,166,87,.3)'; x.fillRect(0, 118, 330, 1);
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+</script></body></html>

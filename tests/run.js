@@ -1,0 +1,82 @@
+// Pruebas del intérprete PHP: node tests/run.js
+import { runPHP } from '../src/lang/php/interpreter.js';
+let pass = 0, fail = 0;
+function t(name, code, expected, opts) {
+  const r = runPHP(code, opts);
+  const got = r.error ? 'ERR:' + r.error.code + ':' + r.error.line : r.output;
+  if (got === expected) pass++;
+  else { fail++; console.log(`✗ ${name}\n  esperado: ${JSON.stringify(expected)}\n  obtenido: ${JSON.stringify(got)}${r.error ? '\n  ' + r.error.phpMessage : ''}`); }
+}
+t('echo', '<?php echo "Hola, mundo";', 'Hola, mundo');
+t('vars', '$a = 5; $b = 3; echo $a + $b;', '8');
+t('concat', '$n = "Vey"; echo "Hola " . $n . "!";', 'Hola Vey!');
+t('interp', '$n = "Vey"; $x = [1,2]; echo "Soy $n y {$x[1]} $x[0]";', 'Soy Vey y 2 1');
+t('float', 'echo 0.1 + 0.2, " ", 7/2, " ", 1/3;', '0.3 3.5 0.33333333333333');
+t('bool echo', 'echo true, "|", false, "|", null;', '1||');
+t('prec', 'echo 2 + 3 * 4, " ", (2+3)*4, " ", 2 ** 3 ** 2, " ", -2 ** 2;', '14 20 512 -4');
+t('concat prec', 'echo "a" . 1 + 2;', 'a3');
+t('if', '$v = 10; if ($v > 5) { echo "alto"; } elseif ($v > 2) { echo "medio"; } else { echo "bajo"; }', 'alto');
+t('else if', '$v = 3; if ($v > 5) echo "a"; else if ($v > 2) echo "b"; else echo "c";', 'b');
+t('for', 'for ($i = 0; $i < 5; $i++) { echo $i; }', '01234');
+t('while', '$i = 3; while ($i > 0) { echo $i--; }', '321');
+t('dowhile', '$i = 0; do { echo $i; $i++; } while ($i < 3);', '012');
+t('foreach', '$l = ["a" => 1, "b" => 2]; foreach ($l as $k => $v) echo "$k=$v,";', 'a=1,b=2,');
+t('break/continue', 'for ($i=0;$i<10;$i++){ if($i%2) continue; if($i>6) break; echo $i; }', '0246');
+t('func', 'function doble($x) { return $x * 2; } echo doble(21);', '42');
+t('hoist', 'echo f(); function f() { return "ok"; }', 'ok');
+t('default', 'function s($a, $b = 10) { return $a + $b; } echo s(1), s(1, 1);', '112');
+t('recursion', 'function fact($n) { return $n <= 1 ? 1 : $n * fact($n - 1); } echo fact(10);', '3628800');
+t('array funcs', '$a = [3,1,2]; sort($a); echo implode(",", $a), count($a);', '1,2,33');
+t('array_push', '$a = []; array_push($a, 1, 2); $a[] = 3; echo implode("-", $a);', '1-2-3');
+t('nested write', '$m = []; $m["x"]["y"] = 5; $m["x"]["z"][] = 1; echo $m["x"]["y"], count($m["x"]);', '52');
+t('copy semantics', '$a = [1,2]; $b = $a; $b[] = 3; echo count($a), count($b);', '23');
+t('print_r', 'print_r([1, "a" => [2]]);', 'Array\n(\n    [0] => 1\n    [a] => Array\n        (\n            [0] => 2\n        )\n\n)\n');
+t('var_dump', 'var_dump(1, "ab", true, null, 1.5);', 'int(1)\nstring(2) "ab"\nbool(true)\nNULL\nfloat(1.5)\n');
+t('missing semicolon', '$a = 5\necho $a;', 'ERR:missing_semicolon:1');
+t('undefined func', 'ecko("x");', 'ERR:undefined_function:1');
+t('div zero', 'echo 1/0;', 'ERR:uncaught:1');
+t('infinite', 'while (true) { $x = 1; }', 'ERR:timeout:1');
+t('class', `class Arma { private $dano; public function __construct($d) { $this->dano = $d; } public function golpe() { return $this->dano * 2; } }
+$e = new Arma(7); echo $e->golpe();`, '14');
+t('inherit', `class A { protected $n = "A"; public function nombre() { return $this->n; } }
+class B extends A { protected $n = "B"; public function nombre() { return "hijo de " . parent::nombre(); } }
+echo (new B)->nombre();`, 'hijo de B');
+t('private', 'class A { private $x = 1; } $a = new A; echo $a->x;', 'ERR:private_access:1');
+t('static', 'class C { public static $n = 0; const MAX = 3; public static function inc() { self::$n++; return static::MAX; } } C::inc(); C::inc(); echo C::$n, C::MAX;', '23');
+t('interface', 'interface H { public function f(); } class X implements H { public function f() { return "x"; } } $o = new X; echo $o->f(), $o instanceof H ? "si" : "no";', 'xsi');
+t('try', 'try { throw new InvalidArgumentException("mal"); } catch (Exception $e) { echo "capturado: " . $e->getMessage(); }', 'capturado: mal');
+t('closure', '$m = 3; $f = function($x) use ($m) { return $x * $m; }; echo $f(2); $g = fn($x) => $x + $m; echo $g(1);', '64');
+t('array_map', 'echo implode(",", array_map(fn($x) => $x * $x, [1,2,3]));', '1,4,9');
+t('array_filter', 'echo implode(",", array_filter([1,2,3,4], fn($x) => $x % 2 == 0));', '2,4');
+t('match', '$x = 2; echo match($x) { 1 => "uno", 2, 3 => "dos o tres", default => "otro" };', 'dos o tres');
+t('switch', '$x = "b"; switch ($x) { case "a": echo "A"; break; case "b": echo "B"; case "c": echo "C"; break; default: echo "D"; }', 'BC');
+t('string funcs', 'echo strtoupper("abc"), strlen("hola"), str_repeat("=", 3), ucfirst("vey"), strrev("abc");', 'ABC4===Veycba');
+t('sprintf', 'echo sprintf("%05.2f|%-4s|%d", 3.14159, "ab", 42);', '03.14|ab  |42');
+t('json', 'echo json_encode(["a" => 1, "b" => [1,2], "c" => null]);', '{"a":1,"b":[1,2],"c":null}');
+t('compare', 'var_dump(0 == "a", "1" == "01", "abc" == 0, null == false, 100 == "1e2");', 'bool(false)\nbool(true)\nbool(false)\nbool(true)\nbool(true)\n');
+t('spaceship', 'echo 1 <=> 2, 2 <=> 2, 3 <=> 2;', '-101');
+t('undefined var warn', 'echo $nada . "x";', 'x');
+t('preset vars', 'echo $vida * 2;', '20', { vars: { vida: 10 } });
+t('world fn', 'golpe(5); golpe(3);', '', { functions: { golpe: { min: 1, max: 1, fn: (a, rt) => { rt.events.push(['golpe', a[0]]); return true; } } } });
+t('typed', 'function f(int $x): int { return $x * 2; } echo f("4");', '8');
+t('type error', 'function f(int $x) { return $x; } echo f("hola");', 'ERR:uncaught:1');
+t('promotion', 'class P { public function __construct(public string $nombre, private int $vida = 10) {} public function v() { return $this->vida; } } $p = new P("Vey"); echo $p->nombre, $p->v();', 'Vey10');
+t('null coalesce', '$a = null; echo $a ?? "def", $b ?? "x";', 'defx');
+t('list destr', '[$a, $b] = [1, 2]; echo $a + $b;', '3');
+t('str index', '$s = "Hola"; echo $s[0], $s[-1];', 'Ha');
+t('inc string', '$s = "a"; $s++; echo $s;', 'b');
+t('compound', '$x = 5; $x += 3; $x *= 2; $s = "a"; $s .= "b"; echo $x, $s;', '16ab');
+t('heredoc', '$n = "V"; echo <<<EOT\nHola $n\nEOT;', 'Hola V');
+t('abstract', 'abstract class F { abstract public function f(); } new F();', 'ERR:abstract_instance:1');
+t('non numeric', 'echo "abc" + 1;', 'ERR:non_numeric:1');
+t('foreach ref', '$a = [1,2,3]; foreach ($a as &$v) { $v *= 2; } echo implode(",", $a);', '2,4,6');
+t('global', '$g = 5; function f() { global $g; $g++; } f(); echo $g;', '6');
+t('static method call', 'class M { public static function sq($x) { return $x*$x; } } echo M::sq(4);', '16');
+t('tostring', 'class T { public function __toString() { return "T!"; } } echo new T;', 'T!');
+t('number_format', 'echo number_format(1234567.891, 2);', '1,234,567.89');
+t('round', 'echo round(2.5), round(-2.5), round(1.955, 2);', '3-31.96');
+t('intdiv mod', 'echo intdiv(7, 2), 7 % 3, -7 % 3;', '31-1');
+t('explode', '$p = explode(",", "a,b,c"); echo $p[1], count($p);', 'b3');
+t('unclosed brace', 'if (true) { echo 1;', 'ERR:unexpected:1');
+console.log(`\n${pass} ok, ${fail} fallos`);
+process.exit(fail ? 1 : 0);

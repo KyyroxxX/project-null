@@ -1,0 +1,65 @@
+// Misiones con etapas legibles a partir de las banderas de la partida. El Diario las presenta como un códice.
+export const QUESTS = [
+  {
+    id: 'main1', kind: 'principal', title: 'Hola, mundo', giver: 'Ordo', region: 'Capítulo I',
+    started: (S) => S.flags.ordo_met, done: (S) => S.flags.ch1_done,
+    steps: [
+      { text: 'Despertar en el Archivo Hundido sin nombre en el Registro.', done: (S) => S.flags.ordo_met },
+      { text: 'Hacer hablar a la Puerta Muda con la primera palabra: echo.', done: (S) => S.flags.archive_echo },
+      { text: 'Reconstruir el Puente de los Valores.', done: (S) => S.flags.archive_bridge },
+      { text: 'Atravesar la Sala de Lectura.', done: (S) => S.flags.archive_ghost },
+      { text: 'Prestar Juramento junto al farol.', done: (S) => S.flags.oath },
+      { text: 'Equilibrar la Balanza del Umbral.', done: (S) => S.flags.archive_scale },
+      { text: 'Encontrar refugio en Vigilia.', done: (S) => S.flags.met_maren },
+      { text: 'Preguntar por el Registro a Tobin el Viejo.', done: (S) => S.flags.met_tobin },
+      { text: 'Cruzar el Bosque de las Raíces y abrir el Santuario.', done: (S) => S.flags.forest_shrine },
+      { text: 'Vencer al Copista Ciego en la Fortaleza.', done: (S) => S.flags.copista_down },
+      { text: 'Enfrentarse a lo que guarda la primera página.', done: (S) => S.flags.ch1_done },
+    ],
+    summary: 'No figuras en el Registro. NULL no puede borrarte, pero tampoco sabes quién eres. Ordo dice que la respuesta está al este, detrás de muchas puertas que solo responden a la Lengua.',
+  },
+  {
+    id: 'maren', kind: 'secundaria', title: 'La silla vacía', giver: 'Maren', region: 'Vigilia',
+    started: (S) => !!S.quests.maren, done: (S) => S.flags.maren_done,
+    steps: [
+      { text: 'Maren no recuerda el nombre de su hija. Te ha dado su campanilla.', done: (S) => !!S.quests.maren },
+      { text: 'Buscar ecos del nombre entre las raíces del bosque.', done: (S) => S.flags.has_name_fragments },
+      { text: 'Volver a escribir el nombre ante Maren.', done: (S) => S.flags.maren_done },
+    ],
+    summary: 'Hay una silla, una taza y una campanilla que son de alguien. Cuando Maren intenta recordar su nombre, se le queda la boca vacía.',
+  },
+  {
+    id: 'aldric', kind: 'secundaria', title: 'La Ley Inmutable', giver: 'Hermano Aldric', region: 'Vigilia',
+    started: (S) => S.flags.met_aldric, done: (S) => S.flags.aldric_trial,
+    steps: [{ text: 'Demostrar al sacerdote que entiendes lo que no cambia.', done: (S) => S.flags.aldric_trial }],
+    summary: 'Los fieles del Compilador Silencioso creen que NULL es una corrección divina. Lo inmutable, dicen, es sagrado.',
+  },
+  {
+    id: 'tobin', kind: 'secundaria', title: 'La prueba del aprendiz', giver: 'Tobin el Viejo', region: 'Vigilia',
+    started: (S) => S.flags.met_tobin || S.flags.town_arrived, done: (S) => S.flags.met_tobin,
+    steps: [{ text: 'Escribir como escribían los Registradores: comillas que dicen la verdad.', done: (S) => S.flags.met_tobin }],
+    summary: 'Un antiguo Registrador vive el mismo día una y otra vez. Sabe algo sobre la primera página del Libro.',
+  },
+];
+
+export const CHARACTERS = [
+  { id: 'ordo', name: 'Ordo', role: 'El último índice del Archivo', portrait: 'ordo', met: (S) => S.flags.ordo_met,
+    text: 'Una llama azul que flota y piensa demasiado. Fue el índice de todo el Archivo Hundido; ahora es el índice de casi nada, y lo lleva con un sarcasmo profesional. Sabe más de lo que dice.' },
+  { id: 'maren', name: 'Maren', role: 'Posadera de Vigilia', portrait: 'npc.woman.idle', met: (S) => S.flags.met_maren,
+    text: 'Cálida, práctica, sin paciencia para la autocompasión. Guarda una silla que nadie puede usar, por una hija cuyo nombre NULL le quitó.' },
+  { id: 'hollis', name: 'Hollis', role: 'Mercader de lo que queda', portrait: 'npc.hatman.idle', met: (S) => S.flags.met_hollis,
+    text: 'Compra y vende lo que NULL deja sin dueño. Cínico, gracioso y avaro con método. Dice que lo macabro es dejar que las cosas se pudran.' },
+  { id: 'aldric', name: 'Hermano Aldric', role: 'Sacerdote del Compilador Silencioso', portrait: 'npc.bearded.idle', met: (S) => S.flags.met_aldric,
+    text: 'Amable y peligroso a la vez. Cree que NULL es la corrección de un dios que leyó el mundo y encontró errores.' },
+  { id: 'tobin', name: 'Tobin el Viejo', role: 'Antiguo Registrador', portrait: 'npc.oldman.idle', met: (S) => S.flags.met_tobin || S.flags.town_arrived,
+    text: 'Pasó cuarenta años anotando nombres en el Libro hasta que el Libro empezó a borrarse solo. Habla en acertijos y nunca mira la primera página.' },
+  { id: 'sareth', name: 'Sareth, el Recolector', role: 'El que limpia', portrait: null, met: (S) => S.flags.ch1_done,
+    text: '«Nada es el único estado sin errores.» Una voz que habló en la Fortaleza. Cree que el mundo es una fuga de memoria y que liberarlo todo es misericordia.' },
+];
+
+export const REGIONS = [
+  { id: 'archive', name: 'El Archivo Hundido', icon: 'tower', mood: 'Silencio · asombro', text: 'La última biblioteca donde los libros todavía se leen solos. Verde, oro y polvo suspendido en la luz.', seen: (S) => true },
+  { id: 'town', name: 'Vigilia', icon: 'village', mood: 'Calidez · algo va mal', text: 'Cuarenta años con el sol a punto de ponerse. Nadie envejece, nadie se va. Sus relojes se pararon a las siete menos diez.', seen: (S) => S.flags.town_arrived },
+  { id: 'forest', name: 'El Bosque de las Raíces', icon: 'forest', mood: 'Belleza inquietante', text: 'El Códice dejó aquí frases a medio escribir. Las raíces tienen letras; los animales, sílabas que faltan.', seen: (S) => S.flags.forest_arrived },
+  { id: 'keep', name: 'La Fortaleza del Umbral', icon: 'castle', mood: 'Peligro · grandeza', text: 'Donde se decidía quién existía. Guarda la primera página del Registro, y algo la guarda a ella.', seen: (S) => S.flags.keep_arrived },
+];
