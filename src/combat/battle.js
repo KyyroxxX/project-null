@@ -1190,6 +1190,7 @@ export class BattleScene {
       const alpha = (e.fading ? Math.max(0, e.fading) : 1) * (e.alpha ?? 1);
       const sc = e.def.battleScale || 1;
       e.anim.draw(c, x, y, { flip, alpha, scale: sc });
+      if (e.def.tint) e.anim.draw(c, x, y, { flip, tint: e.def.tint, alpha: (e.def.tintA ?? 0.4) * alpha, scale: sc });
       if (frozen) e.anim.draw(c, x, y, { flip, tint: '#bfe8ff', alpha: 0.55 * alpha, scale: sc });
       else if (has(e, 'quemadura') && Math.random() < 0.35) this.G.particles.emit('ember', x + (Math.random() - 0.5) * 20, this.head(e) + 10, 1, { world: false });
       if (has(e, 'toxina') && Math.random() < 0.25) this.G.particles.emit('heal', x + (Math.random() - 0.5) * 18, this.head(e) + 10, 1, { world: false, color: '#9be06b', vy: [-20, -6] });

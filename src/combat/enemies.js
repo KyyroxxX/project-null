@@ -248,6 +248,33 @@ export const ENEMIES = {
       { id: 'arrollar', name: 'Arrollar', dmg: 36, kind: 'letal', w: 0 },
     ],
   },
+  // ═════════ Capítulo V · La Declaración ═════════
+  sareth: {
+    name: 'Sareth, el Recolector', anim: 'hero@ceniza.idle', attackAnim: 'hero@ceniza.attack', hp: 380, atk: 17, def: 6, posture: 170, ecos: 300, xp: 300, weak: ['luz'], resist: ['sombra'], fieldH: 48, battleScale: 1.6, faceRight: true, unique: true, miniboss: true, role: 'El que libera memoria',
+    aura: 'rgba(143,107,184,ALPHA)',
+    lore: 'Escribió su propia clase hace mucho, con todo el cuidado del mundo. El Compilador la borró en una línea. Desde entonces cree que lo único honesto es liberar la memoria antes de que alguien la borre por ti.',
+    moves: [
+      { id: 'tajo_s', name: 'Tajo de ceniza', dmg: 15, kind: 'normal', w: 3 },
+      { id: 'doble_s', name: 'Doble referencia', dmg: 8, kind: 'double', w: 2 },
+      { id: 'barrido_s', name: 'Barrido del Recolector', dmg: 16, kind: 'barrido', w: 2 },
+      { id: 'igual_no_mismo', name: '¿Igual o el mismo?', dmg: 22, kind: 'reaction', w: 2 },
+      { id: 'recolectar', name: 'Recolecta', kind: 'charge', w: 1, next: 'unset' },
+      { id: 'unset', name: 'unset($vey)', dmg: 32, kind: 'letal', w: 0 },
+    ],
+  },
+  compilador: {
+    name: 'El Compilador Silencioso', anim: 'en.ghost.idle', attackAnim: 'en.ghost.shriek', hp: 760, atk: 18, def: 6, posture: 240, ecos: 1000, xp: 800, weak: [], resist: [], fly: true, fieldH: 76, battleScale: 2.4, unique: true, boss: true, role: 'El autor que dejó de escribir',
+    aura: 'rgba(240,230,200,ALPHA)',
+    lore: 'El primer autor del Códice. Un día dejó de escribir y empezó solo a corregir: borrar lo que sobraba, retirar lo que no tenía clase. Hace siglos que no dice una palabra. Firma C. S.',
+    moves: [
+      { id: 'tachon', name: 'Tachón', dmg: 16, kind: 'normal', w: 3 },
+      { id: 'margen', name: 'Corrección al margen', dmg: 15, kind: 'barrido', w: 2 },
+      { id: 'lectura', name: 'Lectura en silencio', dmg: 24, kind: 'reaction', w: 2 },
+      { id: 'errata_c', name: 'Fe de erratas', dmg: 12, kind: 'corrupt', w: 1 },
+      { id: 'silenciar', name: 'Prepara el silencio', kind: 'charge', w: 0, next: 'retirar' },
+      { id: 'retirar', name: 'Retirar del programa', dmg: 30, kind: 'reaction', w: 0 },
+    ],
+  },
   muneco: {
     name: 'Muñeco de la Forja', anim: 'en.skeleton', hp: 9999, atk: 0, def: 0, posture: 60, ecos: 0, xp: 0, weak: [], resist: [], fieldH: 52, role: 'Banco de pruebas', dummy: true,
     lore: 'Un centinela vacío que los Escribas usaban para probar leyes nuevas.',

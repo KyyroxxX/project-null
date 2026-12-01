@@ -464,6 +464,139 @@ export const BOSSES = {
     drawFront(b, c) { if (b.introDark) { c.fillStyle = `rgba(0,0,0,${b.introDark})`; c.fillRect(0, 0, W, H); } },
   },
 
+  // ═════════ CAPÍTULO V · LA DECLARACIÓN ═════════
+  sareth: {
+    async intro(b) {
+      await say(b, [
+        'Sareth: Has llegado. Con tu molde a medio escribir y tus recuerdos en los bolsillos.',
+        'Sareth: Te voy a hacer la pregunta que el Compilador me hizo a mí: ¿eres *tú*, o solo alguien *igual* a ti? Si no sabes la diferencia, no hay nada que defender.',
+        'Ordo: Cuando pregunte, contesta en PHP. Igual no es lo mismo: `==` mira los datos, `===` mira si es el mismo objeto. Y cuando recolecte… esquiva. Ese unset no se para.',
+      ]);
+      await b.banner('Sareth, el Recolector', '¿Igual, o el mismo?', 'red');
+    },
+    challenge(b, e, m, flavor) {
+      if (m.id === 'igual_no_mismo') return makeChallenge(['tipado', 'comparar_objetos', 'array_objetos'][Math.floor(Math.random() * 3)], Math.random, { flavor });
+      return null;
+    },
+    async outro(b) {
+      await say(b, [
+        'Sareth se apoya en la espada. No sangra: se le caen letras, como a una página vieja.',
+        'Sareth: …Sabes la diferencia. Bien. Yo la olvidé el día que me borraron.',
+      ]);
+    },
+  },
+
+  // El Compilador Silencioso · jefe final del Libro I: lee, corrige y retira. Solo una Declaración lo detiene.
+  compilador: {
+    async intro(b) {
+      const G = b.G;
+      b.phase = 1;
+      G.audio.music(null, { fade: 0.5 });
+      b.introDark = 1;
+      await sleep(900);
+      G.renderer.flash('#f3ead2', 0.5);
+      b.introDark = 0.5;
+      await say(b, [
+        'No hay música. No hay viento. No hay nada que hacer ruido.',
+        'En el centro del Templo flota una figura enorme y encapuchada. Donde debería tener cara hay una luz fría. Lee un libro sin abrirlo. No tiene boca.',
+        'Ordo: …C. S. El Compilador Silencioso. El primer autor del Códice. Dicen que un día dejó de escribir y solo siguió corrigiendo.',
+        'Sareth: *(a tu lado, con la espada baja)* Lee tu código antes de que lo escribas. Corrige antes de que te equivoques. Y lo que no tiene clase… lo retira.',
+        'Ordo: Tres partes, Vey. Primero *lee*: te pedirá clases. Luego *corrige*: comparar, devolver objetos. Y al final… al final querrá retirarte. Para eso solo hay una respuesta.',
+      ]);
+      b.introDark = 0;
+      G.audio.music('boss2', { fade: 0.4, restart: true });
+      const cut = G.ui.add(el('div', 'cutin', `<div class="tx">El Compilador Silencioso<small>// C. S.</small></div>`));
+      G.audio.play('magic', { vol: 0.6, rate: 0.7 }); await sleep(1400); cut.remove();
+    },
+    moves(b, e) {
+      if (b.phase === 3) return e.def.moves.map(m => m.id === 'lectura' ? { ...m, w: 3 } : m);
+      return e.def.moves;
+    },
+    challenge(b, e, m, flavor) {
+      if (m.id === 'retirar') return declaracionFinal(flavor);
+      const pool = b.phase === 1 ? ['clases', 'setter', 'clases'] : ['comparar_objetos', 'tipado', 'array_objetos', 'composicion'];
+      return makeChallenge(pool[Math.floor(Math.random() * pool.length)], Math.random, { flavor: flavor + ` <i>${b.phase === 1 ? 'Lee.' : b.phase === 2 ? 'Corrige.' : 'Silencio.'}</i>` });
+    },
+    modifyDamage(b, e, dmg, el0) {
+      if (b.phase === 3 && el0) return Math.round(dmg * (b.lastWasCode ? 1.2 : 0.45));
+      return dmg;
+    },
+    onDamage(b, e) {
+      const k = e.hp / e.max;
+      if (b.phase === 1 && k <= 0.66 && e.hp > 0) { b.phase = 2; b.phasePending = 2; }
+      else if (b.phase === 2 && k <= 0.33 && e.hp > 0) { b.phase = 3; b.phasePending = 3; }
+      if (e.hp <= 1 && !b.declared && e.hp > 0) e.hp = 1;
+    },
+    async onRound(b) {
+      const G = b.G, e = b.enemies[0];
+      if (b.phasePending === 2) {
+        b.phasePending = 0;
+        G.renderer.flash('#f3ead2', 0.4);
+        await say(b, [
+          'El Compilador pasa una página que no existe. En el aire aparecen tachones.',
+          'Sareth: Ahora corrige. Te dirá que eres una copia, que devuelves nombres en vez de objetos, que comparas mal. Demuéstrale que no.',
+          'Sareth: …Y esta vez no estás solo. *(Levanta la espada.)*',
+        ]);
+        await b.banner('Segunda parte', 'Corrige', '');
+        e.queue = []; b.chooseIntents();
+        return;
+      }
+      if (b.phasePending === 3) {
+        b.phasePending = 0;
+        G.renderer.flash('#000', 0.6);
+        G.audio.music(null, { fade: 0.6 });
+        await say(b, [
+          'Silencio total. Tus pasos no suenan. Tu espada no suena. El acero apenas le roza.',
+          'Ordo: Ahora solo le llega lo que *escribes*. Y va a intentar retirarte. Cuando lo haga, declárate. Es la única línea que no puede corregir.',
+        ]);
+        await b.banner('Silencio', 'Solo el código suena', 'cyan');
+        e.queue = [e.def.moves.find(m => m.id === 'silenciar')]; b.chooseIntents();
+        return;
+      }
+      // Sareth lucha a tu lado desde la segunda parte
+      if (b.phase >= 2 && e && e.hp > 2 && !b.declared) {
+        const d = Math.max(1, Math.min(e.hp - 2, Math.round(e.max * 0.03)));
+        e.hp -= d; b.popup(e.x - 40, e.y - 110, '-' + d, 'status', 'Sareth'); b.refresh();
+      }
+    },
+    async afterEnemyAttack(b, e, m, outcome) {
+      const G = b.G;
+      if (m.id === 'retirar') {
+        if (b.lastReactionOk) {
+          b.lastReactionOk = false; b.declared = true;
+          await sleep(300);
+          const cut = G.ui.add(el('div', 'cutin', `<div class="tx">echo $yo->declarar();<small>Me llamo Vey.</small></div>`));
+          G.audio.play('unsheathe', { vol: 1 }); G.audio.music('choir', { fade: 0.4, restart: true }); await sleep(1600); cut.remove();
+          G.renderer.flash('#ffffff', 0.7); G.renderer.shake(8, 1);
+          b.fx('fx.lightning', e.x - 30, e.y); b.fx('fx.lightning', e.x + 30, e.y); b.fx('fx.spark', e.x, e.y - 60);
+          b.hitEnemy(e, null, { flat: e.hp, label: 'Declaración' });
+        } else {
+          await say(b, ['Ordo: ¡No pasa nada! Sigue aquí. Volverá a intentarlo, y volverás a escribir. Esta vez, despacio.']);
+          e.queue = [e.def.moves.find(x => x.id === 'silenciar')]; b.chooseIntents();
+        }
+        return;
+      }
+      if (!['reaction', 'corrupt'].includes(m.kind) || !b.lastReactionOk || e.hp <= 2) return;
+      b.lastReactionOk = false;
+      await sleep(200);
+      G.renderer.flash('#fff3cf', 0.3);
+      b.fx('fx.spark', e.x, e.y - 50);
+      e.posture -= e.postureMax * 0.2;
+      b.hitEnemy(e, null, { flat: Math.min(e.hp - 1, Math.round(e.max * 0.08)), label: b.phase === 1 ? 'Leído' : 'Corregido' });
+    },
+    async outro(b) {
+      const G = b.G;
+      await say(b, [
+        'El Compilador cierra el libro que nunca abrió. Por primera vez en siglos, inclina la cabeza: el gesto de un autor que lee una línea que no habría sabido escribir.',
+      ]);
+    },
+    drawBack(b, c) { glow(c, 380, 120, 260, 'rgba(243,234,210,ALPHA)', (b.phase === 3 ? 0.12 : 0.22) + Math.sin(b.t * 1.5) * 0.04); },
+    drawFront(b, c) {
+      if (b.introDark) { c.fillStyle = `rgba(0,0,0,${b.introDark})`; c.fillRect(0, 0, W, H); }
+      if (b.phase === 3 && !b.declared) { c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 0, W, H); }
+    },
+  },
+
   // ═════════ EL HEMICICLO DE LAS FORMAS (Desafío I) ═════════
   desbordado: {
     async intro(b) {
@@ -602,6 +735,23 @@ function santaEstado(b, first) {
   b.estado = ks[Math.floor(Math.random() * ks.length)];
   const e = b.enemies[0];
   if (e) b.popup(e.x - 70, e.y - 110, `case '${b.estado}':`, 'status', SANTA_ESTADOS[b.estado]);
+}
+
+// La Declaración final: la clase de Vey ya está escrita (la escribiste en el atril); falta crearte y decirlo
+function declaracionFinal(flavor) {
+  const CLS = 'class Vey {\n    public $nombre;\n    public $recuerdos = [];\n    public function __construct($nombre) {\n        $this->nombre = $nombre;\n    }\n    public function recordar($texto) {\n        $this->recuerdos[] = $texto;\n    }\n    public function declarar() {\n        return "Me llamo " . $this->nombre . " y recuerdo " . count($this->recuerdos) . " cosas.";\n    }\n}\n';
+  return {
+    concepts: ['clases'], title: 'Declárate', expectedTime: 45,
+    prompt: `${flavor} El Compilador va a retirarte del programa. Tu clase ya existe. Créate (<code>$yo</code>, con tu nombre), dale <em>dos</em> recuerdos y muestra <code>$yo->declarar()</code>.`,
+    starter: CLS + '█',
+    check: (r, code) => {
+      if (r.error) return { ok: false, msg: r.error.phpMessage };
+      if (!/new\s+Vey\s*\(/.test(code)) return { ok: false, msg: 'Créate: <code>$yo = new Vey("Vey");</code>' };
+      if (!/->declarar\s*\(/.test(code)) return { ok: false, msg: 'Llama a declarar(): <code>echo $yo->declarar();</code>' };
+      return /Me llamo .+ y recuerdo 2 cosas\./.test(r.output) ? { ok: true, msg: 'Declarado.' } : { ok: false, msg: `Sale «${r.output.trim()}». Dale exactamente dos recuerdos con recordar().` };
+    },
+    hints: ['Cuatro líneas: new, dos recordar y echo.', CLS.replace(/->/g, '-&gt;').replace(/^/, '<code>') + '$yo = new Vey("Vey");\n$yo-&gt;recordar("Hola, mundo");\n$yo-&gt;recordar("Las siete en punto");\necho $yo-&gt;declarar();</code>'],
+  };
 }
 
 // El Veredicto: la Parte IV del examen, dentro del combate

@@ -26,6 +26,7 @@ export async function chapter4End(scene) {
     { who: 'Vey', text: 'Entonces ayúdame a que esta vez dure.' },
     'Sareth: *(Se ríe, sin maldad.)* Nos veremos en el Silencio, viajero sin declarar. Lleva tu molde terminado. Si no, no tendrás nada que defender.',
     'Y se va, sin hacer ruido, como alguien que ya ha perdido demasiadas veces como para tener prisa.',
+    'Detrás de los hornos, donde antes solo había roca, el calor ha abierto una escalera que sube a la montaña.',
   ]);
   S.flags.ch4_done = true;
   G.game.addItem('tonico', 2); G.game.addItem('eter', 2);
@@ -35,7 +36,7 @@ export async function chapter4End(scene) {
   const card = G.ui.add(el('div', 'ch-end', `<div><div class="k">Fin del</div><h1>Capítulo IV</h1><div class="s">«Los Moldes»</div>
     <div class="next">Conceptos del capítulo: <b>${known}/4</b> · Conceptos totales: <b>${S.codex.length}</b> · Retos resueltos: <b>${S.stats.challenges}</b><br>
     La ciudad vuelve a tener moldes. Tú todavía no.<br>
-    <i>Capítulo V — La Declaración</i>: aún no escrito.</div>
+    <i>Capítulo V — La Declaración</i>: tras los hornos, una escalera sube a la montaña.</div>
     <div class="hint">Pulsa Enter para seguir explorando</div></div>`));
   requestAnimationFrame(() => card.classList.add('on'));
   await sleep(2500);

@@ -60,5 +60,16 @@ export const OBJECTIVES = [
   { when: F('fun_taller'), text: 'El yunque del taller' },
   { when: F('fun_censo'), text: 'Completa el censo de la ciudad' },
   { when: F('corcel_down'), text: 'Detén al Corcel sin Molde' },
-  { when: () => true, text: 'Fin del Capítulo IV' },
+  // ── Capítulo V · La Declaración ──
+  { when: F('cam_in'), text: 'Sube por la escalera tras los hornos de la Fundición' },
+  { when: F('cam_recuerdos'), text: 'Guarda tus recuerdos' },
+  { when: F('cam_primero'), text: 'Encuentra tu recuerdo más antiguo' },
+  { when: F('sareth_down'), text: 'Enfréntate a Sareth' },
+  { when: F('sil_in'), text: 'Entra en el Templo del Silencio' },
+  { when: F('sil_doble'), text: 'El espejo: el mismo, no uno igual' },
+  { when: F('sil_libro'), text: 'Lee el libro de correcciones' },
+  { when: F('sil_sareth'), text: 'Reescribe la clase de Sareth' },
+  { when: F('sil_pagina'), text: 'Declárate en la primera página' },
+  { when: F('compilador_down'), text: 'Enfréntate al Compilador Silencioso' },
+  { when: () => true, text: 'Fin del Libro I' },
 ];

@@ -162,7 +162,7 @@ export const FUNDICION = {
   lights: [{ x: 200, y: 200, r: 70, c: 'rgba(255,120,50,ALPHA)', a: 0.35 }, { x: 900, y: 200, r: 70, c: 'rgba(255,120,50,ALPHA)', a: 0.35 }, { x: 1600, y: 200, r: 90, c: 'rgba(255,120,50,ALPHA)', a: 0.4 }],
   exits: [
     { side: 'left', to: 'moldes', toX: 1940 },
-    { side: 'right', to: null, requires: () => false, blockedText: ['Más allá de los hornos solo hay roca y calor.'] },
+    { side: 'right', to: 'camino', toX: 60, requires: (S) => S.flags.ch4_done, blockedText: ['Más allá de los hornos solo hay roca y calor.'] },
   ],
 
   async onEnter(scene) {

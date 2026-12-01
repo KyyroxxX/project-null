@@ -335,7 +335,29 @@ export function paintMoldes(c, camX, t, area) {
   for (const l of area.lights || []) glow(c, l.x - camX, l.y, l.r || 46, l.c || 'rgba(255,214,140,ALPHA)', (l.a || 0.35) * flicker(t, l.x));
 }
 
-export const PAINTERS = { archive: paintArchive, town: paintTown, forest: paintForest, keep: paintKeep, hemiciclo: paintHemiciclo, torre: paintTorre, bucle: paintBucle, salinas: paintSalinas, moldes: paintMoldes };
+// ── Capítulo V ──
+// El Camino del Silencio: las montañas del atardecer (las del título), un sendero de piedra que sube hacia el Templo.
+export function paintCumbre(c, camX, t, area) {
+  const y0 = area.ground - 300;
+  drawParallax(c, img('env.dusk.bg'), camX, 0.02, y0, { scale: 2 });
+  glow(c, 360 - camX * 0.02, area.ground - 140, 130, 'rgba(255,170,90,ALPHA)', 0.28);
+  drawParallax(c, img('env.dusk.far'), camX, 0.08, y0, { scale: 2 });
+  drawParallax(c, img('env.dusk.mountains'), camX, 0.18, y0, { scale: 2 });
+  drawParallax(c, img('env.dusk.trees'), camX, 0.35, y0 + 6, { scale: 2 });
+  const g = c.createLinearGradient(0, 100, 0, area.ground);
+  g.addColorStop(0, 'rgba(40,20,40,0)'); g.addColorStop(1, 'rgba(12,8,20,.5)');
+  c.fillStyle = g; c.fillRect(0, 0, W, area.ground);
+  // sendero de piedra
+  c.fillStyle = '#120c16'; c.fillRect(0, area.ground, W, H - area.ground);
+  c.fillStyle = '#2b1f2e'; c.fillRect(0, area.ground, W, 2);
+  for (let k = Math.floor(camX / 18) - 1; k < Math.floor(camX / 18) + W / 18 + 2; k++) {
+    const x = Math.round(k * 18 - camX), h = 3 + ((k * 7) % 4);
+    c.fillStyle = 'rgba(90,70,90,.35)'; c.fillRect(x, area.ground + 4 + ((k * 5) % 9), 8 + (k % 3) * 3, h);
+  }
+  for (const l of area.lights || []) glow(c, l.x - camX, l.y, l.r || 50, l.c || 'rgba(255,190,120,ALPHA)', (l.a || 0.3) * flicker(t, l.x));
+}
+
+export const PAINTERS = { archive: paintArchive, town: paintTown, forest: paintForest, keep: paintKeep, hemiciclo: paintHemiciclo, torre: paintTorre, bucle: paintBucle, salinas: paintSalinas, moldes: paintMoldes, cumbre: paintCumbre };
 
 // Capa delantera opcional (niebla, viñeta, primer plano)
 export function paintFront(c, camX, t, area) {

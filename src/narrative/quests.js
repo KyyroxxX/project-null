@@ -67,6 +67,22 @@ export const QUESTS = [
     summary: 'El Compilador mandó retirar las clases de una ciudad entera. Sus vecinos siguen existiendo, pero sin molde se desdibujan. Darío, el último Moldeador, sabe fundirlos de nuevo; necesita a alguien que sepa escribirlos.',
   },
   {
+    id: 'main5', kind: 'principal', title: 'La Declaración', giver: 'Ordo', region: 'Capítulo V',
+    started: (S) => S.flags.cam_in, done: (S) => S.flags.ch5_done,
+    steps: [
+      { text: 'Subir por el Camino del Silencio.', done: (S) => S.flags.cam_in },
+      { text: 'Guardar los recuerdos que se te caen.', done: (S) => S.flags.cam_recuerdos },
+      { text: 'Encontrar el recuerdo más antiguo.', done: (S) => S.flags.cam_primero },
+      { text: 'Responder a Sareth: ¿igual, o el mismo?', done: (S) => S.flags.sareth_down },
+      { text: 'Distinguirte de tu copia en el espejo.', done: (S) => S.flags.sil_doble },
+      { text: 'Contar cuántas veces borraron a Sareth.', done: (S) => S.flags.sil_libro },
+      { text: 'Reescribir la clase de Sareth.', done: (S) => S.flags.sil_sareth },
+      { text: 'Declararte en la primera página.', done: (S) => S.flags.sil_pagina },
+      { text: 'Enfrentarte al Compilador Silencioso.', done: (S) => S.flags.ch5_done },
+    ],
+    summary: 'No saliste de ningún molde. La primera página dice «pendiente de declarar». En el Templo del Silencio, el Compilador corrige todo lo que no le cuadra. Sube con tus recuerdos y escribe tu clase entera.',
+  },
+  {
     id: 'maren', kind: 'secundaria', title: 'La silla vacía', giver: 'Maren', region: 'Vigilia',
     started: (S) => !!S.quests.maren, done: (S) => S.flags.maren_done,
     steps: [
@@ -112,7 +128,7 @@ export const CHARACTERS = [
   { id: 'tobin', name: 'Tobin el Viejo', role: 'Antiguo Registrador', portrait: 'npc.oldman.idle', met: (S) => S.flags.met_tobin || S.flags.town_arrived,
     text: 'Pasó cuarenta años anotando nombres en el Libro hasta que el Libro empezó a borrarse solo. Habla en acertijos y nunca mira la primera página.' },
   { id: 'sareth', name: 'Sareth, el Recolector', role: 'El que limpia', portrait: null, met: (S) => S.flags.ch1_done,
-    text: '«Nada es el único estado sin errores.» Una voz que habló en la Fortaleza. Cree que el mundo es una fuga de memoria y que liberarlo todo es misericordia.' },
+    text: (S) => S.flags.sil_sareth ? 'Escribió su propia clase y el Compilador se la borró dos veces. Vey se la reescribió con una sola condición: que su memoria no se pudiera vaciar. Ahora ayuda a Darío a fundir moldes para los que los perdieron.' : '«Nada es el único estado sin errores.» Una voz que habló en la Fortaleza. Cree que el mundo es una fuga de memoria y que liberarlo todo es misericordia.' },
 ];
 
 // El plano del Hemiciclo (Desafío I): el Atrio en el centro y cada sala en un radio
@@ -137,5 +153,7 @@ export const REGIONS = [
   { id: 'capilla', name: 'La Capilla de Sal', icon: 'candle', mood: 'Devoción · miedo', text: 'Columnas, bancos y vidrieras de sal. Un cartel ruega no hablar. Aquí guarda la Santa las voces que se lleva.', seen: (S) => S.flags.cap_in },
   { id: 'moldes', name: 'La Ciudad de los Moldes', icon: 'village', mood: 'Noche · olvido', text: 'Farolas encendidas y vecinos translúcidos que no recuerdan de qué clase son. El Compilador borró sus moldes.', seen: (S) => S.flags.mol_in },
   { id: 'fundicion', name: 'La Fundición', icon: 'gauntlet', mood: 'Calor · trabajo', text: 'Hornos, canales de bronce y yunques donde se vertían las clases de la ciudad.', seen: (S) => S.flags.fun_in },
+  { id: 'camino', name: 'El Camino del Silencio', icon: 'tower', mood: 'Atardecer · memoria', text: 'Una escalera de piedra que sube a la montaña. Desde arriba se ve todo el viaje.', seen: (S) => S.flags.cam_in },
+  { id: 'silencio', name: 'El Templo del Silencio', icon: 'candle', mood: 'Silencio · juicio', text: 'Donde el Compilador corregía el Códice. Aquí no suena nada hasta que alguien escribe.', seen: (S) => S.flags.sil_in },
   { id: 'keep', name: 'La Fortaleza del Umbral', icon: 'castle', mood: 'Peligro · grandeza', text: 'Donde se decidía quién existía. Guarda la primera página del Registro, y algo la guarda a ella.', seen: (S) => S.flags.keep_arrived },
 ];
