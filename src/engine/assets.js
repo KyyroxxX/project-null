@@ -20,7 +20,7 @@ const IMAGES = {
   'en.ghoul': 'enemies/burning-ghoul.png', 'en.skull.salt': 'enemies/fire-skull-no-fire.png', 'en.wolf': 'enemies/wolf-run.png', 'en.wizard': 'enemies/wizard.png',
   // Jefes
   'boss.demon.idle': 'bosses/demon-idle.png', 'boss.demon.attack': 'bosses/demon-attack.png', 'boss.demon.breath': 'bosses/breath-fire.png',
-  'boss.nightmare.idle': 'bosses/nightmare-idle.png', 'boss.beast.idle': 'bosses/hell-beast-idle.png', 'boss.beast.breath': 'bosses/hell-beast-breath.png',
+  'boss.nightmare.idle': 'bosses/nightmare-idle.png', 'boss.nightmare.gallop': 'bosses/nightmare-galloping.png', 'boss.beast.idle': 'bosses/hell-beast-idle.png', 'boss.beast.breath': 'bosses/hell-beast-breath.png',
   // Efectos
   'fx.death': 'fx/enemy-death.png', 'fx.fireball': 'fx/fireball.png',
   // Escenarios
@@ -35,6 +35,7 @@ const IMAGES = {
   'env.cem.moon': 'env/cemetery/bg-moon.png', 'env.cem.mountains': 'env/cemetery/bg-mountains.png', 'env.cem.graveyard': 'env/cemetery/bg-graveyard.png', 'env.cem.tiles': 'env/cemetery/tileset.png',
   'env.cem.statue': 'env/cemetery/statue.png', 'env.cem.tree3': 'env/cemetery/tree-3.png', 'env.cem.tree1': 'env/cemetery/tree-1.png', 'env.cem.tree2': 'env/cemetery/tree-2.png', 'env.cem.stone1': 'env/cemetery/stone-1.png', 'env.cem.stone2': 'env/cemetery/stone-2.png', 'env.cem.stone3': 'env/cemetery/stone-3.png', 'env.cem.stone4': 'env/cemetery/stone-4.png', 'env.cem.bushL': 'env/cemetery/bush-large.png',
   'env.church.bgs': 'env/church/backgrounds.png', 'env.church.column': 'env/church/column.png', 'env.church.tiles': 'env/church/tileset.png',
+  'env.nt.sky': 'env/nighttown/sky.png', 'env.nt.clouds': 'env/nighttown/clouds.png', 'env.nt.mountains': 'env/nighttown/mountains.png', 'env.nt.lights': 'env/nighttown/mountains-lights.png', 'env.nt.forest': 'env/nighttown/forest.png', 'env.nt.far': 'env/nighttown/far-buildings.png', 'env.nt.town': 'env/nighttown/town.png',
   'env.horror.clouds': 'env/horror/clouds.png', 'env.horror.town': 'env/horror/town.png',
   'env.dusk.bg': 'env/dusk/parallax-mountain-bg.png', 'env.dusk.far': 'env/dusk/parallax-mountain-montain-far.png', 'env.dusk.mountains': 'env/dusk/parallax-mountain-mountains.png',
   'env.dusk.trees': 'env/dusk/parallax-mountain-trees.png', 'env.dusk.fg': 'env/dusk/parallax-mountain-foreground-trees.png',
@@ -108,6 +109,7 @@ const ANIM_DEFS = {
   'en.angel.atk': { frames: 'en.angel.atk', fw: 122, fh: 117, n: 3, fps: 8, loop: false, ox: 61, oy: 108 },
   'boss.demon.idle': { img: 'boss.demon.idle', fw: 160, fh: 144, n: 6, fps: 7, ox: 80, oy: 140 },
   'boss.demon.attack': { img: 'boss.demon.attack', fw: 240, fh: 192, n: 11, fps: 12, loop: false, ox: 128, oy: 188 },
+  'boss.nightmare.gallop': { img: 'boss.nightmare.gallop', fw: 144, fh: 96, n: 4, fps: 10, loop: false, ox: 72, oy: 92 },
   'boss.nightmare.idle': { img: 'boss.nightmare.idle', fw: 128, fh: 96, n: 4, fps: 7, ox: 64, oy: 92 },
   'boss.beast.idle': { img: 'boss.beast.idle', fw: 55, fh: 67, n: 6, fps: 8, ox: 27, oy: 67 },
   'boss.beast.breath': { img: 'boss.beast.breath', fw: 64, fh: 64, n: 4, fps: 8, loop: false, ox: 30, oy: 64 },

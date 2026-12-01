@@ -5,6 +5,7 @@ import { FOREST } from './areas/forest.js';
 import { KEEP } from './areas/keep.js';
 import { TORRE, BUCLE } from './areas/chapter2.js';
 import { SALINAS, CAPILLA } from './areas/chapter3.js';
+import { MOLDES, FUNDICION } from './areas/chapter4.js';
 import { HEMI_ATRIO, HEMI_GALERIA, HEMI_MATRICES, HEMI_CLAUSTRO, HEMI_FORJA, HEMI_REGISTRO, HEMI_TRIBUNAL } from './areas/hemiciclo.js';
 
 export const AREAS = {
@@ -13,6 +14,8 @@ export const AREAS = {
   torre: TORRE, bucle: BUCLE,
   // Capítulo III · Las Salinas Mudas
   salinas: SALINAS, capilla: CAPILLA,
+  // Capítulo IV · Los Moldes
+  moldes: MOLDES, fundicion: FUNDICION,
   // Desafío I · El Hemiciclo de las Formas
   hemi_atrio: HEMI_ATRIO, hemi_galeria: HEMI_GALERIA, hemi_matrices: HEMI_MATRICES, hemi_claustro: HEMI_CLAUSTRO,
   hemi_forja: HEMI_FORJA, hemi_registro: HEMI_REGISTRO, hemi_tribunal: HEMI_TRIBUNAL,

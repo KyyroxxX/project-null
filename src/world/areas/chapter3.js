@@ -153,7 +153,7 @@ export const CAPILLA = {
   lights: [{ x: 300, y: 150, c: 'rgba(220,235,255,ALPHA)' }, { x: 1000, y: 150, c: 'rgba(220,235,255,ALPHA)' }, { x: 1500, y: 140, r: 80, c: 'rgba(230,236,255,ALPHA)', a: 0.35 }],
   exits: [
     { side: 'left', to: 'salinas', toX: 2240 },
-    { side: 'right', to: null, requires: () => false, blockedText: ['Detrás del altar solo hay sal, compacta como roca.'] },
+    { side: 'right', to: 'moldes', toX: 60, requires: (S) => S.flags.ch3_done, blockedText: ['Detrás del altar solo hay sal, compacta como roca.'] },
   ],
 
   async onEnter(scene) {

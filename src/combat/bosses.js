@@ -361,6 +361,109 @@ export const BOSSES = {
     drawFront(b, c) { if (b.introDark) { c.fillStyle = `rgba(0,0,0,${b.introDark})`; c.fillRect(0, 0, W, H); } },
   },
 
+  // ═════════ CAPÍTULO IV · LOS MOLDES ═════════
+  gato_sin_clase: {
+    async intro(b) {
+      await say(b, [
+        'El gato del Moldeador salta desde un tejado. Tiene siete colas, luego cinco, luego nueve: se inventa propiedades mientras te mira.',
+        'Darío: ¡Es un objeto sin clase! Lo que le preguntes, lo improvisa. Cuando se invente una propiedad, escríbele un molde de verdad.',
+      ]);
+      await b.banner('El Gato sin Clase', 'Dale un molde a lo que improvisa', 'red');
+    },
+    challenge(b, e, m, flavor) {
+      if (m.id === 'propiedad') return makeChallenge(Math.random() < 0.6 ? 'clases' : 'setter', Math.random, { flavor });
+      return null;
+    },
+    async outro(b) { await say(b, ['El gato se sienta y se lame una pata. Una cola. Una sola. Parece aliviado.', 'Darío: Bien, Mostaza. Ya eres un gato. Con eso basta.']); },
+  },
+
+  // El Corcel sin Molde · jefe del Capítulo IV: su armadura es una propiedad; cada reto resuelto es un setter que la baja.
+  corcel_sin_molde: {
+    async intro(b) {
+      const G = b.G;
+      b.phase = 1; b.armadura = 3; b.rounds = 0;
+      G.audio.music(null, { fade: 0.3 });
+      b.introDark = 0.85;
+      await sleep(500);
+      G.audio.play('giant', { vol: 0.8, rate: 0.9 }); G.renderer.shake(5, 1.2); G.renderer.flash('#ff9a4a', 0.35);
+      await sleep(700);
+      b.introDark = 0.3;
+      await say(b, [
+        'Darío: El primer objeto de la Fundición. Su clase decía: «la armadura nunca pasa de 3». La borraron… y la armadura no ha dejado de crecer.',
+        'Ordo: Mira su armadura como una *propiedad*: `$this->armadura`. Con 3, tus golpes rebotan. Cada vez que resuelvas su molde roto, es un setter que se la baja.',
+        'Darío: Y no le des tiempo: cada pocas vueltas se refunde y la sube otra vez.',
+      ]);
+      b.introDark = 0;
+      G.audio.music('boss', { fade: 0.2, restart: true });
+      const cut = G.ui.add(el('div', 'cutin', `<div class="tx">El Corcel sin Molde<small>$this->armadura = 3;</small></div>`));
+      G.audio.play('roar', { vol: 0.8, rate: 0.8 }); await sleep(1200); cut.remove();
+    },
+    moves(b, e) {
+      if (b.phase === 1) return e.def.moves.filter(m => m.id !== 'encabritarse');
+      return e.def.moves.map(m => m.id === 'instanciar' ? { ...m, w: 1 } : m);
+    },
+    challenge(b, e, m, flavor) {
+      const pool = b.phase === 1 ? ['clases', 'setter', 'clases'] : ['composicion', 'array_objetos', 'setter', 'comparar_objetos'];
+      return makeChallenge(pool[Math.floor(Math.random() * pool.length)], Math.random, { flavor: flavor + ` <i>$this->armadura = ${b.armadura};</i>` });
+    },
+    modifyDamage(b, e, dmg, el0) {
+      if (!el0) return dmg;
+      return Math.round(dmg * [1.3, 1.0, 0.75, 0.5][b.armadura ?? 3]);
+    },
+    onDamage(b, e) { if (b.phase === 1 && e.hp / e.max <= 0.5 && e.hp > 0) { b.phase = 2; b.phasePending = 2; } },
+    async onRound(b) {
+      const G = b.G, e = b.enemies[0];
+      if (b.phasePending === 2) {
+        b.phasePending = 0;
+        G.renderer.flash('#000', 0.5);
+        G.audio.music('boss2', { fade: 0.6, restart: true });
+        await say(b, [
+          'El corcel relincha y de su humo salen siluetas: instancias, copias vacías, sin clase.',
+          'Darío: ¡Está haciendo new sin molde! Ahora sus moldes rotos piden *objetos dentro de objetos* y *arrays de objetos*.',
+          'Ordo: Y cuando se encabrite, ni se te ocurra parar. Esquiva.',
+        ]);
+        await b.banner('Segunda forja', 'Objetos que guardan objetos', 'cyan');
+        e.queue = [e.def.moves.find(m => m.id === 'instanciar')]; b.chooseIntents();
+        return;
+      }
+      if (!e || e.hp <= 0) return;
+      b.rounds = (b.rounds || 0) + 1;
+      if (b.rounds % 3 === 0 && b.armadura < 3) {
+        b.armadura++;
+        b.popup(e.x - 60, e.y - 120, `$this->armadura = ${b.armadura};`, 'status', 'Se refunde');
+        G.audio.play('heavy', { vol: 0.5, rate: 1.3 });
+      }
+    },
+    async afterEnemyAttack(b, e, m, outcome) {
+      if (!['reaction', 'corrupt'].includes(m.kind) || !b.lastReactionOk || e.hp <= 0) return;
+      b.lastReactionOk = false;
+      const G = b.G;
+      await sleep(250);
+      const prev = b.armadura;
+      b.armadura = Math.max(0, b.armadura - 1);
+      const cut = G.ui.add(el('div', 'cutin', `<div class="tx">setArmadura(${b.armadura});<small>${prev} → ${b.armadura}</small></div>`));
+      G.audio.play('unsheathe', { vol: 0.9 }); await sleep(1000); cut.remove();
+      G.renderer.flash('#ffd9a0', 0.35);
+      b.fx('fx.spark', e.x, e.y - 30);
+      b.rounds = 0;
+      e.posture -= e.postureMax * 0.25;
+      b.hitEnemy(e, null, { flat: Math.round(e.max * 0.08), label: 'Setter' });
+    },
+    async outro(b) {
+      const G = b.G;
+      G.audio.music('choir', { fade: 1 });
+      await say(b, [
+        'La armadura de bronce se abre como un molde al enfriarse. Dentro hay un caballo. Solo un caballo, cansado, que agacha la cabeza y deja que Darío le toque el cuello.',
+        'Darío: Ya está. Ya tienes clase otra vez. Ya puedes parar de crecer.',
+      ]);
+    },
+    drawBack(b, c) {
+      const k = 0.12 + (b.armadura ?? 3) * 0.05;
+      glow(c, 380, 140, 230, b.phase === 2 ? 'rgba(127,214,232,ALPHA)' : 'rgba(255,150,80,ALPHA)', k + Math.sin(b.t * 2) * 0.04);
+    },
+    drawFront(b, c) { if (b.introDark) { c.fillStyle = `rgba(0,0,0,${b.introDark})`; c.fillRect(0, 0, W, H); } },
+  },
+
   // ═════════ EL HEMICICLO DE LAS FORMAS (Desafío I) ═════════
   desbordado: {
     async intro(b) {

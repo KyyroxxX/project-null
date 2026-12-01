@@ -21,6 +21,7 @@ export const EQUIPMENT = {
   sello_examinador: { slot: 'seal', name: 'Sello del Examinador', desc: 'Las ventanas de código duran un 15% más y cada ejecución perfecta restaura 2 de foco.', time: 0.15, perfectFoco: 2, def: 1 },
   contrapeso: { slot: 'seal', name: 'Contrapeso del Péndulo', desc: '+2 de defensa; cada esquiva o parada perfecta restaura 1 de foco.', def: 2, perfectFoco: 1 },
   pizarra_sal: { slot: 'relic', name: 'Pizarra de Sal', desc: 'La pizarra de la Loba Blanca. Las ventanas de código duran un 15% más.', time: 0.15 },
+  sello_moldeador: { slot: 'seal', name: 'Sello del Moldeador', desc: 'El sello de Darío. +1 de defensa, las ventanas de código duran un 10% más y cada esquiva o parada perfecta restaura 1 de foco.', def: 1, time: 0.1, perfectFoco: 1 },
   reliquia_apuntes: { slot: 'relic', name: 'Apuntes de Ida', desc: 'Las pistas en combate no cuestan foco y las ventanas duran un 10% más.', hintFree: true, time: 0.1 },
   sello_eco: { slot: 'seal', name: 'Sello del Eco', desc: 'Cada ejecución perfecta restaura 3 de foco.', perfectFoco: 3 },
 };

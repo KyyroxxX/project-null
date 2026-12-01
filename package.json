@@ -6,6 +6,6 @@
   "description": "PROJECT: NULL — The Fallen Realm. Un RPG 2D donde programar es la magia.",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/syntax.js && node tests/run.js && node tests/challenges.js && node tests/depurar.js && node tests/forge.js && node tests/bank.js && node tests/chapter2.js && node tests/chapter3.js"
+    "test": "node tests/syntax.js && node tests/run.js && node tests/challenges.js && node tests/depurar.js && node tests/forge.js && node tests/bank.js && node tests/chapter2.js && node tests/chapter3.js && node tests/chapter4.js"
   }
 }

@@ -323,7 +323,13 @@ export function openGrimoire(G, task) {
       const result = runPHP(task.prelude ? task.prelude + '\n' + code : code, { vars: task.vars, functions: task.functions, maxSteps: task.maxSteps || 200000, seed: task.seed });
       if (pl && result.error) { result.error.line = Math.max(1, result.error.line - pl); }
       if (pl) result.trace = result.trace.filter(t => t.line > pl).map(t => ({ ...t, line: t.line - pl }));
-      const verdict = result.error ? { ok: false } : (task.check ? task.check(result, code) : { ok: true });
+      // Con un error de PHP el reto no se supera, pero si el puzle reconoce el fallo (un diagnóstico con nombre propio), se muestra también
+      let verdict;
+      if (result.error) {
+        let hint = null;
+        try { const v = task.check && task.check(result, code); if (v && !v.ok && v.msg && v.msg !== result.error.phpMessage && !String(v.msg).includes(result.error.phpMessage)) hint = v.msg; } catch { hint = null; }
+        verdict = { ok: false, hint };
+      } else verdict = task.check ? task.check(result, code) : { ok: true };
       showResult(result, verdict);
       await animateTrace(result);
       if (task.onRun) task.onRun(result, verdict);
@@ -348,8 +354,9 @@ export function openGrimoire(G, task) {
         if (why) html += `<div class="why">${esc(why)}</div>`;
       }
       for (const w of result.warnings.slice(0, 2)) html += `<div class="warn">${esc(w.phpMessage)}${w.explanation ? ' — ' + esc(w.explanation) : ''}</div>`;
-      if (!result.error && verdict.msg) html += `<div class="verdict ${verdict.ok ? 'ok' : 'no'}">${verdict.ok ? "◆ " : "◇ "}${esc(verdict.msg)}</div>`;
+      if (!result.error && verdict.msg) html += `<div class="verdict ${verdict.ok ? 'ok' : 'no'}">${verdict.ok ? "◆ " : "◇ "}${esc(verdict.msg).replace(/&lt;(\/?)(code|em|i|b)&gt;/g, '<$1$2>')}</div>`;
       else if (!result.error && verdict.ok) html += `<div class="verdict ok">◆ La ley responde.</div>`;
+      if (result.error && verdict.hint) html += `<div class="verdict no">◇ ${esc(verdict.hint).replace(/&lt;(\/?)(code|em|i|b)&gt;/g, '<$1$2>')}</div>`;
       out.innerHTML = html;
       render();
       setLineHl(hlErr, result.error ? result.error.line : 0);

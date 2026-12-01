@@ -51,6 +51,22 @@ export const QUESTS = [
     summary: 'Al norte de Vigilia nadie habla. Una Santa de alas de sal se llevó las voces «para que nadie se equivoque». Las palabras se han secado en el suelo, y alguien tendrá que limpiarlas, partirlas y volver a juntarlas.',
   },
   {
+    id: 'main4', kind: 'principal', title: 'Los Moldes', giver: 'Darío', region: 'Capítulo IV',
+    started: (S) => S.flags.mol_in, done: (S) => S.flags.ch4_done,
+    steps: [
+      { text: 'Cruzar la grieta de la Capilla hasta la Ciudad de los Moldes.', done: (S) => S.flags.mol_in },
+      { text: 'Fundir el primer molde con Darío.', done: (S) => S.flags.mol_farol },
+      { text: 'Escribir el constructor de los vecinos.', done: (S) => S.flags.mol_vecino },
+      { text: 'Enseñar a los vecinos a presentarse.', done: (S) => S.flags.mol_presentarse },
+      { text: 'Apartar al Gato sin Clase.', done: (S) => S.flags.gato_down },
+      { text: 'El yunque de la regla: un setter.', done: (S) => S.flags.fun_setter },
+      { text: 'El yunque del taller: objetos dentro de objetos.', done: (S) => S.flags.fun_taller },
+      { text: 'El censo: un array de objetos.', done: (S) => S.flags.fun_censo },
+      { text: 'Detener al Corcel sin Molde.', done: (S) => S.flags.ch4_done },
+    ],
+    summary: 'El Compilador mandó retirar las clases de una ciudad entera. Sus vecinos siguen existiendo, pero sin molde se desdibujan. Darío, el último Moldeador, sabe fundirlos de nuevo; necesita a alguien que sepa escribirlos.',
+  },
+  {
     id: 'maren', kind: 'secundaria', title: 'La silla vacía', giver: 'Maren', region: 'Vigilia',
     started: (S) => !!S.quests.maren, done: (S) => S.flags.maren_done,
     steps: [
@@ -83,6 +99,8 @@ export const CHARACTERS = [
     text: 'Paró el reloj de la ciudad para que su marido, Tomás, no muriera a las siete. Lleva cuarenta años a su lado, gastándose un poco cada vuelta. El código se lo dio «un hombre amable».' },
   { id: 'oriol', name: 'Oriol', role: 'Pregonero de las Salinas', portrait: 'hero@monje.idle', met: (S) => S.flags.oriol_met,
     text: 'Monje y pregonero. Lleva cuarenta años sin poder decir nada y escribe en una pizarra de sal que la sal le estropea. Cuando recupera la voz, lo primero que hace es anunciar el precio de la sal.' },
+  { id: 'dario', name: 'Darío', role: 'El último Moldeador', portrait: 'hero@ceniza.idle', met: (S) => S.flags.dario_met,
+    text: 'Armadura gastada y mandil de cuero. Fundía los moldes de los que salía cada vecino de su ciudad. Fue el primero en darse cuenta de que Vey no salió de ningún molde, y el primero en no tenerle miedo por eso.' },
   { id: 'ordo', name: 'Ordo', role: 'El último índice del Archivo', portrait: 'ordo', met: (S) => S.flags.ordo_met,
     text: 'Una llama azul que flota y piensa demasiado. Fue el índice de todo el Archivo Hundido; ahora es el índice de casi nada, y lo lleva con un sarcasmo profesional. Sabe más de lo que dice.' },
   { id: 'maren', name: 'Maren', role: 'Posadera de Vigilia', portrait: 'npc.woman.idle', met: (S) => S.flags.met_maren,
@@ -117,5 +135,7 @@ export const REGIONS = [
   { id: 'bucle', name: 'Vigilia, 18:50', icon: 'vortex', mood: 'Repetición · melancolía', text: 'La ciudad tal y como la ejecuta el reloj: la misma tarde, una vuelta tras otra.', seen: (S) => S.flags.bucle_in },
   { id: 'salinas', name: 'Las Salinas Mudas', icon: 'moon', mood: 'Silencio · blancura', text: 'Una llanura de sal al norte de Vigilia. En las eras no se seca agua: se secan palabras.', seen: (S) => S.flags.sal_in },
   { id: 'capilla', name: 'La Capilla de Sal', icon: 'candle', mood: 'Devoción · miedo', text: 'Columnas, bancos y vidrieras de sal. Un cartel ruega no hablar. Aquí guarda la Santa las voces que se lleva.', seen: (S) => S.flags.cap_in },
+  { id: 'moldes', name: 'La Ciudad de los Moldes', icon: 'village', mood: 'Noche · olvido', text: 'Farolas encendidas y vecinos translúcidos que no recuerdan de qué clase son. El Compilador borró sus moldes.', seen: (S) => S.flags.mol_in },
+  { id: 'fundicion', name: 'La Fundición', icon: 'gauntlet', mood: 'Calor · trabajo', text: 'Hornos, canales de bronce y yunques donde se vertían las clases de la ciudad.', seen: (S) => S.flags.fun_in },
   { id: 'keep', name: 'La Fortaleza del Umbral', icon: 'castle', mood: 'Peligro · grandeza', text: 'Donde se decidía quién existía. Guarda la primera página del Registro, y algo la guarda a ella.', seen: (S) => S.flags.keep_arrived },
 ];

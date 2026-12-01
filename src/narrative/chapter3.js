@@ -26,6 +26,7 @@ export async function chapter3End(scene) {
     'Aldric: El Compilador Silencioso. Firma así sus correcciones. Yo las leía en voz alta cada mañana.',
     { who: 'Vey', text: 'Me ha puesto en su lista de tareas.' },
     'Ordo: Felicidades. Nadie había llegado tan arriba. Primero Sareth, ahora el dios de Aldric. Coleccionas enemigos con mucho criterio.',
+    'Detrás del altar, donde antes había sal compacta, se ha abierto una grieta. Al otro lado se ven luces de ciudad.',
   ]);
   S.flags.ch3_done = true;
   G.game.addItem('tonico', 2); G.game.addItem('eter', 1);
@@ -35,7 +36,7 @@ export async function chapter3End(scene) {
   const card = G.ui.add(el('div', 'ch-end', `<div><div class="k">Fin del</div><h1>Capítulo III</h1><div class="s">«Las Salinas Mudas»</div>
     <div class="next">Conceptos del capítulo: <b>${known}/4</b> · Conceptos totales: <b>${S.codex.length}</b> · Retos resueltos: <b>${S.stats.challenges}</b><br>
     Las Salinas vuelven a sonar.<br>
-    <i>Capítulo IV — Los Moldes</i>: aún no escrito.</div>
+    <i>Capítulo IV — Los Moldes</i>: cruza la grieta detrás del altar.</div>
     <div class="hint">Pulsa Enter para seguir explorando</div></div>`));
   requestAnimationFrame(() => card.classList.add('on'));
   await sleep(2500);

@@ -49,5 +49,16 @@ export const OBJECTIVES = [
   { when: F('cap_voces'), text: 'Lee el registro de voces' },
   { when: F('cap_atril'), text: 'Escribe en el atril de la Santa' },
   { when: F('santa_down'), text: 'Derrota a la Santa de Sal' },
-  { when: () => true, text: 'Fin del Capítulo III' },
+  // ── Capítulo IV · Los Moldes ──
+  { when: F('mol_in'), text: 'Cruza la grieta detrás del altar de la Capilla' },
+  { when: F('mol_farol'), text: 'Habla con el hombre sólido del mandil' },
+  { when: F('mol_vecino'), text: 'Escribe el molde de los vecinos' },
+  { when: F('mol_presentarse'), text: 'Dale voz al molde' },
+  { when: F('gato_down'), text: 'Aparta al Gato sin Clase' },
+  { when: F('fun_in'), text: 'Entra en la Fundición' },
+  { when: F('fun_setter'), text: 'El yunque de la regla' },
+  { when: F('fun_taller'), text: 'El yunque del taller' },
+  { when: F('fun_censo'), text: 'Completa el censo de la ciudad' },
+  { when: F('corcel_down'), text: 'Detén al Corcel sin Molde' },
+  { when: () => true, text: 'Fin del Capítulo IV' },
 ];

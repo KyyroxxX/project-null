@@ -221,6 +221,33 @@ export const ENEMIES = {
       { id: 'sentencia_muda', name: 'Sentencia muda', dmg: 34, kind: 'letal', w: 0 },
     ],
   },
+  // ═════════ Capítulo IV · Los Moldes ═════════
+  gato_sin_clase: {
+    name: 'El Gato sin Clase', anim: 'en.gato', hp: 260, atk: 15, def: 4, posture: 140, ecos: 180, xp: 160, weak: ['hielo'], resist: ['fuego'], fieldH: 50, battleScale: 1.5, unique: true, miniboss: true, role: 'stdClass',
+    aura: 'rgba(255,150,80,ALPHA)',
+    lore: 'El gato del Moldeador. Cuando NULL borró las clases de la ciudad, él siguió existiendo sin molde: un objeto genérico que se inventa propiedades sobre la marcha. Hoy tiene siete colas. Mañana, quién sabe.',
+    moves: [
+      { id: 'zarpazo_g', name: 'Zarpazo', dmg: 8, kind: 'double', w: 3, el: 'fuego' },
+      { id: 'propiedad', name: 'Se inventa una propiedad', dmg: 21, kind: 'reaction', w: 2 },
+      { id: 'cola', name: 'Coletazo', dmg: 15, kind: 'barrido', w: 2 },
+      { id: 'instanciar_g', name: 'new Instancia()', kind: 'summon', w: 1, summon: 'instancia' },
+      { id: 'erizar', name: 'Se eriza', kind: 'charge', w: 1, next: 'abalanzarse' },
+      { id: 'abalanzarse', name: 'Se abalanza', dmg: 27, kind: 'letal', w: 0, el: 'fuego' },
+    ],
+  },
+  corcel_sin_molde: {
+    name: 'El Corcel sin Molde', anim: 'boss.nightmare.idle', attackAnim: 'boss.nightmare.gallop', hp: 580, atk: 17, def: 6, posture: 200, ecos: 700, xp: 520, weak: [], resist: [], fieldH: 86, battleScale: 1.15, unique: true, boss: true, role: 'La primera instancia',
+    lore: 'El primer objeto que salió de la Fundición, antes incluso que los vecinos. Cuando borraron su clase, su armadura de bronce siguió creciendo sin regla. Solo un setter con criterio puede bajársela.',
+    moves: [
+      { id: 'coz', name: 'Coz de bronce', dmg: 16, kind: 'normal', w: 3 },
+      { id: 'galope', name: 'Galope', dmg: 15, kind: 'barrido', w: 2 },
+      { id: 'molde_roto', name: 'Molde roto', dmg: 23, kind: 'reaction', w: 2 },
+      { id: 'humo', name: 'Humo de fundición', dmg: 12, kind: 'corrupt', w: 1, el: 'fuego' },
+      { id: 'instanciar', name: 'new Instancia()', kind: 'summon', w: 0, summon: 'instancia' },
+      { id: 'encabritarse', name: 'Se encabrita', kind: 'charge', w: 1, next: 'arrollar' },
+      { id: 'arrollar', name: 'Arrollar', dmg: 36, kind: 'letal', w: 0 },
+    ],
+  },
   muneco: {
     name: 'Muñeco de la Forja', anim: 'en.skeleton', hp: 9999, atk: 0, def: 0, posture: 60, ecos: 0, xp: 0, weak: [], resist: [], fieldH: 52, role: 'Banco de pruebas', dummy: true,
     lore: 'Un centinela vacío que los Escribas usaban para probar leyes nuevas.',

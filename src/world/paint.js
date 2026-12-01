@@ -313,7 +313,29 @@ export function paintSalinas(c, camX, t, area) {
   for (const l of area.lights || []) glow(c, l.x - camX, l.y, l.r || 50, l.c || 'rgba(200,220,255,ALPHA)', (l.a || 0.25) * flicker(t, l.x));
 }
 
-export const PAINTERS = { archive: paintArchive, town: paintTown, forest: paintForest, keep: paintKeep, hemiciclo: paintHemiciclo, torre: paintTorre, bucle: paintBucle, salinas: paintSalinas };
+// ── Capítulo IV ──
+// La Ciudad de los Moldes: ciudad nocturna verdosa (GothicVania Patreon, night town) con farolas y adoquines.
+export function paintMoldes(c, camX, t, area) {
+  const sc = H / 224;
+  drawParallax(c, img('env.nt.sky'), camX, 0.0, 0, { scale: sc });
+  drawParallax(c, img('env.nt.clouds'), camX + t * 4, 0.04, 0, { scale: sc });
+  drawParallax(c, img('env.nt.mountains'), camX, 0.08, 0, { scale: sc });
+  // luces de la montaña: parpadean como si alguien todavía viviera allí arriba
+  c.save(); c.globalAlpha = 0.6 + Math.sin(t * 1.7) * 0.25; drawParallax(c, img('env.nt.lights'), camX, 0.08, 0, { scale: sc }); c.restore();
+  const far = img('env.nt.far'), forest = img('env.nt.forest'), town = img('env.nt.town');
+  if (forest) drawParallax(c, forest, camX, 0.2, area.ground - forest.height * 1.6 + 6, { scale: 1.6 });
+  if (far) drawParallax(c, far, camX, 0.3, area.ground - far.height * 1.5, { scale: 1.5 });
+  if (town) drawParallax(c, town, camX, 0.5, area.ground - town.height * 1.45 + 4, { scale: 1.45 });
+  c.fillStyle = 'rgba(8,20,22,.18)'; c.fillRect(0, 0, W, H);
+  for (const p of area.props || []) prop(c, p.k, p.x, area.ground + (p.dy || 0), camX, 1, { flip: p.flip });
+  // adoquines verdosos
+  c.fillStyle = '#16201f'; c.fillRect(0, area.ground, W, H - area.ground);
+  c.fillStyle = '#2c3d38'; c.fillRect(0, area.ground, W, 2);
+  for (let x = -((camX) % 14); x < W; x += 14) { c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(Math.round(x), area.ground + 6 + ((Math.round(x + camX) / 14) % 2) * 6, 10, 1); }
+  for (const l of area.lights || []) glow(c, l.x - camX, l.y, l.r || 46, l.c || 'rgba(255,214,140,ALPHA)', (l.a || 0.35) * flicker(t, l.x));
+}
+
+export const PAINTERS = { archive: paintArchive, town: paintTown, forest: paintForest, keep: paintKeep, hemiciclo: paintHemiciclo, torre: paintTorre, bucle: paintBucle, salinas: paintSalinas, moldes: paintMoldes };
 
 // Capa delantera opcional (niebla, viñeta, primer plano)
 export function paintFront(c, camX, t, area) {
