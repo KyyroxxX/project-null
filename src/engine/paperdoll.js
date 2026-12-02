@@ -13,6 +13,16 @@ const BLADE = {
   'he.hurt': [[[18, 31], [12, 59]]],
   'he.crouch': [[[33, 30], [9, 51]]],
 };
+// Dónde va el escudo en cada fotograma: [x, y] en la mano libre (delante del cuerpo) o null = a la espalda (detrás).
+// Medido sobre los fotogramas: en reposo, al agacharse y al recibir el golpe la mano libre se ve; al correr, el escudo
+// va en el antebrazo delantero; al atacar el brazo libre queda atrás y el escudo se cuelga a la espalda.
+const SHIELD_AT = {
+  'he.idle': [[64, 40], [64, 40], [64, 41], [64, 40]],
+  'he.run': [[62, 32], [62, 31], [62, 32], [66, 33], [62, 31], [62, 32]],
+  'he.attack': [null, null, null, null, null],
+  'he.hurt': [[63, 24]],
+  'he.crouch': [[55, 38]],
+};
 const HILT = new Set(['225,146,77', '187,110,62', '152,62,29']);
 const LIGHT = new Set(['213,182,162', '255,217,185', '138,121,112']);
 const BODY = ['58,27,99', '43,20,113', '96,33,128', '58,47,155', '140,36,139'];   // tela
@@ -44,6 +54,14 @@ function prepare(key, i) {
     if (LIGHT.has(k) || HILT.has(k) || !bodyNear(a, y)) kill.push(P(a, y));
   }
   for (const p of kill) d[p + 3] = 0;
+  // restos sueltos de la hoja: píxeles cerca de la línea con menos de dos vecinos
+  for (let pass = 0; pass < 2; pass++) for (let y = 1; y < 58; y++) for (let a = 1; a < 99; a++) {
+    const p = P(a, y); if (d[p + 3] < 10) continue;
+    const t = ((a - hilt[0]) * vx + (y - hilt[1]) * vy) / (L * L); if (t < -0.15 || t > 1.15) continue;
+    const dist = Math.abs((a - hilt[0]) * vy - (y - hilt[1]) * vx) / L; if (dist > 7) continue;
+    let n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && d[P(a + dx, y + dy) + 3] > 10) n++;
+    if (n < 2) d[p + 3] = 0;
+  }
   x.putImageData(im, 0, 0);
   // medidas del cuerpo ya sin espada
   let top = 59, bottom = 0;
@@ -51,39 +69,97 @@ function prepare(key, i) {
   let hx0 = 99, hx1 = 0, hy0 = 59, hy1 = 0, tx = 0, ty = 0, tn = 0;
   for (let y = top; y <= Math.min(58, top + 13); y++) for (let a = 0; a < 100; a++) { const k = rgb(d, P(a, y)); if (k && HAIR.has(k)) { hx0 = Math.min(hx0, a); hx1 = Math.max(hx1, a); hy0 = Math.min(hy0, y); hy1 = Math.max(hy1, y); } }
   for (let y = top + 12; y <= Math.min(58, top + 30); y++) for (let a = 0; a < 100; a++) { const k = rgb(d, P(a, y)); if (k && BODY.includes(k)) { tx += a; ty += y; tn++; } }
-  const res = { canvas: c, data: im, hilt, ang: Math.atan2(vy, vx), head: hx1 >= hx0 ? { x0: hx0, x1: hx1, y0: hy0, y1: hy1 } : null, torso: tn ? [Math.round(tx / tn), Math.round(ty / tn)] : [48, 36], feetY: bottom - 4, top };
+  let free = null, fd = -1;
+  for (let y = 0; y < 59; y++) for (let a = 0; a < 100; a++) {
+    const k = rgb(d, P(a, y)); if (!k || !SKIN.includes(k)) continue;
+    if (hy1 >= hy0 && y <= hy1 + 4 && a >= hx0 - 3) continue;           // la cara
+    const dd = (a - hilt[0]) ** 2 + (y - hilt[1]) ** 2; if (dd > fd) { fd = dd; free = [a, y]; }
+  }
+  const sh = SHIELD_AT[key]?.[i];
+  const res = { canvas: c, data: im, hilt, free, shieldAt: sh === undefined ? (free ? [free[0] + 1, free[1] - 3] : null) : sh, ang: Math.atan2(vy, vx), head: hx1 >= hx0 ? { x0: hx0, x1: hx1, y0: hy0, y1: hy1 } : null, torso: tn ? [Math.round(tx / tn), Math.round(ty / tn)] : [48, 36], feetY: bottom - 4, top };
   base.set(id, res);
   return res;
 }
 
-// ── Paletas: la ropa cambia con el torso; manos y pies con guantes y botas ──
-const CLOTH = {
-  // [tela ×5 (oscuro→claro), fajín ×2]
-  default: null,
-  jubon_cuero: ['92,58,38', '70,44,30', '120,80,50', '150,108,66', '134,92,58', '150,108,40', '200,150,60'],
-  coraza_vigia: ['70,78,96', '52,58,74', '104,112,130', '150,160,180', '126,134,152', '170,128,40', '226,186,84'],
-  cota_sal: ['150,150,162', '118,118,134', '186,186,198', '222,222,232', '204,204,214', '104,136,170', '160,192,226'],
-  coraza_corazon: ['112,24,36', '80,16,28', '152,40,50', '196,74,72', '174,52,62', '182,132,40', '244,194,92'],
+// ── Armaduras de verdad: materiales con su textura, ajustados a la silueta de cada fotograma ──
+// Cada píxel de tela conserva su luz original (de 0 = sombra a 4 = brillo) y se pinta con la rampa del material,
+// así la armadura sigue los pliegues y el volumen del cuerpo. Encima van costuras, remaches, cinturón y piezas sueltas.
+const RANK = { '43,20,113': 0, '58,27,99': 1, '96,33,128': 2, '140,36,139': 3, '58,47,155': 3, '156,5,101': 2, '213,9,100': 3 };
+const MAT = {
+  steel: ['#1c1f2b', '#3a404f', '#626a7e', '#9aa2b6', '#d8dee9'],
+  crimson: ['#2a0a10', '#561420', '#8a2232', '#c04450', '#f08a86'],
+  mail: ['#3e3e48', '#6e6e7c', '#9a9aa8', '#c8c8d4', '#f0f0f6'],
+  leather: ['#22150c', '#432a1a', '#67442a', '#8e623c', '#b4885a'],
+  cloth_brown: ['#1e140e', '#35241a', '#4e3626', '#6a4a34', '#86603e'],
+  cloth_steel: ['#14161e', '#262a36', '#3a3f4e', '#525a6c', '#6e7688'],
+  cloth_pale: ['#30303a', '#4a4a58', '#6a6a7a', '#8a8a9a', '#a8a8b8'],
+  cloth_crimson: ['#1e0a10', '#38101a', '#521824', '#6e2230', '#8c3040'],
+  ash: ['#1c1c22', '#33333c', '#50505c', '#72727e', '#9a9aa6'],
+  gold: ['#4a3410', '#7a5a20', '#a8823a', '#d8b060', '#fff0b8'],
 };
-const FEET = { botas_camino: '96,64,40', grebas_vigia: '128,138,158', botas_ceniza: '96,96,104' };
-const HANDS = { guantes_copista: '58,44,40', brazales_vigia: '128,138,158', guanteletes_fundidor: '70,70,78' };
+// torso (pecho y brazos hasta la cintura), piernas (tela de abajo), cinturón y adornos
+const ARMOR = {
+  jubon_cuero: { torso: 'leather', legs: 'cloth_brown', belt: 'leather', buckle: 'gold', strap: true },
+  coraza_vigia: { torso: 'steel', legs: 'cloth_steel', belt: 'gold', buckle: 'gold', seams: 4, rivets: true, trim: 'gold', pauldron: 'vigia', tassets: 'steel' },
+  cota_sal: { torso: 'mail', legs: 'cloth_pale', belt: 'leather', buckle: 'steel', mail: true },
+  coraza_corazon: { torso: 'crimson', legs: 'cloth_crimson', belt: 'gold', buckle: 'gold', seams: 5, seamCol: 'gold', gem: true, pauldron: 'corazon', tassets: 'crimson' },
+};
+const BOOTS = { botas_camino: { mat: 'leather' }, grebas_vigia: { mat: 'steel', knee: true }, botas_ceniza: { mat: 'ash', cuff: true } };
+const GLOVES = { guantes_copista: 'leather', brazales_vigia: 'steel', guanteletes_fundidor: 'ash' };
+const PAULDRON = {
+  vigia: { pal: { o: '#121018', d: '#3a404f', a: '#7c8294', l: '#b4bccc', t: '#c9a45c' }, rows: ['.oooo.', 'olllao', 'oaaado', 'ttttto', '.oddo.'] },
+  corazon: { pal: { o: '#120408', d: '#561420', a: '#8a2232', l: '#d06060', t: '#e0b860', s: '#e8e0d0' }, rows: ['.s..s.', '.oooo.', 'olllao', 'oaaado', 'ttttto', '.oddo.'] },
+};
+const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
 function recolor(b, look) {
-  const cloth = CLOTH[look.chest] || null, foot = FEET[look.feet], hand = HANDS[look.hands];
-  if (!cloth && !foot && !hand) return b.canvas;
+  const A = ARMOR[look.chest], B = BOOTS[look.feet], Gv = GLOVES[look.hands];
+  if (!A && !B && !Gv) return b.canvas;
   const c = document.createElement('canvas'); c.width = 100; c.height = 59;
   const x = c.getContext('2d'), im = new ImageData(new Uint8ClampedArray(b.data.data), 100, 59), d = im.data;
-  const map = {}; if (cloth) { BODY.forEach((k, i) => { map[k] = cloth[i]; }); SASH.forEach((k, i) => { map[k] = cloth[5 + i]; }); }
+  const P = (a, y) => (y * 100 + a) * 4;
+  // bandas del cuerpo en este fotograma: la cintura es el fajín
+  let waist = -1, sx0 = 99, sx1 = 0;
+  for (let y = 0; y < 59; y++) for (let a = 0; a < 100; a++) { const p = P(a, y); if (d[p + 3] < 10) continue; const k = d[p] + ',' + d[p + 1] + ',' + d[p + 2]; if (SASH.includes(k)) { waist = Math.max(waist, y); sx0 = Math.min(sx0, a); sx1 = Math.max(sx1, a); } }
+  const chestTop = b.head ? b.head.y1 + 1 : b.top + 10;
+  if (waist < 0) waist = b.torso[1] + 7;
+  const paint = (p, col) => { const [r, g, bb] = hex(col); d[p] = r; d[p + 1] = g; d[p + 2] = bb; };
   for (let y = 0; y < 59; y++) for (let a = 0; a < 100; a++) {
-    const p = (y * 100 + a) * 4; if (d[p + 3] < 10) continue;
+    const p = P(a, y); if (d[p + 3] < 10) continue;
     const k = d[p] + ',' + d[p + 1] + ',' + d[p + 2];
-    let to = null;
-    if (foot && y >= b.feetY && (BODY.includes(k) || k === '26,24,52')) to = k === '26,24,52' ? null : foot;
-    else if (hand && SKIN.includes(k) && Math.hypot(a - b.hilt[0], y - b.hilt[1]) < 5) to = hand;
-    else if (map[k]) to = map[k];
-    if (to) { const [r, g, bb] = to.split(',').map(Number); const sh = k === BODY[1] ? 0.85 : 1; d[p] = r * sh; d[p + 1] = g * sh; d[p + 2] = bb * sh; }
+    if (RANK[k] === undefined) continue;                 // piel, pelo y contorno se quedan
+    const r = RANK[k];
+    if (B && y >= b.feetY) { const m = MAT[B.mat]; paint(p, m[Math.min(4, r + 1)]); if (B.knee && y === b.feetY) paint(p, m[4]); if (B.cuff && y === b.feetY) paint(p, MAT.ash[0]); continue; }
+    if (Gv && Math.hypot(a - b.hilt[0], y - b.hilt[1]) < 4.5) { paint(p, MAT[Gv][Math.min(4, r + 2)]); continue; }
+    if (!A) continue;
+    if (SASH.includes(k) && y >= waist - 2) {            // cinturón con hebilla en el centro
+      const mid = Math.round((sx0 + sx1) / 2);
+      paint(p, Math.abs(a - mid) <= 1 ? MAT[A.buckle][a === mid ? 4 : 3] : MAT[A.belt][Math.min(4, r + 1)]); continue;
+    }
+    if (y >= chestTop && y < waist - 1) {               // torso: la armadura
+      let col = MAT[A.torso][Math.min(4, r + 1)];
+      if (A.mail) col = MAT.mail[Math.min(4, r + ((a + y) % 2 ? 2 : 0))];
+      if (A.seams && (y - chestTop) % A.seams === A.seams - 1) col = A.seamCol ? MAT.gold[2] : MAT[A.torso][0];
+      if (A.seams && (y - chestTop) % A.seams === 0 && r >= 1) col = MAT[A.torso][Math.min(4, r + 2)];   // borde de la placa: un tono más de luz
+      if (A.trim && y === chestTop) col = MAT[A.trim][3];
+      if (A.strap) { const dd = (a - b.torso[0]) + (y - b.torso[1]) * 0.9; if (Math.abs(dd) < 1.2) col = MAT.leather[0]; else if (Math.abs(dd) < 1.8 && (y % 2)) col = MAT.leather[4]; }
+      paint(p, col); continue;
+    }
+    if (A.tassets && y >= waist && y <= waist + 4 && Math.abs(a - b.torso[0]) < 8) { paint(p, MAT[A.tassets][(y - waist) % 2 ? 1 : 3]); continue; }
+    paint(p, MAT[A.legs][r]);                            // piernas y faldón de tela
   }
   x.putImageData(im, 0, 0);
+  // remaches en las costuras, gema del corazón, pauldrón en el hombro delantero
+  if (A?.rivets) for (let y = chestTop + A.seams - 1; y < waist - 1; y += A.seams) for (const a of [b.torso[0] - 3, b.torso[0] + 3]) if (d[P(a, y) + 3] > 10) px(x, a, y, '#e8ecf4');
+  if (A?.gem) { const gx = b.torso[0] + 2, gy = chestTop + 4; px(x, gx, gy, '#ff3048'); px(x, gx + 1, gy, '#ff3048'); px(x, gx, gy + 1, '#a01020'); px(x, gx + 1, gy + 1, '#ff8890'); }
+  if (A?.pauldron) {
+    // hombro delantero: el píxel de tela (no piel ni pelo) más a la derecha en las dos filas bajo el cuello
+    const od = b.data.data; let sx = -1, sy = chestTop + 2;
+    for (const yy of [chestTop + 1, chestTop + 2, chestTop + 3]) for (let a = 99; a >= 0; a--) { const q = P(a, yy); if (od[q + 3] < 10) continue; const k = od[q] + ',' + od[q + 1] + ',' + od[q + 2]; if (RANK[k] !== undefined) { if (a > sx) { sx = a; sy = yy; } break; } }
+    if (sx > 0) bitmap(x, sx - 3, sy - 2, PAULDRON[A.pauldron]);
+  }
+  // guanteletes: una pieza de metal sobre la mano del arma
+  if (Gv) { const m = MAT[Gv]; const [hx, hy] = b.hilt; x.fillStyle = '#121018'; x.fillRect(hx - 2, hy - 2, 4, 4); x.fillStyle = m[2]; x.fillRect(hx - 1, hy - 1, 2, 2); px(x, hx - 1, hy - 1, m[4]); }
   return c;
 }
 
@@ -228,16 +304,18 @@ const SHIELD = {
 };
 function drawShield(c, look, b) {
   const S = SHIELD[look.shield]; if (!S) return;
-  const cx = b.torso[0] - 10, cy = b.torso[1] - 3, r = 6.5;
+  // embrazado en la mano libre (visto casi de canto) o colgado a la espalda durante el ataque
+  const back = !b.shieldAt;
+  const cx = back ? b.torso[0] - 7 : b.shieldAt[0], cy = back ? b.torso[1] - 4 : b.shieldAt[1], r = 6.5;
   for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) {
-    const d = Math.hypot(x, y); if (d > r) continue;
+    const d = Math.hypot(x * 1.25, y); if (d > r) continue;
     let col;
     if (d > r - 0.9) col = '#121018';
     else if (d > r - 2) col = S.rim;
     else col = (x + y) < -4 ? S.face[2] : (x + y) > 3 ? S.face[0] : S.face[1];
     px(c, cx + x, cy + y, col);
   }
-  for (const [x, y] of [[0, -4], [4, 0], [0, 4], [-4, 0]]) px(c, cx + x, cy + y, '#d8d0c0');            // remaches
+  for (const [x, y] of [[0, -4], [3, 0], [0, 4], [-3, 0]]) px(c, cx + x, cy + y, '#d8d0c0');            // remaches
   if (S.emblem === 'campana') for (const [x, y] of [[0, -2], [-1, -1], [1, -1], [-1, 0], [1, 0], [-2, 1], [-1, 1], [0, 1], [1, 1], [2, 1]]) px(c, cx + x, cy + y, '#6e5420');
   else if (S.emblem === 'calavera') { for (const [x, y] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [0, 1]]) px(c, cx + x, cy + y, '#3a3036'); px(c, cx, cy, S.boss); }
   else if (S.emblem === 'grifo') for (const [x, y] of [[0, -3], [-1, -2], [1, -2], [0, -1], [-2, 0], [-1, 0], [1, 0], [2, 0], [0, 1], [-1, 2], [1, 2]]) px(c, cx + x, cy + y, '#c99a3c');
@@ -276,8 +354,9 @@ export function composeHero(key, i, look) {
   const c = document.createElement('canvas'); c.width = CW; c.height = CH;
   const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   x.translate(PAD_X, PAD_Y);
-  drawShield(x, look, b);
+  if (!b.shieldAt) drawShield(x, look, b);
   x.drawImage(recolor(b, look), 0, 0);
+  if (b.shieldAt) drawShield(x, look, b);
   drawHelm(x, look, b);
   drawTrinkets(x, look, b);
   drawWeapon(x, look, kind, i, b);
