@@ -29,6 +29,12 @@ import { gearStats } from './gear.js';
 import { teach, learnTip } from '../narrative/tutorials.js';
 
 const GROUND = 204, PX = 128;
+// El Sello: NULL corrompe a las criaturas con código. Mientras están selladas, el acero (y todo lo que no se escribe)
+// apenas les hace daño; hay que descifrar el sello programando. Comunes: un sello compartido por combate.
+// Élites y minijefes se vuelven a sellar a las 3 rondas; los jefes, a las 2.
+const SEAL_RESEAL = { boss: 2, miniboss: 3 };
+// Dureza: los combates duraban demasiado poco. Más vida, golpes más fuertes y furia al final.
+const TOUGH = { hp: { comun: 1.7, miniboss: 1.35, boss: 1.25 }, dmg: 1.2, furyAt: 0.4, fury: 1.25 };
 const KIND_LABEL = {
   normal: ['Ataque', 'esquiva o para'], letal: ['Letal', 'solo esquivar'], barrido: ['Barrido', 'solo parar'],
   reaction: ['Conjuro', 'ventana de código'], corrupt: ['Corrupción', 'ventana de código'], charge: ['Prepara', 'algo se acerca'],
@@ -53,7 +59,7 @@ export class BattleScene {
     // todo lo equipado (diez ranuras + conjuntos + Leyes de la Espiral) sumado en un solo objeto
     this.gear = gearStats(S);
     this.relic = this.gear; this.seal = this.gear;
-    this.dmgScale = this.cfg.scale?.dmg || 1;
+    this.dmgScale = (this.cfg.scale?.dmg || 1) * TOUGH.dmg;
     S.techProgress = S.techProgress || {};
     S.forged = S.forged || [];
     this.vfx = new VFX(G);
@@ -76,10 +82,14 @@ export class BattleScene {
   spawn(id, x) {
     const S = this.G.state, def = ENEMIES[id];
     const sc = this.cfg.scale?.hp || 1;
-    const hpMul = (def.boss || def.miniboss ? 1 : (this.d.ai >= 2 ? 1.15 : 1)) * sc;
+    const hpMul = (def.boss || def.miniboss ? 1 : (this.d.ai >= 2 ? 1.15 : 1)) * sc * (def.dummy ? 1 : TOUGH.hp[def.boss ? 'boss' : def.miniboss ? 'miniboss' : 'comun']);
     const e = { id, def, hp: Math.round(def.hp * hpMul), max: Math.round(def.hp * hpMul), posture: Math.round((def.posture || 30) * (1 + (sc - 1) * 0.5)), postureMax: Math.round((def.posture || 30) * (1 + (sc - 1) * 0.5)),
       x, y: GROUND - (def.fly ? 18 : 0), ox: 0, oy: 0, anim: new Anim(def.anim), flash: 0, intent: null, queue: [], status: {}, alpha: 1, i: this.enemies.length, guarding: false };
     if (def.wet) addStatus(e, 'humedo', 1, 99);
+    e.sealed = !def.dummy && !this.cfg.noSeal && this.knownConcepts().length > 0;
+    e.sealKind = def.boss ? 'boss' : def.miniboss ? 'miniboss' : 'comun';
+    // los invocados a mitad de combate se suman al sello del grupo (si ya está roto, llegan sin sello)
+    if (e.sealKind === 'comun' && this.enemies.some(x => x !== e && x.sealKind === 'comun' && x.hp > 0 && !x.sealed)) e.sealed = false;
     this.enemies.push(e);
     const b = S.bestiary[id] = S.bestiary[id] || { seen: 0, defeated: 0, weaknessKnown: false }; b.seen++;
     if (this.plateHost) this.buildPlates();
@@ -119,7 +129,7 @@ export class BattleScene {
       const lag = P.querySelector('.hp .lag'); if (lag) setTimeout(() => lag.style.transform = `scaleX(${k})`, 380);
       P.querySelector('.po .fill').style.transform = `scaleX(${Math.max(0, e.posture) / e.postureMax})`;
       P.querySelector('.po').classList.toggle('broken', has(e, 'quiebre'));
-      P.querySelector('.st').innerHTML = statusList(e).filter(x => x.id !== 'humedo' || this.knows(e)).map(x => `<span class="s" style="--sc-c:${x.color}" title="${esc(x.name)}">${icon(x.icon)}${x.n > 1 ? `<b>${x.n}</b>` : ''}</span>`).join('');
+      P.querySelector('.st').innerHTML = (e.sealed ? `<span class="s" style="--sc-c:#7fd6e8" title="Sellado${e.resealIn ? '' : ''}">${icon('padlock')}</span>` : (e.resealIn ? `<span class="s" style="--sc-c:#8b826f" title="Se vuelve a sellar en ${e.resealIn}">${icon('padlock')}<b>${e.resealIn}</b></span>` : '')) + statusList(e).filter(x => x.id !== 'humedo' || this.knows(e)).map(x => `<span class="s" style="--sc-c:${x.color}" title="${esc(x.name)}">${icon(x.icon)}${x.n > 1 ? `<b>${x.n}</b>` : ''}</span>`).join('');
       P.classList.toggle('dead', e.hp <= 0);
       P.classList.toggle('guard', !!e.guarding);
       if (!e.def.boss) {
@@ -193,6 +203,7 @@ export class BattleScene {
     }
     if (!this.G.state.flags.tut_combate2) { this.G.state.flags.tut_combate2 = true; await this.tutorial(); }
     learnTip(this.G, 'combate'); learnTip(this.G, 'defensa');
+    if (this.enemies.some(e => e.sealed)) teach(this.G, 'sello');
     this.chooseIntents();
     if (this.cfg.advantage === 'enemy') { await this.enemyPhase(); if (this.lost()) return this.lose(); if (this.won()) return this.win(); this.round++; this.chooseIntents(); }
     while (true) {
@@ -204,6 +215,7 @@ export class BattleScene {
       if (this.lost()) return this.lose();
       if (this.won()) return this.win();
       this.round++;
+      await this.resealTick();
       this.chooseIntents();
       if (this.boss && this.boss.onRound) await this.boss.onRound(this);
       if (this.won()) return this.win();
@@ -212,6 +224,7 @@ export class BattleScene {
   async tutorial() {
     const box = this.G.ui.add(el('div', 'analysis np-iron', `<div style="font-family:var(--sc);letter-spacing:.2em;color:var(--gold)">LA LITURGIA</div>
       <div class="lore" style="font-style:normal">
+      · Las criaturas de NULL llegan <b style="color:#7fd6e8">selladas</b>: <b>Descifrar</b> rompe el sello escribiendo PHP. Sin descifrar, el acero apenas les hace daño.<br>
       · <b>Atacar</b> abre una <b>cadena</b>: cuando el rombo se cierre pulsa ${this.kh('light')} (ligero) o ${this.kh('heavy')} (pesado). El orden importa: algunas secuencias son <b>remates</b>.<br>
       · Cuando te ataquen: ${this.kh('dodge')} esquiva, ${this.kh('parry')} para. Los ataques <span style="color:#e0675a">letales</span> solo se esquivan; los <span style="color:#6fa8d6">barridos</span> solo se paran.<br>
       · Vaciar la <b>postura</b> de un enemigo lo deja <b>quebrado</b>: pierde el turno y recibe remates.<br>
@@ -268,6 +281,7 @@ export class BattleScene {
       actions--;
       const res = await this.chooseAction();
       if (this.fled || this.won() || this.lost()) return;
+      if (res && res.clean) { actions++; await this.banner('Código limpio', 'El sello cede al instante: actúa de nuevo', 'cyan'); continue; }
       if (res && res.weakHit && !brechaUsed) {
         brechaUsed = true; actions++;
         this.G.audio.play('crit', { vol: 0.6 });
@@ -281,6 +295,7 @@ export class BattleScene {
       const S = this.G.state, p = S.player;
       const items = [];
       if (this.compas >= 5) items.push({ label: 'Sentencia', value: 'sentencia', icon: 'crown' });
+      if (this.alive().some(e => e.sealed)) items.push({ label: 'Descifrar', value: 'decode', icon: 'padlock' });
       items.push({ label: 'Atacar', value: 'atk', icon: this.weapon.fam.icon });
       items.push({ label: 'Técnicas', value: 'tech', icon: 'spellbook' });
       items.push({ label: 'Escribir', value: 'code', icon: 'quill' });
@@ -291,7 +306,8 @@ export class BattleScene {
       const fam = this.weapon.fam;
       const descs = {
         sentencia: 'El <b>Compás</b> está lleno. Una Sentencia golpea a todos los enemigos e ignora su guardia.',
-        atk: `<b>${esc(this.weaponEq.name || fam.name)}</b> · ${esc(fam.desc)} Cadena de hasta ${fam.maxChain} golpes. Remates: ${fam.finishers.map(f => `<b>${f.seq}</b> ${esc(f.name)}`).join(' · ')}.`,
+        decode: 'Descifra el <b>Sello</b> de NULL escribiendo PHP. Roto el sello, tu acero golpea con toda su fuerza. Si lo resuelves rápido y sin pistas, actúas otra vez.',
+        atk: `${this.alive().some(e => e.sealed) ? '<span class="crimson">El Sello absorbe el ' + Math.round((1 - this.sealMult()) * 100) + '% del acero: descífralo antes.</span><br>' : ''}<b>${esc(this.weaponEq.name || fam.name)}</b> · ${esc(fam.desc)} Cadena de hasta ${fam.maxChain} golpes. Remates: ${fam.finishers.map(f => `<b>${f.seq}</b> ${esc(f.name)}`).join(' · ')}.`,
         tech: 'Invoca una técnica del Códice o una ley que hayas forjado. Las no inscritas hay que escribirlas a tiempo.',
         code: 'Abre el Grimorio y escribe un programa con las leyes del combate. Lo que escribas, ocurre.',
         analyze: 'Lee el registro del enemigo: debilidades, resistencias, postura y patrón.' + (this.oath.freeAnalyze || this.relic.freeAnalyze ? ' (No gasta turno.)' : ''),
@@ -319,6 +335,7 @@ export class BattleScene {
 
   async doAction(kind) {
     switch (kind) {
+      case 'decode': return this.decode();
       case 'atk': { const t = await this.pickTarget(); if (t === null) return 'back'; return this.chainAttack(t); }
       case 'tech': return this.techMenu();
       case 'code': return this.writeCode();
@@ -464,11 +481,14 @@ export class BattleScene {
     if (resist && !o.flat) { mult = 0.5; tag = 'Resiste'; cls = 'resist'; }
     if (has(e, 'quiebre')) { mult *= 1.5; tag = 'Remate'; cls = 'crit'; }
     if (has(e, 'ruptura')) mult *= 1.3;
+    const sealHit = e.sealed && !o.code && !o.flat;
+    if (sealHit) { mult *= this.sealMult(); tag = 'Sellado'; cls = 'resist'; }
     if (e.guarding && !o.pierceGuard) mult *= has(e, 'quiebre') ? 1 : (e.def.defensive ? 0.25 : 0.5);
     const def = o.pierce || has(e, 'ruptura') ? 0 : e.def.def * 0.6;
     let dmg = Math.max(1, Math.round(base * mult - (o.flat ? 0 : def)));
     if (this.boss && this.boss.modifyDamage) dmg = this.boss.modifyDamage(this, e, dmg, el0);
     if (e.def.dummy) e.hp = e.max; else e.hp = Math.max(0, e.hp - dmg);
+    if (!e.enraged && e.hp > 0 && e.hp < e.max * TOUGH.furyAt && !e.def.dummy) { e.enraged = true; setTimeout(() => { this.popup(e.x, this.head(e) - 34, 'Furia', 'crit', 'golpea más fuerte'); G.audio.play('roar', { vol: 0.5 }); G.renderer.shake(3, 0.25); }, 250); }
     e.flash = 0.18;
     this.log.hits++;
     if (!o.silent) {
@@ -484,7 +504,7 @@ export class BattleScene {
     // postura
     if (o.posture && e.hp > 0 && !has(e, 'quiebre')) {
       const pm = (e.guarding ? (e.def.defensive ? 1.5 : 1.2) : 1) * (o.heavy ? 1.2 : 1);
-      e.posture -= o.posture * pm * (1 + (this.gear.postureBonus || 0));
+      e.posture -= o.posture * pm * (1 + (this.gear.postureBonus || 0)) * (e.sealed && !o.code ? 0.3 : 1);
       if (e.posture <= 0) this.breakPosture(e);
     }
     // elemento
@@ -587,7 +607,7 @@ export class BattleScene {
       let target = 0;
       if (T.targets === 'one') { const t = await this.pickTarget(); if (t === null) return 'back'; target = this.alive().indexOf(t); }
       const ev = { type: 'tech', def: T, target: T.targets === 'all' ? 'all' : target, word: T.word ? 'inscripción' : null, shield: x.id === 'egida' ? 14 : null };
-      return this.applyEvents([ev], {});
+      return this.applyEvents([ev], { fromCode: !!x.forged });
     }
     // invocación escrita: hay que escribir la llamada a tiempo
     const limit = Math.max(8, 14 * this.timeMult());
@@ -969,7 +989,7 @@ export class BattleScene {
       this.vfx.parryRing(this.player.x + 12, this.player.y - 28);
       G.renderer.freeze(perfect ? 0.12 : 0.06);
       this.popup(this.player.x, this.player.y - 56, perfect ? 'Parada perfecta' : 'Parada', 'miss');
-      if (!perfect) this.takeHit(e, m, Math.round((m.dmg || e.def.atk) * this.dmgScale * 0.3), false);
+      if (!perfect) this.takeHit(e, m, Math.round((m.dmg || e.def.atk) * this.dmgScale * (e.enraged ? TOUGH.fury : 1) * 0.3), false);
       const big = e.def.boss || e.def.miniboss;
       e.posture -= e.postureMax * (perfect ? (big ? 0.24 : 0.4) : (big ? 0.08 : 0.15));
       if (e.posture <= 0 && !has(e, 'quiebre') && e.hp > 0) this.breakPosture(e);
@@ -977,7 +997,7 @@ export class BattleScene {
     } else {
       if (outcome === 'wrongparry') this.popup(this.player.x + 10, this.player.y - 76, 'Imparable', 'miss', 'esquívalo');
       if (outcome === 'wrongdodge') this.popup(this.player.x + 10, this.player.y - 76, 'Barrido', 'miss', 'páralo');
-      let dmg = Math.round((m.dmg || e.def.atk) * this.dmgScale * this.d.damage * (outcome === 'fail' ? 1 + 0.15 * this.d.penalty : 1));
+      let dmg = Math.round((m.dmg || e.def.atk) * this.dmgScale * (e.enraged ? TOUGH.fury : 1) * this.d.damage * (outcome === 'fail' ? 1 + 0.15 * this.d.penalty : 1));
       this.takeHit(e, m, dmg, true);
       if (this.player.guard && this.oath.guardCounter && e.hp > 0) { await sleep(200); this.hitEnemy(e, null, { flat: Math.round((m.dmg || 10) * this.oath.guardCounter), label: 'Represalia' }); }
     }
@@ -1015,6 +1035,58 @@ export class BattleScene {
   // teclas reales de una acción (las que haya en Ajustes → Controles)
   kh(action) { return keysHtml(this.G.input.binds, action); }
   cueKeys(map) { const out = {}; for (const [action, v] of Object.entries(map)) for (const c of this.G.input.codes(action)) out[c] = v; return out; }
+
+  sealMult() { return this.d.time >= 1.6 ? 0.4 : 0.25; }
+  // Rompe el sello: los comunes comparten uno; élites y jefes, cada uno el suyo (y se vuelven a sellar)
+  unseal(target, why) {
+    const group = target.sealKind === 'comun' ? this.alive().filter(x => x.sealKind === 'comun') : [target];
+    for (const e of group) {
+      if (!e.sealed) continue;
+      e.sealed = false;
+      if (SEAL_RESEAL[e.sealKind]) e.resealIn = SEAL_RESEAL[e.sealKind];
+      this.popup(e.x, this.head(e) - 24, 'Sello roto', 'crit', why || '');
+      this.G.particles.emit('code', e.x, this.head(e), 26, { spread: 16, world: false });
+    }
+    this.G.audio.play('crit', { vol: 0.6, rate: 1.2 });
+    this.refresh();
+  }
+  async resealTick() {
+    for (const e of this.alive()) {
+      if (e.sealed || !e.resealIn) continue;
+      if (--e.resealIn <= 0) { e.sealed = true; e.resealIn = 0; this.popup(e.x, this.head(e) - 24, 'Se vuelve a sellar', 'miss'); this.G.audio.play('shade', { vol: 0.4 }); await sleep(350); }
+    }
+    this.refresh();
+  }
+  // Descifrar: un reto de PHP de la zona (con más peso lo que peor dominas). Resuelto, el sello cae.
+  async decode() {
+    const G = this.G, S = G.state;
+    const sealed = this.alive().filter(e => e.sealed);
+    if (!sealed.length) return 'back';
+    let target = sealed[0];
+    if (sealed.some(e => e.sealKind !== 'comun') && sealed.length > 1) { const t = await this.pickTarget(); if (t === null) return 'back'; if (!t.sealed) return 'back'; target = t; }
+    teach(G, 'sello');
+    const known = this.knownConcepts();
+    const zone = (this.cfg.concepts || []).filter(c => GENERATORS[c] && S.codex.includes(c));
+    const concept = pickConcept(S, zone.length && Math.random() < 0.6 ? zone : known) || 'echo';
+    const flavor = `<b>El Sello de ${esc(target.def.name)}</b> está escrito en la Lengua. Descífralo:`;
+    const ch = makeChallenge(concept, Math.random, { flavor });
+    const limit = Math.max(14, Math.round((ch.expectedTime || 15) * 2.2 * this.timeMult()));
+    G.audio.muffle(true);
+    const res = await openGrimoire(G, {
+      kicker: 'Descifrar', title: ch.title, combat: true, timeLimit: limit, prompt: ch.prompt,
+      starter: ch.starter, vars: ch.vars, showVars: ch.showVars, check: ch.check, hints: ch.hints, allowClose: true, successDelay: 250, functions: ch.functions,
+    });
+    G.audio.muffle(false);
+    if (res.closed) return 'back';
+    record(S, ch.concepts, { ok: res.ok, time: res.time, hintsUsed: res.hintsUsed, errorCode: res.result?.error?.code, expectedTime: ch.expectedTime });
+    S.stats.codeRuns += res.runs || 0;
+    if (!res.ok) { this.popup(target.x, this.head(target) - 24, 'El sello resiste', 'miss'); G.audio.play('ui_deny', { vol: 0.5 }); S.stats.codeErrors++; return {}; }
+    S.stats.challenges++; this.log.code++;
+    this.unseal(target);
+    const clean = res.time < limit * 0.45 && !res.hintsUsed && (res.runs || 1) <= 1;
+    if (clean) this.gainCompas(1);
+    return { clean };
+  }
 
   knownConcepts() { return this.G.state.codex.filter(c => GENERATORS[c]); }
   timeMult() { return this.d.time * (1 + (this.oath.time || 0) + (this.gear.time || 0) + (this.G.state.run?.time || 0)); }
@@ -1057,6 +1129,7 @@ export class BattleScene {
     S.stats.challenges++;
     if (this.cfg.onReaction) this.cfg.onReaction(ch, res);
     this.lastReactionOk = !!res.ok;
+    if (res.ok && e && e.sealed) this.unseal(e, 'Tu código lo ha agrietado');
     if (this.cfg.spiral && S.run) S.run.stats.code++;
     if (res.ok && this.cfg.onCodeOk) await this.cfg.onCodeOk(this, e);
     if (res.ok && this.gear.codeHeal) { const h = Math.ceil(S.player.hpMax * this.gear.codeHeal); S.player.hp = Math.min(S.player.hpMax, S.player.hp + h); this.popup(this.player.x, this.player.y - 60, '+' + h, 'heal'); }
@@ -1165,6 +1238,7 @@ export class BattleScene {
     G.game.afterBattle(this.cfg, 'lose');
   }
   defeatTips() {
+    if (this.enemies.some(e => e.sealed)) return 'El enemigo seguía sellado. Usa <b>Descifrar</b> antes de atacar: con el sello roto, tu arma hace cuatro veces más daño.';
     if (this.log.reactions && this.log.reactionsOk < this.log.reactions) return 'Las ventanas de código te superaron. Practicar los conceptos del Códice hace que se resuelvan más rápido; en Ajustes puedes cambiar de Senda para tener más tiempo.';
     if (!this.log.parries && !this.log.dodges) return `Defiéndete: ${this.kh('dodge')} esquiva y ${this.kh('parry')} para justo cuando el rombo se cierra. Rojo: solo esquivar. Azul: solo parar.`;
     if (!this.log.weak) return 'Usa Analizar: cada criatura tiene una debilidad. Golpearla abre una Brecha y te da otro turno.';
@@ -1216,6 +1290,15 @@ export class BattleScene {
       const x = Math.round(e.x + e.ox + wob), y = Math.round(e.y + e.oy + (e.def.fly && !frozen ? Math.sin(this.t * 2 + e.i) * 3 : 0));
       c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(e.x + e.ox, GROUND + 2, e.def.boss ? 50 : 16, 3, 0, 0, Math.PI * 2); c.fill();
       if (e.def.aura) glow(c, x, y - 30, 50, e.def.aura, 0.25);
+      if (e.enraged && e.hp > 0) glow(c, x, y - (e.def.fieldH || 40) * 0.5, 34, 'rgba(255,70,50,ALPHA)', 0.14 + Math.sin(this.t * 6) * 0.06);
+      // el Sello: un anillo de runas que gira alrededor de la criatura
+      if (e.sealed && e.hp > 0) {
+        const cy = y - (e.def.fieldH || 40) * (e.def.battleScale || 1) * 0.5, rr = 16 + (e.def.fieldH || 40) * (e.def.battleScale || 1) * 0.35;
+        glow(c, x, cy, rr + 10, 'rgba(127,214,232,ALPHA)', 0.08 + Math.sin(this.t * 3) * 0.03);
+        c.save(); c.fillStyle = 'rgba(160,230,245,.75)';
+        for (let k = 0; k < 10; k++) { const a = this.t * 0.8 + k * Math.PI / 5, rx = x + Math.cos(a) * rr, ry = cy + Math.sin(a) * rr * 0.45; c.fillRect(Math.round(rx) - 1, Math.round(ry) - 1, k % 2 ? 2 : 3, k % 2 ? 3 : 2); }
+        c.restore();
+      }
       if (e.guarding) glow(c, x, y - 28, 40, 'rgba(240,216,152,ALPHA)', 0.25 + Math.sin(this.t * 5) * 0.08);
       const flip = !!e.def.faceRight;
       const alpha = (e.fading ? Math.max(0, e.fading) : 1) * (e.alpha ?? 1);
