@@ -12,6 +12,7 @@ import { SLOTS, SLOT_NAME, SLOT_GROUP, RARITY as GR, SETS, STAT_ROWS, gearStats,
 import { FAMILIES } from '../combat/weapons.js';
 import { ELEMENTS } from '../combat/elements.js';
 import { ICONS } from './icons.js';
+import { composeHero, lookOf } from '../engine/paperdoll.js';
 import { ENEMIES } from '../combat/enemies.js';
 import { OATHS } from '../combat/oaths.js';
 import { XP_CURVE } from '../world/state.js';
@@ -102,6 +103,9 @@ const CSS = `
 .det .fx { font-size: calc(var(--u)*5.2); color: var(--ivory); line-height:1.4; }
 .det .lore { font-size: calc(var(--u)*4.8); color: #9b927e; border-left: 2px solid rgba(201,164,92,.3); padding-left: calc(var(--u)*3); }
 .det .setb { font-size: calc(var(--u)*4.6); color: #8b826f; } .det .setb .on { color: var(--sage); } .det .setb b { color: var(--gold-hi); font-weight:400; font-family: var(--sc); letter-spacing:.1em; }
+.det .pv { display:flex; justify-content:center; gap: calc(var(--u)*2); margin-top: calc(var(--u)*1); }
+.det .pv canvas { width: calc(var(--u)*80); height: calc(var(--u)*49); image-rendering: pixelated; background: radial-gradient(ellipse at 50% 80%, rgba(201,164,92,.14), transparent 70%); }
+.det .pvl { display:flex; justify-content:center; gap: calc(var(--u)*2); font-family: var(--sc); letter-spacing:.14em; font-size: calc(var(--u)*3.4); color: #8b826f; } .det .pvl span { width: calc(var(--u)*80); text-align:center; } .det .pvl span.n { color: var(--gold-hi); }
 .det .vs { font-family: var(--sc); letter-spacing:.14em; font-size: calc(var(--u)*3.8); color: #8b826f; }
 .det .st .neg { color: var(--blood-hi); }
 .eqrow.ten { grid-template-columns: repeat(5, 1fr); gap: calc(var(--u)*2); }
@@ -273,6 +277,22 @@ function nav(G, items, onSel, opts = {}) {
 
 function loopCanvas(cv, fn) { const t0 = performance.now(); const loop = () => { if (!cv.isConnected && cv.dataset.on) return; cv.dataset.on = 1; fn((performance.now() - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 
+// Vista previa animada de Vey con un aspecto concreto (paperdoll), para comparar antes de equipar
+function heroPreview(cv, look) {
+  const x = cv.getContext('2d'); cv.width = 128; cv.height = 78; x.imageSmoothingEnabled = false;
+  const t0 = performance.now();
+  const loop = () => {
+    if (!cv.isConnected && cv.dataset.on) return; cv.dataset.on = 1;
+    const f = Math.floor((performance.now() - t0) / 1000 * 6) % 4;
+    const r = composeHero('he.idle', f, look);
+    x.clearRect(0, 0, 128, 78);
+    // recorte del cuerpo a tamaño real: los píxeles se ven enteros al escalar el lienzo con CSS
+    if (r) x.drawImage(r.canvas, 8, 8, 128, 78, 0, 0, 128, 78);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
 const BUILDERS = {
   char(G, host, h) {
     const S = G.state, p = S.player, o = OATHS[p.oath];
@@ -366,7 +386,9 @@ const BUILDERS = {
         body = `<p>${esc(I.desc)}</p><div class="st">${I.heal ? `<span>Restaura vida</span><b class="up">+${I.heal}</b>` : ''}${I.foco ? `<span>Restaura foco</span><b class="up">+${I.foco}</b>` : ''}<span>En la bolsa</span><b>${S.inventory[id]}</b></div>`;
         acts = `<button class="np-btn act">${icon('potion')}Usar</button>`;
       } else body = `<p>${esc(I.desc)}</p>`;
-      det.innerHTML = `<div class="big" style="box-shadow: inset 0 0 0 1px ${r.color}">${icon(iconOf(id))}</div><div class="nm">${esc((E || I).name)}</div><div class="rar" style="color:${r.color}">${r.name}${E ? ' · ' + SLOT_NAME[E.slot] : ''}</div><div class="np-div"></div>${body}<div class="acts">${acts}</div>`;
+      const pv = E && !['relic', 'seal'].includes(E.slot) ? `<div class="pv"><canvas class="pa"></canvas><canvas class="pb"></canvas></div><div class="pvl"><span>ahora</span><span class="n">${S.equipment[E.slot] === id ? 'puesto' : 'con esta pieza'}</span></div>` : '';
+      det.innerHTML = `<div class="big" style="box-shadow: inset 0 0 0 1px ${r.color}">${icon(iconOf(id))}</div><div class="nm">${esc((E || I).name)}</div><div class="rar" style="color:${r.color}">${r.name}${E ? ' · ' + SLOT_NAME[E.slot] : ''}</div>${pv}<div class="np-div"></div>${body}<div class="acts">${acts}</div>`;
+      if (pv) { heroPreview(det.querySelector('.pa'), lookOf(S, EQUIPMENT)); heroPreview(det.querySelector('.pb'), lookOf(S, EQUIPMENT, { [E.slot]: id })); }
       const b = det.querySelector('.act');
       if (b) b.addEventListener('click', () => act(id));
     }

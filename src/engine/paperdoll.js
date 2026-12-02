@@ -163,45 +163,110 @@ function drawWeapon(c, look, kind, i, b) {
   }
 }
 
+// ── Yelmos: dibujos a mano en píxeles (mirando a la derecha), anclados a la cabeza de cada fotograma ──
+// o contorno · d sombra · a base · l luz · h brillo · t ribete dorado · e rendija · w cuerno · '.' vacío
+const HELMS = {
+  yelmo_vigia: { dx: -2, dy: -3, pal: { o: '#16141c', d: '#4a4e5c', a: '#7c8294', l: '#aeb4c4', h: '#e4e8f0', t: '#c9a45c' }, rows: [
+    '....oooo....',
+    '..oohhlloo..',
+    '.ohhllaaado.',
+    '.olllaaaaado',
+    'oottttttttto',
+    '.oaaaaaaado.',
+    '.oad....ado.',
+    '.oad.....o..'] },
+  yelmo_astado: { dx: -2, dy: -5, pal: { o: '#121018', d: '#363844', a: '#5c5f6c', l: '#8a8e9c', h: '#c4c8d4', w: '#e8dcc0', W: '#a89c80' }, rows: [
+    'w..........w',
+    'wW........Ww',
+    '.wW.oooo.Ww.',
+    '..woohhloow.',
+    '..ohllaaado.',
+    '.olllaaaaado',
+    'oodddddddddo',
+    '.oaaaaaaado.',
+    '.oad.....o..'] },
+  capucha_verdugo: { dx: -2, dy: -3, pal: { o: '#0c0a10', d: '#16121c', a: '#2a2230', l: '#463a52' }, rows: [
+    '...ooooo....',
+    '..oaallaoo..',
+    '.oaallaaado.',
+    '.oaalaaaa.o.',
+    'oaaala......',
+    'oaaaad......',
+    'oaaad.......',
+    '.oaad.......',
+    '..oad.......',
+    '..ood.......'] },
+  corona_compilador: { dx: -1, dy: -4, pal: { o: '#100e14', a: '#4a4450', l: '#7a7280', t: '#8a7a6a' }, rows: [
+    '.o..o..o..o.',
+    '.l..a..l..a.',
+    'oaolaoalaoao',
+    'otttttttttto'] },
+};
+const MASK = { pal: { o: '#121018', d: '#2e3038', a: '#4a4d58', l: '#7a7e8a', h: '#b4b8c4', e: '#050508' }, rows: [
+  '.oooo',
+  'ohhlo',
+  'olaeo',
+  'olaao',
+  '.odao',
+  '..oo.'] };
+function bitmap(c, ox, oy, def) {
+  def.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const col = def.pal[r[x]]; if (col) px(c, ox + x, oy + y, col); } });
+}
 function drawHelm(c, look, b) {
   const h = b.head; if (!h || !look.head) return;
-  const { x0, x1, y0, y1 } = h, w = x1 - x0;
-  const rect = (x, y, ww, hh, col) => { c.fillStyle = col; c.fillRect(x, y, ww, hh); };
-  switch (look.head) {
-    case 'capucha_verdugo':
-      rect(x0 - 1, y0 - 1, w + 2, 4, '#1a161f'); rect(x0 - 1, y0 + 3, 3, y1 - y0 + 3, '#1a161f'); rect(x0, y0 - 1, w, 1, '#3a3044'); break;
-    case 'yelmo_vigia':
-      rect(x0 - 1, y0 - 1, w + 2, 4, '#7e8698'); rect(x0, y0 - 1, w, 1, '#c8d0dc'); rect(x1 - 1, y0 + 2, 1, 5, '#7e8698'); rect(x0 - 1, y0 + 3, w + 2, 1, '#c9a45c'); break;
-    case 'yelmo_astado':
-      rect(x0 - 1, y0 - 1, w + 2, 5, '#5c5f6c'); rect(x0, y0 - 1, w, 1, '#9aa0b0');
-      for (let k = 0; k < 5; k++) { px(c, x0 - 2 - k * 0.6, y0 - 1 - k, '#e8dcc0'); px(c, x1 + 1 + k * 0.4, y0 - 1 - k, '#e8dcc0'); } break;
-    case 'mascara_registrador':
-      rect(x1 - 3, y0 + 3, 4, 5, '#4a4d58'); px(c, x1 - 1, y0 + 4, '#0a0a10'); rect(x1 - 3, y0 + 3, 4, 1, '#8a8e9a'); break;
-    case 'corona_compilador':
-      for (let a = x0; a <= x1; a += 2) { px(c, a, y0 - 1, '#3a3640'); px(c, a, y0 - 2, '#6a6470'); }
-      rect(x0, y0, w, 1, '#3a3640'); break;
-  }
-}
-const SHIELD = { escudo_redondo: ['#7a5636', '#4e3420', '#a07850'], escudo_campana: ['#b08a40', '#6e5420', '#e0c070'], escudo_votivo: ['#cfc6b0', '#7a7060', '#f0e8d4'], egida_grifo: ['#d8d0c0', '#a08040', '#fff1c8'] };
-function drawShield(c, look, b) {
-  const pal = SHIELD[look.shield]; if (!pal) return;
-  const cx = b.torso[0] - 10, cy = b.torso[1] - 3, r = 6;   // a la espalda, asomando por detrás del hombro
-  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
-    const d = Math.hypot(x, y); if (d > r) continue;
-    px(c, cx + x, cy + y, d > r - 1.2 ? pal[1] : (x + y < -3 ? pal[2] : pal[0]));
-  }
-  if (look.shield === 'escudo_votivo') { px(c, cx - 1, cy - 1, '#2a2430'); px(c, cx + 1, cy - 1, '#2a2430'); px(c, cx, cy + 1, '#2a2430'); }
-  if (look.shield === 'egida_grifo') { for (const [x, y] of [[0, -3], [-1, -2], [1, -2], [0, -1], [-2, 0], [2, 0], [0, 1], [0, 2]]) px(c, cx + x, cy + y, '#e0b860'); }
+  if (look.head === 'mascara_registrador') { bitmap(c, h.x1 - 2, h.y0 + 2, MASK); return; }
+  const H = HELMS[look.head]; if (!H) return;
+  bitmap(c, h.x0 + H.dx, h.y0 + H.dy, H);
 }
 
-// Firma del aspecto: si no cambia, se reutiliza la imagen compuesta
-export function lookOf(S, EQUIPMENT) {
-  const q = (s) => S.equipment?.[s] || null;
-  const w = EQUIPMENT[q('weapon')] || EQUIPMENT.hoja_ceniza;
-  const legend = Object.values(S.equipment || {}).some(id => EQUIPMENT[id]?.rarity === 'legendario');
-  return { family: w.family || 'espada', element: w.element || null, rarity: w.rarity || 'comun', chest: q('chest'), head: q('head'), hands: q('hands'), feet: q('feet'), shield: q('shield'), legend };
+// ── Escudos a la espalda: borde, cara con luz arriba a la izquierda, umbo, remaches y emblema ──
+const SHIELD = {
+  escudo_redondo: { rim: '#4e3420', face: ['#5e4028', '#7a5636', '#a07850'], boss: '#8a8a94', emblem: null },
+  escudo_campana: { rim: '#6e5420', face: ['#8a6a2c', '#b08a40', '#e0c070'], boss: '#f0d898', emblem: 'campana' },
+  escudo_votivo: { rim: '#7a7060', face: ['#a49a86', '#cfc6b0', '#f0e8d4'], boss: '#ff9a50', emblem: 'calavera' },
+  egida_grifo: { rim: '#a08040', face: ['#b8b0a0', '#d8d0c0', '#fff6dc'], boss: '#e0b860', emblem: 'grifo' },
+};
+function drawShield(c, look, b) {
+  const S = SHIELD[look.shield]; if (!S) return;
+  const cx = b.torso[0] - 10, cy = b.torso[1] - 3, r = 6.5;
+  for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) {
+    const d = Math.hypot(x, y); if (d > r) continue;
+    let col;
+    if (d > r - 0.9) col = '#121018';
+    else if (d > r - 2) col = S.rim;
+    else col = (x + y) < -4 ? S.face[2] : (x + y) > 3 ? S.face[0] : S.face[1];
+    px(c, cx + x, cy + y, col);
+  }
+  for (const [x, y] of [[0, -4], [4, 0], [0, 4], [-4, 0]]) px(c, cx + x, cy + y, '#d8d0c0');            // remaches
+  if (S.emblem === 'campana') for (const [x, y] of [[0, -2], [-1, -1], [1, -1], [-1, 0], [1, 0], [-2, 1], [-1, 1], [0, 1], [1, 1], [2, 1]]) px(c, cx + x, cy + y, '#6e5420');
+  else if (S.emblem === 'calavera') { for (const [x, y] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [0, 1]]) px(c, cx + x, cy + y, '#3a3036'); px(c, cx, cy, S.boss); }
+  else if (S.emblem === 'grifo') for (const [x, y] of [[0, -3], [-1, -2], [1, -2], [0, -1], [-2, 0], [-1, 0], [1, 0], [2, 0], [0, 1], [-1, 2], [1, 2]]) px(c, cx + x, cy + y, '#c99a3c');
+  else { px(c, cx, cy, S.boss); px(c, cx - 1, cy - 1, '#c8c8d0'); }
 }
-const sig = (l) => [l.family, l.element, l.rarity, l.chest, l.head, l.hands, l.feet, l.shield, l.legend].join('|');
+
+// ── Amuleto al cuello y anillo en la mano del arma ──
+const AMULET = { collar_plumas: ['#e8e0d0', '#8a7a6a'], colgante_gema: ['#7fd6e8', '#c9a45c'], colgante_llave: ['#e0b860', '#c9a45c'], collar_intrincado: ['#a585d6', '#e0b860'] };
+const RING = { anillo_hierro: '#9a9aa4', anillo_brasa: '#ff8a4c', anillo_escarcha: '#9fe3ff', anillo_calavera: '#e8dcc0', anillo_diamante: '#ffffff' };
+function drawTrinkets(c, look, b) {
+  const A = AMULET[look.amulet];
+  if (A && b.head) {
+    const nx = b.head.x1 - 1, ny = b.head.y1 + 2;
+    px(c, nx - 1, ny, A[1]); px(c, nx, ny + 1, A[1]); px(c, nx + 1, ny, A[1]);            // cadena
+    px(c, nx, ny + 2, A[0]); px(c, nx, ny + 3, A[0]); px(c, nx + 1, ny + 2, '#ffffff');     // colgante con brillo
+  }
+  const R = RING[look.ring];
+  if (R) { px(c, b.hilt[0], b.hilt[1] - 1, R); px(c, b.hilt[0] + 1, b.hilt[1] - 2, 'rgba(255,255,255,.8)'); }
+}
+
+// Firma del aspecto: si no cambia, se reutiliza la imagen compuesta. `over` sustituye ranuras (vista previa del inventario).
+export function lookOf(S, EQUIPMENT, over = {}) {
+  const q = (s) => (s in over ? over[s] : S.equipment?.[s]) || null;
+  const w = EQUIPMENT[q('weapon')] || EQUIPMENT.hoja_ceniza;
+  const ids = ['weapon', 'shield', 'head', 'chest', 'hands', 'feet', 'ring', 'amulet', 'relic', 'seal'].map(q);
+  const legend = ids.some(id => EQUIPMENT[id]?.rarity === 'legendario');
+  return { family: w.family || 'espada', element: w.element || null, rarity: w.rarity || 'comun', chest: q('chest'), head: q('head'), hands: q('hands'), feet: q('feet'), shield: q('shield'), ring: q('ring'), amulet: q('amulet'), legend };
+}
+const sig = (l) => [l.family, l.element, l.rarity, l.chest, l.head, l.hands, l.feet, l.shield, l.ring, l.amulet, l.legend].join('|');
 
 export function composeHero(key, i, look) {
   const k = key + '#' + i + '#' + sig(look);
@@ -214,6 +279,7 @@ export function composeHero(key, i, look) {
   drawShield(x, look, b);
   x.drawImage(recolor(b, look), 0, 0);
   drawHelm(x, look, b);
+  drawTrinkets(x, look, b);
   drawWeapon(x, look, kind, i, b);
   // aura legendaria: un borde dorado muy tenue alrededor de la silueta
   if (look.legend) {

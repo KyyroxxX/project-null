@@ -64,5 +64,14 @@ t('la Espiral no da legendarios en el piso 1', lootPool(1).every(id => EQUIPMENT
 t('la Espiral nunca da piezas de la historia final', !lootPool(99).includes('espada_declarada'));
 t('consumibles siguen existiendo', ITEMS.tonico && ITEMS.eter);
 
+// equipar y quitar al azar 500 veces no deja rastro en la vida ni el foco máximos
+{
+  const T = { player: { hp: 60, hpMax: 60, foco: 20, focoMax: 20 }, equipment: { weapon: 'hoja_ceniza' }, inventory: {} };
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let k = 0; k < 500; k++) { const id = ids[Math.floor(rnd() * ids.length)]; if (rnd() < 0.2) unequip(T, EQUIPMENT[id].slot); else equip(T, id); }
+  for (const s of SLOTS) unequip(T, s);
+  t('500 cambios de equipo no desvían la vida ni el foco máximos', T.player.hpMax === 60 && T.player.focoMax === 20, `${T.player.hpMax}/${T.player.focoMax}`);
+  t('la vida nunca supera el máximo', T.player.hp <= T.player.hpMax && T.player.foco <= T.player.focoMax);
+}
 console.log(`equipo: ${ok} ok, ${bad} fallos`);
 if (bad) process.exit(1);
