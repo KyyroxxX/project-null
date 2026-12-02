@@ -179,6 +179,10 @@ export function setHero(id = PROTAGONIST) {
   }
 }
 export const heroId = () => currentHero;
+// Compositor del héroe (paperdoll): devuelve { canvas, fw, fh, px, py } con el equipo pintado, o null
+let heroCompositor = null;
+export function setHeroCompositor(fn) { heroCompositor = fn; }
+export function heroComposite(def, frame) { return heroCompositor && def && def.frames ? heroCompositor(def, frame) : null; }
 
 export const img = (k) => IMG.get(k);
 export const animDef = (k) => ANIMS.get(k);
@@ -211,12 +215,13 @@ export class Anim {
 const tintCanvas = document.createElement('canvas');
 const tctx = tintCanvas.getContext('2d');
 export function drawFrame(c, key, frame, x, y, opts = {}) {
-  const d = typeof key === 'string' ? ANIMS.get(key) : key; if (!d) return;
+  let d = typeof key === 'string' ? ANIMS.get(key) : key; if (!d) return;
   const s = opts.scale || 1;
   let src, sx = 0, sy = 0;
   if (d.frames) { src = IMG.get(d.frames)?.[frame]; }
   else { src = IMG.get(d.img); sx = (d.start + frame) * d.fw; }
   if (!src) return;
+  if (heroCompositor && d.frames) { const r = heroCompositor(d, frame); if (r) { src = r.canvas; sx = 0; sy = 0; d = { ...d, fw: r.fw, fh: r.fh, ox: d.ox + r.px, oy: d.oy + r.py }; } }
   const dw = d.fw * s, dh = d.fh * s;
   const dx = Math.round(x - (opts.flip ? (d.fw - d.ox) : d.ox) * s);
   const dy = Math.round(y - d.oy * s);

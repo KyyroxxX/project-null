@@ -1,5 +1,5 @@
 // Retratos para medallones: recorta el torso y la cabeza de un sprite animado y lo pinta en un lienzo.
-import { animDef, img } from '../engine/assets.js';
+import { animDef, img, heroComposite } from '../engine/assets.js';
 import { glow } from '../engine/renderer.js';
 
 // Personajes con nombre → animación de su sprite (Ordo se dibuja aparte)
@@ -33,17 +33,21 @@ export function drawPortrait(ctx, key, t, w, h, opts = {}) {
   const def = animDef(key); if (!def) return;
   const b = bbox(def); if (!b) return;
   const f = Math.floor(t * def.fps) % def.n;
-  const { src, sx } = frameSource(def, f);
+  let { src, sx } = frameSource(def, f);
   if (!src) return;
+  // el héroe con su equipo (paperdoll): mismo encuadre, desplazado por el margen de la imagen compuesta
+  const comp = heroComposite(def, f);
+  let fw = def.fw, fh = def.fh, pxo = 0, pyo = 0;
+  if (comp) { src = comp.canvas; sx = 0; fw = comp.fw; fh = comp.fh; pxo = comp.px; pyo = comp.py; }
   const mode = opts.mode || 'bust';
   // busto: la mitad superior del contenido; cuerpo: todo
   const ch = mode === 'bust' ? Math.max(20, b.h * 0.58) : b.h;
   const cw = Math.max(b.w, ch * (w / h));
   const s = Math.max(1, Math.floor(Math.min(w / cw, h / ch) * (opts.zoom || 1)));
-  const cx = b.x0 + b.w / 2, cy = b.y0 + ch / 2;
+  const cx = b.x0 + b.w / 2 + pxo, cy = b.y0 + ch / 2 + pyo;
   ctx.save();
   if (opts.flip) { ctx.translate(w, 0); ctx.scale(-1, 1); }
-  ctx.drawImage(src, sx, 0, def.fw, def.fh, Math.round(w / 2 - cx * s), Math.round(h / 2 - cy * s + (mode === 'bust' ? s * 2 : 0)), def.fw * s, def.fh * s);
+  ctx.drawImage(src, sx, 0, fw, fh, Math.round(w / 2 - cx * s), Math.round(h / 2 - cy * s + (mode === 'bust' ? s * 2 : 0)), fw * s, fh * s);
   ctx.restore();
 }
 function drawOrdoPortrait(c, t, w, h) {

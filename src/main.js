@@ -2,6 +2,8 @@
 import { Renderer, W, H } from './engine/renderer.js';
 import { Input } from './engine/input.js';
 import { resolveBindings } from './engine/bindings.js';
+import { installPaperdoll, lookOf } from './engine/paperdoll.js';
+import { EQUIPMENT } from './combat/gear.js';
 import { Audio } from './engine/audio.js';
 import { loadAll } from './engine/assets.js';
 import { Tweens } from './engine/tween.js';
@@ -25,6 +27,8 @@ async function boot() {
   G.saveSettings = () => saveSettings(G.settings);
   G.applyBindings = () => G.input.setBindings(resolveBindings(G.settings.keys || {}));
   G.applyBindings();
+  // el equipo se ve en Vey (arma por familia, ropa, yelmo, escudo…)
+  installPaperdoll(() => G.state && G.state.equipment ? lookOf(G.state, EQUIPMENT) : { family: 'espada', rarity: 'comun' });
   G.audio = new Audio(G.settings);
   G.tweens = new Tweens();
   G.particles = new Particles();
