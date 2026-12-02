@@ -8,7 +8,8 @@ import { keysHtml } from '../engine/bindings.js';
 const K = (G, a) => keysHtml(G.input.binds, a);
 
 export const TUTORIALS = [
-  { id: 'mover', title: 'Moverse y mirar', icon: 'footprint', body: (G) => `${K(G, 'left')} ${K(G, 'right')} para caminar. ${K(G, 'interact')} habla, lee y abre lo que tengas al lado: verás la tecla encima cuando algo se pueda usar.` },
+  { id: 'mover', title: 'Moverse y mirar', icon: 'footprint', body: (G) => `${K(G, 'left')} ${K(G, 'right')} para caminar; ${K(G, 'sprint')} para correr y ${K(G, 'dash')} para un impulso. ${K(G, 'interact')} habla, lee y abre lo que tengas al lado: verás la tecla encima cuando algo se pueda usar.` },
+  { id: 'impulso', title: 'Correr e impulso', icon: 'footprint', body: (G) => `Mantén ${K(G, 'sprint')} para correr. ${K(G, 'dash')} da un impulso corto: atraviesa a un enemigo sin que empiece el combate. Úsalo para escapar… o para colocarte a su espalda y golpear primero.` },
   { id: 'iniciativa', title: 'Golpear primero', icon: 'sword', body: (G) => `Los enemigos se ven antes de luchar. Si les golpeas con ${K(G, 'attack')} antes de que te toquen, el combate empieza con ventaja. Si te alcanzan por la espalda, la ventaja es suya.` },
   { id: 'combate', title: 'La Liturgia: atacar', icon: 'sword', body: (G) => `Atacar abre una cadena: cuando el rombo se cierre, ${K(G, 'light')} golpe ligero o ${K(G, 'heavy')} pesado. Algunas secuencias son remates. Golpear en el momento exacto es crítico.` },
   { id: 'defensa', title: 'La Liturgia: defenderse', icon: 'shield', body: (G) => `Cuando te ataquen, ${K(G, 'dodge')} esquiva y ${K(G, 'parry')} para, justo cuando el rombo se cierra. Rombo rojo: solo esquivar. Azul: solo parar. Una defensa perfecta te da un contraataque.` },

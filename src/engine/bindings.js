@@ -7,6 +7,8 @@ export const CONTEXTS = { explore: 'Exploración', menus: 'Accesos directos', ch
 export const ACTIONS = [
   { id: 'left', ctx: 'explore', label: 'Moverse a la izquierda', def: ['KeyA', 'ArrowLeft'] },
   { id: 'right', ctx: 'explore', label: 'Moverse a la derecha', def: ['KeyD', 'ArrowRight'] },
+  { id: 'sprint', ctx: 'explore', label: 'Correr (mantener)', def: ['ShiftLeft', 'ShiftRight'] },
+  { id: 'dash', ctx: 'explore', label: 'Impulso', note: 'Un tramo corto muy rápido; atraviesa a los enemigos sin empezar el combate', def: ['Space', 'Mouse2'] },
   { id: 'interact', ctx: 'explore', label: 'Interactuar · hablar · leer', def: ['KeyE', 'Enter'] },
   { id: 'attack', ctx: 'explore', label: 'Golpe de iniciativa', note: 'Golpear primero al enemigo da ventaja en el combate', def: ['KeyF', 'Mouse0'] },
   { id: 'potion', ctx: 'explore', label: 'Beber un tónico', def: ['Digit1', 'KeyR'] },

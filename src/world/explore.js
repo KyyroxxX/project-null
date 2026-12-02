@@ -11,8 +11,13 @@ import { AREAS } from './areas.js';
 import { ENEMIES } from '../combat/enemies.js';
 import { sleep } from '../engine/scenes.js';
 import { teach } from '../narrative/tutorials.js';
+import { EQUIPMENT } from '../combat/gear.js';
+const EQUIPMENT_EL = (id) => EQUIPMENT[id]?.element || null;
 
 const SPEED = 92, INTERACT_R = 30;
+// correr (mantener) e impulso: un tramo corto, muy rápido, que atraviesa enemigos sin iniciar combate
+const SPRINT = 1.7, DASH_V = 340, DASH_T = 0.17, DASH_CD = 0.55;
+const EL_COLOR = { fuego: '#ff8a4c', hielo: '#9fe3ff', rayo: '#f3e66b', veneno: '#9be06b', sombra: '#a585d6', luz: '#ffe9a8' };
 
 export class ExploreScene {
   constructor(areaId, x, opts = {}) { this.areaId = areaId; this.startX = x; this.opts = opts; }
@@ -167,11 +172,22 @@ export class ExploreScene {
 
     const free = !this.locked && !this.overlay && !this.battling && p.state === 'free';
     // movimiento
+    if (this.dashCd > 0) this.dashCd -= dt;
+    if (this.ghost > 0) this.ghost -= dt;
     if (free) {
       const ax = inp.axisX();
-      p.vx = ax * SPEED;
+      const running = ax && inp.down('sprint');
+      p.vx = ax * SPEED * (running ? SPRINT : 1);
       if (ax) p.face = ax;
       p.anim.set(ax ? 'hero.run' : 'hero.idle');
+      p.anim.speed = running ? 1.55 : 1;
+      if (running && Math.random() < dt * 10) G.particles.emit('dust', p.x - p.face * 6, this.area.ground - 2, 1, { spread: 3 });
+      if (inp.pressed('dash') && !(this.dashCd > 0)) {
+        p.dashT = DASH_T; this.ghost = DASH_T + 0.15; p.dashDir = ax || p.face; p.face = p.dashDir; this.dashCd = DASH_CD; this.trail = [];
+        G.audio.play('cloth', { vol: 0.55, rate: 1.3 }); G.particles.emit('dust', p.x, this.area.ground - 2, 8, { spread: 6 });
+        teach(G, 'impulso');
+      }
+      if (p.dashT > 0) { p.dashT -= dt; p.vx = p.dashDir * DASH_V; (this.trail = this.trail || []).push({ x: p.x, f: p.anim.frame, k: p.anim.key, face: p.face, life: 0.22 }); }
       const sec = inp.pressed('inventory') ? 'inv' : inp.pressed('character') ? 'char' : inp.pressed('skills') ? 'cons' : inp.pressed('map') ? 'map' : inp.pressed('journal') ? 'journal' : null;
       if (sec) this.openMenu(sec);
       else if (inp.pressed('pause')) this.openMenu();
@@ -188,6 +204,7 @@ export class ExploreScene {
       else if (prevX >= e.x + 10 && p.x < e.x + 10) p.x = e.x + 10;
     }
     p.anim.update(dt);
+    if (this.trail) { for (const g of this.trail) g.life -= dt; this.trail = this.trail.filter(g => g.life > 0); }
     if (free) for (const e of this.entities) if (e.tick) e.tick(this, e);
 
     // salidas por los bordes
@@ -255,6 +272,8 @@ export class ExploreScene {
       if (Math.abs(e.x - e.home) > (e.range || 50)) e.dir = Math.sign(e.home - e.x) || 1;
     }
     if (en.fly) e.y = this.area.ground - 14 + Math.sin(e.t * 2.4) * 5;
+    // durante el impulso se atraviesa a los enemigos (y un instante después, para no chocar al frenar)
+    if (this.ghost > 0) return;
     if (free && dist < 18 && this.grace <= 0) {
       // si te alcanza por la espalda, emboscada
       const ambush = Math.sign(dx) === p.face;
@@ -316,6 +335,11 @@ export class ExploreScene {
     c.save();
     c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(Math.round(p.x - cam), A.ground + 1, 12, 2.5, 0, 0, Math.PI * 2); c.fill();
     c.restore();
+    // estela del impulso: copias del héroe que se desvanecen, del color del elemento del arma
+    if (this.trail && this.trail.length) {
+      const w = this.G.state.equipment?.weapon, el = w && EQUIPMENT_EL(w), col = EL_COLOR[el] || '#a585d6';
+      for (const g of this.trail) drawFrame(c, g.k, g.f, Math.round(g.x - cam), Math.round(p.y), { flip: g.face < 0, tint: col, alpha: g.life * 2.2 });
+    }
     p.anim.draw(c, Math.round(p.x - cam), Math.round(p.y), { flip: p.face < 0 });
     // Ordo
     if (S.flags.ordo_met) drawOrdo(c, this.ordo.x - cam, this.ordo.y, t);
